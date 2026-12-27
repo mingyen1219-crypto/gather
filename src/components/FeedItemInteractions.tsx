@@ -1,0 +1,305 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import type { CommentRow, Profile, ReactionRow } from "@/lib/database.types";
+import {
+  AVATAR_COLORS,
+  REACTION_EMOJIS,
+  formatRelativeTime,
+  getInitials,
+} from "@/lib/themes";
+import { MessageCircle, Send, SmilePlus, Trash2, X } from "lucide-react";
+
+export function PhotoGridWithLightbox({
+  photoPaths,
+  signedUrls,
+}: {
+  photoPaths: string[];
+  signedUrls: Record<string, string>;
+}) {
+  const [activeUrl, setActiveUrl] = useState<string | null>(null);
+
+  const validUrls = photoPaths
+    .map((p) => signedUrls[p])
+    .filter((u): u is string => Boolean(u));
+
+  if (validUrls.length === 0) return null;
+
+  return (
+    <>
+      <div
+        className={`mt-3.5 grid gap-2.5 ${
+          validUrls.length === 1
+            ? "grid-cols-1 max-w-xl"
+            : validUrls.length === 2
+            ? "grid-cols-2"
+            : "grid-cols-2 sm:grid-cols-3"
+        }`}
+      >
+        {validUrls.map((url, idx) => (
+          <button
+            key={url}
+            type="button"
+            onClick={() => setActiveUrl(url)}
+            className="group relative overflow-hidden rounded-2xl border border-[#EAE1D5] bg-[#F4EFE8] aspect-[4/3] cursor-zoom-in"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={url}
+              alt={`Shared memory ${idx + 1}`}
+              className="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300"
+            />
+          </button>
+        ))}
+      </div>
+
+      {activeUrl && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setActiveUrl(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setActiveUrl(null)}
+            className="absolute top-5 right-5 p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={activeUrl}
+            alt="Full size shared photo"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[88vh] max-w-[92vw] rounded-2xl shadow-2xl object-contain"
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+export function FeedItemInteractions({
+  circleId,
+  currentUserId,
+  targetType,
+  targetId,
+  reactions,
+  comments,
+  profilesById,
+}: {
+  circleId: number;
+  currentUserId: string;
+  targetType: "prompt_response" | "daily_moment";
+  targetId: number;
+  reactions: ReactionRow[];
+  comments: CommentRow[];
+  profilesById: Record<string, Profile>;
+}) {
+  const router = useRouter();
+  const supabase = createClient();
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(comments.length > 0);
+  const [commentText, setCommentText] = useState("");
+  const [submittingComment, setSubmittingComment] = useState(false);
+  const [busyEmoji, setBusyEmoji] = useState<string | null>(null);
+
+  // Group reactions by emoji
+  const groupedReactions = reactions.reduce<
+    Record<string, { count: number; mineId: number | null; names: string[] }>
+  >((acc, r) => {
+    if (!acc[r.emoji]) {
+      acc[r.emoji] = { count: 0, mineId: null, names: [] };
+    }
+    acc[r.emoji].count += 1;
+    if (r.user_id === currentUserId) {
+      acc[r.emoji].mineId = r.id;
+    }
+    const author = profilesById[r.user_id]?.display_name;
+    if (author) acc[r.emoji].names.push(author);
+    return acc;
+  }, {});
+
+  async function toggleReaction(emoji: string) {
+    if (busyEmoji) return;
+    setBusyEmoji(emoji);
+    setPickerOpen(false);
+    try {
+      const existing = groupedReactions[emoji];
+      if (existing?.mineId) {
+        await supabase.from("reactions").delete().eq("id", existing.mineId);
+      } else {
+        await supabase.from("reactions").insert({
+          circle_id: circleId,
+          user_id: currentUserId,
+          emoji,
+          prompt_response_id:
+            targetType === "prompt_response" ? targetId : null,
+          daily_moment_id: targetType === "daily_moment" ? targetId : null,
+        });
+      }
+      router.refresh();
+    } finally {
+      setBusyEmoji(null);
+    }
+  }
+
+  async function handleAddComment(e: React.FormEvent) {
+    e.preventDefault();
+    if (!commentText.trim() || submittingComment) return;
+    setSubmittingComment(true);
+    try {
+      const { error } = await supabase.from("comments").insert({
+        circle_id: circleId,
+        user_id: currentUserId,
+        content: commentText.trim(),
+        prompt_response_id: targetType === "prompt_response" ? targetId : null,
+        daily_moment_id: targetType === "daily_moment" ? targetId : null,
+      });
+      if (!error) {
+        setCommentText("");
+        setCommentsOpen(true);
+        router.refresh();
+      }
+    } finally {
+      setSubmittingComment(false);
+    }
+  }
+
+  async function handleDeleteComment(commentId: number) {
+    await supabase.from("comments").delete().eq("id", commentId);
+    router.refresh();
+  }
+
+  return (
+    <div className="mt-4 pt-3.5 border-t border-[#F0E8DD]">
+      {/* Reaction Pills + Reply Trigger */}
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <div className="flex items-center flex-wrap gap-1.5 relative">
+          {Object.entries(groupedReactions).map(([emoji, info]) => (
+            <button
+              key={emoji}
+              type="button"
+              title={info.names.join(", ")}
+              onClick={() => toggleReaction(emoji)}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
+                info.mineId
+                  ? "bg-[#F5E0D6] border border-[#E2B5A0] text-[#9A3A19]"
+                  : "bg-[#F5EFE7] hover:bg-[#ECE3D7] text-[#4A413B] border border-transparent"
+              }`}
+            >
+              <span>{emoji}</span>
+              <span>{info.count}</span>
+            </button>
+          ))}
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setPickerOpen((prev) => !prev)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F7F2EB] hover:bg-[#EDE4D8] text-[#6E635A] transition cursor-pointer"
+            >
+              <SmilePlus className="w-3.5 h-3.5" />
+              <span>React</span>
+            </button>
+
+            {pickerOpen && (
+              <div className="absolute left-0 bottom-9 z-20 flex items-center gap-1 p-1.5 rounded-2xl bg-white shadow-lg border border-[#EAE1D5]">
+                {REACTION_EMOJIS.map((emoji) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    onClick={() => toggleReaction(emoji)}
+                    className="w-8 h-8 rounded-xl hover:bg-[#F5EFE6] text-base flex items-center justify-center transition hover:scale-110 cursor-pointer"
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setCommentsOpen((prev) => !prev)}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#786D64] hover:text-[#241F1C] cursor-pointer"
+        >
+          <MessageCircle className="w-3.5 h-3.5" />
+          <span>
+            {comments.length === 0
+              ? "Reply"
+              : `${comments.length} ${
+                  comments.length === 1 ? "reply" : "replies"
+                }`}
+          </span>
+        </button>
+      </div>
+
+      {/* Threaded Replies */}
+      {commentsOpen && (
+        <div className="mt-3.5 space-y-2.5 pl-3 border-l-2 border-[#EDE3D6]">
+          {comments.map((comment) => {
+            const author = profilesById[comment.user_id];
+            const authorName = author?.display_name || "Friend";
+            const colorClass =
+              AVATAR_COLORS[author?.avatar_color || "amber"] ||
+              AVATAR_COLORS.amber;
+
+            return (
+              <div
+                key={comment.id}
+                className="flex items-start justify-between gap-2 bg-[#FAF6F0] rounded-2xl px-3.5 py-2.5"
+              >
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <div
+                    className={`w-6 h-6 rounded-full ${colorClass} text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5`}
+                  >
+                    {getInitials(authorName)}
+                  </div>
+                  <div className="text-xs leading-relaxed min-w-0">
+                    <span className="font-semibold text-[#241F1C] mr-1.5">
+                      {authorName}
+                    </span>
+                    <span className="text-[#4A413B]">{comment.content}</span>
+                    <span className="text-[11px] text-[#9A8E82] ml-2">
+                      {formatRelativeTime(comment.created_at)}
+                    </span>
+                  </div>
+                </div>
+                {comment.user_id === currentUserId && (
+                  <button
+                    type="button"
+                    title="Delete reply"
+                    onClick={() => handleDeleteComment(comment.id)}
+                    className="text-[#A89B8E] hover:text-[#B4341C] p-1 shrink-0 cursor-pointer"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+            );
+          })}
+
+          <form onSubmit={handleAddComment} className="flex items-center gap-2">
+            <input
+              type="text"
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              placeholder="Write a warm note back..."
+              className="flex-1 px-3.5 py-2 rounded-xl border border-[#E3D9CC] bg-white text-xs focus:outline-none focus:border-[#C85A32]"
+            />
+            <button
+              type="submit"
+              disabled={!commentText.trim() || submittingComment}
+              className="p-2 rounded-xl bg-[#241F1C] hover:bg-[#3A322D] disabled:opacity-40 text-white transition cursor-pointer"
+            >
+              <Send className="w-3.5 h-3.5" />
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

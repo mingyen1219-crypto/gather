@@ -1,0 +1,263 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import type {
+  Circle,
+  DailyMoment,
+  Profile,
+  PromptLibraryItem,
+  WeeklyPrompt,
+} from "@/lib/database.types";
+import {
+  AVATAR_COLORS,
+  CIRCLE_THEMES,
+  formatRelativeTime,
+  getInitials,
+} from "@/lib/themes";
+import {
+  CreateCircleModal,
+  JoinByCodeModal,
+} from "@/components/CircleModals";
+import {
+  ArrowRight,
+  Camera,
+  MessageSquareHeart,
+  Plus,
+  Sparkles,
+  Ticket,
+  Users,
+} from "lucide-react";
+
+export default function HomeOverviewClient({
+  profile,
+  circles,
+  activePromptsByCircle,
+  memberCountsByCircle,
+  recentMoments,
+  profilesById,
+  promptLibrary,
+}: {
+  profile: Profile;
+  circles: Circle[];
+  activePromptsByCircle: Record<number, WeeklyPrompt | undefined>;
+  memberCountsByCircle: Record<number, number>;
+  recentMoments: (DailyMoment & { circleName: string; circleEmoji: string })[];
+  profilesById: Record<string, Profile>;
+  promptLibrary: PromptLibraryItem[];
+}) {
+  const [createOpen, setCreateOpen] = useState(false);
+  const [joinOpen, setJoinOpen] = useState(false);
+
+  const firstName = profile.display_name.split(" ")[0] || "Friend";
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-7 py-7 sm:py-10">
+      {/* Warm Greeting Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-[#C85A32]">
+            Welcome Home
+          </p>
+          <h1 className="font-serif-editorial text-3xl sm:text-4xl text-[#241F1C] mt-1">
+            Good to see you, {firstName}
+          </h1>
+          <p className="text-sm text-[#6E635A] mt-1">
+            Catch up on this week’s ritual questions or drop a photo from your
+            day.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setJoinOpen(true)}
+            className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F5EFE6] border border-[#DFD5C8] text-[#241F1C] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+          >
+            <Ticket className="w-4 h-4 text-[#C85A32]" />
+            <span>Join with Code</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            className="px-4 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Start a Circle</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Circles Grid */}
+      {circles.length > 0 ? (
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+          {circles.map((circle) => {
+            const theme =
+              CIRCLE_THEMES[circle.cover_theme] || CIRCLE_THEMES.terracotta;
+            const prompt = activePromptsByCircle[circle.id];
+            const memberCount = memberCountsByCircle[circle.id] || 1;
+
+            return (
+              <Link
+                key={circle.id}
+                href={`/circles/${circle.id}`}
+                className="group rounded-3xl bg-white border border-[#EAE1D5] overflow-hidden shadow-2xs hover:shadow-md hover:border-[#D9CBB9] transition flex flex-col justify-between"
+              >
+                <div>
+                  <div
+                    className={`bg-gradient-to-br ${theme.bannerBg} p-5 text-white flex items-center justify-between`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center text-2xl shrink-0">
+                        {circle.emoji}
+                      </span>
+                      <div className="min-w-0">
+                        <h2 className="font-serif-editorial text-xl truncate">
+                          {circle.name}
+                        </h2>
+                        <p className="text-xs text-white/80 inline-flex items-center gap-1">
+                          <Users className="w-3 h-3" />
+                          <span>
+                            {memberCount}{" "}
+                            {memberCount === 1 ? "friend" : "friends"}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-5 h-5 text-white/75 group-hover:translate-x-1 transition shrink-0" />
+                  </div>
+
+                  <div className="p-5">
+                    {prompt ? (
+                      <>
+                        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#C85A32]">
+                          <MessageSquareHeart className="w-3.5 h-3.5" />
+                          <span>{prompt.week_label}</span>
+                        </div>
+                        <p className="font-serif-editorial text-lg text-[#241F1C] mt-1.5 line-clamp-3 leading-snug">
+                          “{prompt.question}”
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-sm text-[#786D64]">
+                        {circle.description ||
+                          "Open circle to start this week's question!"}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="px-5 py-3.5 bg-[#FDFBF7] border-t border-[#F0E8DD] flex items-center justify-between text-xs font-semibold text-[#5E534B]">
+                  <span>Open weekly thread & daily photos</span>
+                  <span className="font-mono text-[11px] text-[#8C7E72]">
+                    #{circle.invite_code}
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="mt-8 rounded-3xl bg-white border border-[#EAE1D5] p-8 sm:p-12 text-center">
+          <div className="w-16 h-16 rounded-2xl bg-[#F5E0D6] text-3xl flex items-center justify-center mx-auto">
+            🕯️
+          </div>
+          <h2 className="font-serif-editorial text-2xl sm:text-3xl text-[#241F1C] mt-4">
+            Start your first friend circle
+          </h2>
+          <p className="text-sm text-[#6E635A] mt-2 max-w-md mx-auto leading-relaxed">
+            Create a private space for your close friends or family, or join the
+            sample circle right now using invite code{" "}
+            <span className="font-mono font-bold text-[#241F1C]">GATHER26</span>
+            .
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              className="px-5 py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Create a Friend Circle</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setJoinOpen(true)}
+              className="px-5 py-3 rounded-xl bg-[#F4EFE8] hover:bg-[#EAE1D5] text-[#241F1C] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+            >
+              <Ticket className="w-4 h-4" />
+              <span>Enter Invite Code (GATHER26)</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Recent Everyday Moments Across Circles */}
+      {recentMoments.length > 0 && (
+        <section className="mt-10">
+          <div className="flex items-center gap-2 mb-4">
+            <Camera className="w-4 h-4 text-[#4A7862]" />
+            <h2 className="font-serif-editorial text-2xl text-[#241F1C]">
+              Life Lately Across Your Circles
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {recentMoments.map((m) => {
+              const author = profilesById[m.user_id];
+              const authorName = author?.display_name || "Friend";
+              const avatarColor =
+                AVATAR_COLORS[author?.avatar_color || "sage"] ||
+                AVATAR_COLORS.sage;
+
+              return (
+                <Link
+                  key={m.id}
+                  href={`/circles/${m.circle_id}?tab=daily`}
+                  className="block rounded-2xl bg-white border border-[#EAE1D5] p-4 sm:p-5 hover:border-[#D5C5B3] transition"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`w-8 h-8 rounded-full ${avatarColor} text-xs font-bold flex items-center justify-center`}
+                      >
+                        {getInitials(authorName)}
+                      </div>
+                      <div>
+                        <p className="text-xs sm:text-sm font-semibold text-[#241F1C]">
+                          {authorName}{" "}
+                          <span className="font-normal text-[#7C7067]">
+                            in {m.circleEmoji} {m.circleName}
+                          </span>
+                        </p>
+                        <p className="text-[11px] text-[#8C7E72]">
+                          {formatRelativeTime(m.created_at)}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-xs font-semibold text-[#C85A32]">
+                      View →
+                    </span>
+                  </div>
+                  {m.caption && (
+                    <p className="mt-2.5 text-sm text-[#3D352F] line-clamp-2">
+                      {m.caption}
+                    </p>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <CreateCircleModal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        userId={profile.id}
+        promptLibrary={promptLibrary}
+      />
+      <JoinByCodeModal open={joinOpen} onClose={() => setJoinOpen(false)} />
+    </div>
+  );
+}

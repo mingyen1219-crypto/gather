@@ -1,0 +1,151 @@
+import { notFound, redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import type { Profile } from "@/lib/database.types";
+import AppShell from "@/components/AppShell";
+import CircleWorkspace from "@/components/CircleWorkspace";
+
+export default async function CirclePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { id } = await params;
+  const { tab } = await searchParams;
+  const circleId = Number(id);
+  if (!Number.isFinite(circleId)) {
+    notFound();
+  }
+
+  const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  const user = userData.user;
+  if (!user) {
+    redirect("/login");
+  }
+
+  const [
+    { data: profile },
+    { data: circlesData },
+    { data: promptLibraryData },
+    { data: circle },
+  ] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", user.id).single(),
+    supabase
+      .from("circles")
+      .select("*")
+      .order("created_at", { ascending: false }),
+    supabase.from("prompt_library").select("*").order("id", { ascending: true }),
+    supabase.from("circles").select("*").eq("id", circleId).maybeSingle(),
+  ]);
+
+  if (!profile) {
+    redirect("/login");
+  }
+
+  if (!circle) {
+    notFound();
+  }
+
+  const [
+    { data: membersData },
+    { data: visibleProfiles },
+    { data: promptsData },
+    { data: responsesData },
+    { data: momentsData },
+    { data: commentsData },
+    { data: reactionsData },
+  ] = await Promise.all([
+    supabase
+      .from("circle_members")
+      .select("user_id, role, joined_at")
+      .eq("circle_id", circleId)
+      .order("joined_at", { ascending: true }),
+    supabase.from("profiles").select("*"),
+    supabase
+      .from("weekly_prompts")
+      .select("*")
+      .eq("circle_id", circleId)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("prompt_responses")
+      .select("*")
+      .eq("circle_id", circleId)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("daily_moments")
+      .select("*")
+      .eq("circle_id", circleId)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("comments")
+      .select("*")
+      .eq("circle_id", circleId)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("reactions")
+      .select("*")
+      .eq("circle_id", circleId)
+      .order("created_at", { ascending: true }),
+  ]);
+
+  const profilesById: Record<string, Profile> = {};
+  for (const p of visibleProfiles || []) {
+    profilesById[p.id] = p;
+  }
+
+  const allPrompts = promptsData || [];
+  const activePrompt = allPrompts.find((p) => p.is_active) || null;
+  const archivedPrompts = allPrompts.filter((p) => !p.is_active);
+  const responses = responsesData || [];
+  const dailyMoments = momentsData || [];
+
+  // Batch-sign all private Storage photo paths in a single request
+  const allPhotoPaths = Array.from(
+    new Set([
+      ...responses.flatMap((r) => r.photo_paths || []),
+      ...dailyMoments.flatMap((m) => m.photo_paths || []),
+    ])
+  );
+
+  const signedUrls: Record<string, string> = {};
+  if (allPhotoPaths.length > 0) {
+    const { data: signedData } = await supabase.storage
+      .from("circle-media")
+      .createSignedUrls(allPhotoPaths, 60 * 60 * 6);
+    for (const item of signedData || []) {
+      if (item.path && item.signedUrl) {
+        signedUrls[item.path] = item.signedUrl;
+      }
+    }
+  }
+
+  const initialTab =
+    tab === "daily" ? "daily" : tab === "archive" ? "archive" : "weekly";
+
+  return (
+    <AppShell
+      profile={profile}
+      userEmail={user.email || ""}
+      circles={circlesData || []}
+      promptLibrary={promptLibraryData || []}
+    >
+      <CircleWorkspace
+        circle={circle}
+        currentUserId={user.id}
+        members={membersData || []}
+        profilesById={profilesById}
+        activePrompt={activePrompt}
+        archivedPrompts={archivedPrompts}
+        responses={responses}
+        dailyMoments={dailyMoments}
+        comments={commentsData || []}
+        reactions={reactionsData || []}
+        promptLibrary={promptLibraryData || []}
+        signedUrls={signedUrls}
+        initialTab={initialTab}
+      />
+    </AppShell>
+  );
+}

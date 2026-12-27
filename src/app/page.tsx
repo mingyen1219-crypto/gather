@@ -1,69 +1,138 @@
-import Image from "next/image";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import type { Profile, WeeklyPrompt } from "@/lib/database.types";
+import AppShell from "@/components/AppShell";
+import HomeOverviewClient from "@/components/HomeOverviewClient";
 
-export default function Home() {
+export default async function HomePage() {
+  const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  const user = userData.user;
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  // Ensure profile exists (fallback if created outside trigger)
+  let { data: profile } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!profile) {
+    const fallbackName =
+      (user.user_metadata?.display_name as string) ||
+      user.email?.split("@")[0] ||
+      "Friend";
+    const { data: inserted } = await supabase
+      .from("profiles")
+      .insert({
+        id: user.id,
+        display_name: fallbackName,
+      })
+      .select("*")
+      .single();
+    profile = inserted;
+  }
+
+  if (!profile) {
+    redirect("/login");
+  }
+
+  const [{ data: circlesData }, { data: promptLibraryData }] = await Promise.all([
+    supabase
+      .from("circles")
+      .select("*")
+      .order("created_at", { ascending: false }),
+    supabase.from("prompt_library").select("*").order("id", { ascending: true }),
+  ]);
+
+  const circles = circlesData || [];
+  const promptLibrary = promptLibraryData || [];
+  const circleIds = circles.map((c) => c.id);
+
+  const activePromptsByCircle: Record<number, WeeklyPrompt | undefined> = {};
+  const memberCountsByCircle: Record<number, number> = {};
+  const profilesById: Record<string, Profile> = { [profile.id]: profile };
+  let recentMoments: {
+    id: number;
+    circle_id: number;
+    user_id: string;
+    caption: string;
+    photo_paths: string[];
+    moment_tag: string;
+    location_label: string | null;
+    created_at: string;
+    circleName: string;
+    circleEmoji: string;
+  }[] = [];
+
+  if (circleIds.length > 0) {
+    const [
+      { data: activePrompts },
+      { data: allMembers },
+      { data: momentsData },
+      { data: visibleProfiles },
+    ] = await Promise.all([
+      supabase
+        .from("weekly_prompts")
+        .select("*")
+        .in("circle_id", circleIds)
+        .eq("is_active", true)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("circle_members")
+        .select("circle_id, user_id")
+        .in("circle_id", circleIds),
+      supabase
+        .from("daily_moments")
+        .select("*")
+        .in("circle_id", circleIds)
+        .order("created_at", { ascending: false })
+        .limit(6),
+      supabase.from("profiles").select("*"),
+    ]);
+
+    for (const p of visibleProfiles || []) {
+      profilesById[p.id] = p;
+    }
+
+    for (const wp of activePrompts || []) {
+      if (!activePromptsByCircle[wp.circle_id]) {
+        activePromptsByCircle[wp.circle_id] = wp;
+      }
+    }
+
+    for (const m of allMembers || []) {
+      memberCountsByCircle[m.circle_id] =
+        (memberCountsByCircle[m.circle_id] || 0) + 1;
+    }
+
+    const circleMap = Object.fromEntries(circles.map((c) => [c.id, c]));
+    recentMoments = (momentsData || []).map((m) => ({
+      ...m,
+      circleName: circleMap[m.circle_id]?.name || "Circle",
+      circleEmoji: circleMap[m.circle_id]?.emoji || "🕯️",
+    }));
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <AppShell
+      profile={profile}
+      userEmail={user.email || ""}
+      circles={circles}
+      promptLibrary={promptLibrary}
+    >
+      <HomeOverviewClient
+        profile={profile}
+        circles={circles}
+        activePromptsByCircle={activePromptsByCircle}
+        memberCountsByCircle={memberCountsByCircle}
+        recentMoments={recentMoments}
+        profilesById={profilesById}
+        promptLibrary={promptLibrary}
+      />
+    </AppShell>
   );
 }

@@ -1,0 +1,893 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import type { Circle, PromptLibraryItem, Profile } from "@/lib/database.types";
+import {
+  AVATAR_COLORS,
+  CIRCLE_EMOJIS,
+  CIRCLE_THEMES,
+  PROMPT_CATEGORIES,
+  generateInviteCode,
+  getInitials,
+} from "@/lib/themes";
+import {
+  Check,
+  Copy,
+  Loader2,
+  Shuffle,
+  Sparkles,
+  UserPlus,
+  X,
+} from "lucide-react";
+
+export function CreateCircleModal({
+  open,
+  onClose,
+  userId,
+  promptLibrary,
+}: {
+  open: boolean;
+  onClose: () => void;
+  userId: string;
+  promptLibrary: PromptLibraryItem[];
+}) {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [emoji, setEmoji] = useState("🕯️");
+  const [coverTheme, setCoverTheme] = useState("terracotta");
+  const [firstQuestion, setFirstQuestion] = useState(
+    promptLibrary[0]?.question ||
+      "What was a small, ordinary moment from this week that you wish you could bottle up?"
+  );
+  const [firstCategory, setFirstCategory] = useState(
+    promptLibrary[0]?.category || "daily_life"
+  );
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!open) return null;
+
+  function handleShufflePrompt() {
+    if (promptLibrary.length === 0) return;
+    const candidates = promptLibrary.filter((p) => p.question !== firstQuestion);
+    const pool = candidates.length > 0 ? candidates : promptLibrary;
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    setFirstQuestion(picked.question);
+    setFirstCategory(picked.category);
+  }
+
+  async function handleCreate(e: React.FormEvent) {
+    e.preventDefault();
+    if (!name.trim()) return;
+    setLoading(true);
+    setError(null);
+
+    try {
+      const supabase = createClient();
+      const inviteCode = generateInviteCode();
+
+      const { data: circle, error: circleErr } = await supabase
+        .from("circles")
+        .insert({
+          name: name.trim(),
+          description: description.trim(),
+          emoji,
+          cover_theme: coverTheme,
+          invite_code: inviteCode,
+          created_by: userId,
+        })
+        .select("*")
+        .single();
+
+      if (circleErr || !circle) throw circleErr || new Error("Failed to create circle");
+
+      const { error: memberErr } = await supabase.from("circle_members").insert({
+        circle_id: circle.id,
+        user_id: userId,
+        role: "owner",
+      });
+      if (memberErr) throw memberErr;
+
+      if (firstQuestion.trim()) {
+        const { error: promptErr } = await supabase.from("weekly_prompts").insert({
+          circle_id: circle.id,
+          week_label: "Week 1 · Opening Question",
+          category: firstCategory,
+          question: firstQuestion.trim(),
+          prompt_note: "Welcome to our new circle! Jump in whenever you have a quiet minute.",
+          is_active: true,
+          created_by: userId,
+        });
+        if (promptErr) throw promptErr;
+      }
+
+      onClose();
+      router.push(`/circles/${circle.id}`);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create circle");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div role="dialog" aria-modal="true" className="bg-[#FFFDF9] rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-[#EAE1D5] my-8">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#C85A32]">
+              New Friend Circle
+            </p>
+            <h2 className="font-serif-editorial text-2xl text-[#241F1C] mt-0.5">
+              Gather your people
+            </h2>
+          </div>
+          <button
+            type="button"
+            aria-label="Close dialog"
+            onClick={onClose}
+            className="p-2 rounded-full hover:bg-[#F3ECE2] text-[#6E635A] cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {error && (
+          <div className="mt-4 p-3 rounded-xl bg-[#FDF0ED] border border-[#F3C5BA] text-xs text-[#A6351E]">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleCreate} className="mt-5 space-y-4">
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1.5">
+              Circle Name
+            </label>
+            <input
+              type="text"
+              required
+              maxLength={80}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. College Roommates, Cozy Book Club, Cousins"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C85A32]/30 focus:border-[#C85A32]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1.5">
+              About This Circle (Optional)
+            </label>
+            <textarea
+              rows={2}
+              maxLength={400}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="A tiny Sunday ritual so distance never makes us strangers."
+              className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C85A32]/30 focus:border-[#C85A32]"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1.5">
+                Circle Icon
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {CIRCLE_EMOJIS.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setEmoji(item)}
+                    className={`w-9 h-9 rounded-xl text-lg flex items-center justify-center transition cursor-pointer ${
+                      emoji === item
+                        ? "bg-[#241F1C] text-white shadow-xs scale-105"
+                        : "bg-[#F4EFE8] hover:bg-[#EAE1D5]"
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1.5">
+                Color Vibe
+              </label>
+              <div className="flex flex-wrap gap-2 pt-1">
+                {Object.entries(CIRCLE_THEMES).map(([key, theme]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    title={theme.label}
+                    onClick={() => setCoverTheme(key)}
+                    style={{ backgroundColor: theme.swatch }}
+                    className={`w-8 h-8 rounded-full transition cursor-pointer flex items-center justify-center ${
+                      coverTheme === key
+                        ? "ring-3 ring-offset-2 ring-[#241F1C] scale-105"
+                        : "opacity-80 hover:opacity-100"
+                    }`}
+                  >
+                    {coverTheme === key && <Check className="w-4 h-4 text-white" />}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-[#F6EFE6] border border-[#E6DCD0]">
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-xs font-bold uppercase tracking-wider text-[#8C4623]">
+                Week 1 Question
+              </label>
+              <button
+                type="button"
+                onClick={handleShufflePrompt}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C85A32] hover:text-[#9E3F1D] cursor-pointer"
+              >
+                <Shuffle className="w-3.5 h-3.5" />
+                <span>Shuffle Idea</span>
+              </button>
+            </div>
+            <textarea
+              rows={2}
+              required
+              value={firstQuestion}
+              onChange={(e) => {
+                setFirstQuestion(e.target.value);
+                setFirstCategory("custom");
+              }}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DFD4C6] bg-white text-sm font-medium text-[#241F1C] focus:outline-none focus:border-[#C85A32]"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2.5 rounded-xl text-sm font-medium text-[#6E635A] hover:bg-[#F3ECE2] cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={loading || !name.trim()}
+              className="px-5 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 transition cursor-pointer"
+            >
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4" />
+                  <span>Create Circle</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export function JoinByCodeModal({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  const router = useRouter();
+  const [code, setCode] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!open) return null;
+
+  async function handleJoin(e: React.FormEvent) {
+    e.preventDefault();
+    const cleaned = code.trim().toUpperCase();
+    if (!cleaned) return;
+    setLoading(true);
+    setError(null);
+
+    try {
+      const supabase = createClient();
+      const { data: circleId, error: rpcErr } = await supabase.rpc(
+        "join_circle_by_code",
+        {
+          p_code: cleaned,
+        }
+      );
+      if (rpcErr) throw rpcErr;
+      onClose();
+      router.push(`/circles/${circleId}`);
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No circle matched that invite code"
+      );
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div role="dialog" aria-modal="true" className="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#EAE1D5]">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#C85A32]">
+              Have an Invite Code?
+            </p>
+            <h2 className="font-serif-editorial text-2xl text-[#241F1C] mt-0.5">
+              Join a friend circle
+            </h2>
+          </div>
+          <button
+            type="button"
+            aria-label="Close dialog"
+            onClick={onClose}
+            className="p-2 rounded-full hover:bg-[#F3ECE2] text-[#6E635A] cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <p className="text-sm text-[#6E635A] mt-2">
+          Enter the code a friend shared with you (try{" "}
+          <button
+            type="button"
+            onClick={() => setCode("GATHER26")}
+            className="font-mono font-semibold text-[#C85A32] underline cursor-pointer"
+          >
+            GATHER26
+          </button>{" "}
+          for the sample circle).
+        </p>
+
+        {error && (
+          <div className="mt-4 p-3 rounded-xl bg-[#FDF0ED] border border-[#F3C5BA] text-xs text-[#A6351E]">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleJoin} className="mt-4 space-y-4">
+          <input
+            type="text"
+            required
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            placeholder="e.g. GATHER26"
+            className="w-full px-4 py-3 rounded-xl border border-[#DFD5C8] bg-white text-center font-mono text-lg tracking-widest uppercase focus:outline-none focus:ring-2 focus:ring-[#C85A32]/30 focus:border-[#C85A32]"
+          />
+
+          <div className="flex items-center justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2.5 rounded-xl text-sm font-medium text-[#6E635A] hover:bg-[#F3ECE2] cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={loading || !code.trim()}
+              className="px-5 py-2.5 rounded-xl bg-[#241F1C] hover:bg-[#3A322D] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 transition cursor-pointer"
+            >
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <>
+                  <UserPlus className="w-4 h-4" />
+                  <span>Join Circle</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export function InviteFriendsModal({
+  open,
+  onClose,
+  circle,
+}: {
+  open: boolean;
+  onClose: () => void;
+  circle: Circle;
+}) {
+  const [copiedType, setCopiedType] = useState<"link" | "code" | null>(null);
+
+  if (!open) return null;
+
+  const origin =
+    typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+  const inviteUrl = `${origin}/join/${circle.invite_code}`;
+
+  async function copyText(text: string, type: "link" | "code") {
+    await navigator.clipboard.writeText(text);
+    setCopiedType(type);
+    setTimeout(() => setCopiedType(null), 2200);
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div role="dialog" aria-modal="true" className="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#EAE1D5]">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className="text-2xl">{circle.emoji}</span>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#C85A32]">
+                Invite Friends
+              </p>
+              <h2 className="font-serif-editorial text-2xl text-[#241F1C]">
+                {circle.name}
+              </h2>
+            </div>
+          </div>
+          <button
+            type="button"
+            aria-label="Close dialog"
+            onClick={onClose}
+            className="p-2 rounded-full hover:bg-[#F3ECE2] text-[#6E635A] cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <p className="text-sm text-[#6E635A] mt-3 leading-relaxed">
+          Send this link or code into your group text. Anyone with it can join
+          your private circle, answer weekly questions, and share daily photos.
+        </p>
+
+        <div className="mt-5 p-4 rounded-2xl bg-[#F5EFE6] border border-[#E5DACB] text-center">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-[#7C6F64]">
+            Circle Invite Code
+          </p>
+          <p className="font-mono text-2xl font-bold tracking-[0.22em] text-[#241F1C] mt-1">
+            {circle.invite_code}
+          </p>
+          <button
+            type="button"
+            onClick={() => copyText(circle.invite_code, "code")}
+            className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#C85A32] hover:underline cursor-pointer"
+          >
+            {copiedType === "code" ? (
+              <>
+                <Check className="w-3.5 h-3.5" />
+                <span>Code copied!</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copy code</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        <div className="mt-4">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1.5">
+            Direct Invite Link
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              readOnly
+              value={inviteUrl}
+              className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#DFD5C8] bg-white text-xs text-[#4A413B] font-mono"
+            />
+            <button
+              type="button"
+              onClick={() => copyText(inviteUrl, "link")}
+              className="px-4 py-2.5 rounded-xl bg-[#241F1C] hover:bg-[#3A322D] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition cursor-pointer"
+            >
+              {copiedType === "link" ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Copy Link</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function NewWeeklyPromptModal({
+  open,
+  onClose,
+  circleId,
+  userId,
+  nextWeekNumber,
+  promptLibrary,
+}: {
+  open: boolean;
+  onClose: () => void;
+  circleId: number;
+  userId: string;
+  nextWeekNumber: number;
+  promptLibrary: PromptLibraryItem[];
+}) {
+  const router = useRouter();
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [question, setQuestion] = useState("");
+  const [category, setCategory] = useState("daily_life");
+  const [promptNote, setPromptNote] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!open) return null;
+
+  const filteredPrompts =
+    selectedCategory === "all"
+      ? promptLibrary
+      : promptLibrary.filter((p) => p.category === selectedCategory);
+
+  function handleShuffle() {
+    const pool = filteredPrompts.length > 0 ? filteredPrompts : promptLibrary;
+    if (pool.length === 0) return;
+    const item = pool[Math.floor(Math.random() * pool.length)];
+    setQuestion(item.question);
+    setCategory(item.category);
+  }
+
+  async function handlePublish(e: React.FormEvent) {
+    e.preventDefault();
+    if (!question.trim()) return;
+    setLoading(true);
+    setError(null);
+
+    try {
+      const supabase = createClient();
+      // Archive any currently active prompts in this circle
+      const { error: archiveErr } = await supabase
+        .from("weekly_prompts")
+        .update({ is_active: false })
+        .eq("circle_id", circleId)
+        .eq("is_active", true);
+
+      if (archiveErr) throw archiveErr;
+
+      const catInfo = PROMPT_CATEGORIES[category] || PROMPT_CATEGORIES.custom;
+      const { error: insertErr } = await supabase.from("weekly_prompts").insert({
+        circle_id: circleId,
+        week_label: `Week ${nextWeekNumber} · ${catInfo.label}`,
+        category,
+        question: question.trim(),
+        prompt_note: promptNote.trim(),
+        is_active: true,
+        created_by: userId,
+      });
+
+      if (insertErr) throw insertErr;
+      setQuestion("");
+      setPromptNote("");
+      onClose();
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not post new question");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div role="dialog" aria-modal="true" className="bg-[#FFFDF9] rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl border border-[#EAE1D5] my-8">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#C85A32]">
+              Start Week {nextWeekNumber}
+            </p>
+            <h2 className="font-serif-editorial text-2xl text-[#241F1C] mt-0.5">
+              Choose this week’s question
+            </h2>
+          </div>
+          <button
+            type="button"
+            aria-label="Close dialog"
+            onClick={onClose}
+            className="p-2 rounded-full hover:bg-[#F3ECE2] text-[#6E635A] cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <p className="text-xs text-[#6E635A] mt-1.5">
+          Starting a new weekly question automatically saves the current thread
+          into your circle’s Memory Archive.
+        </p>
+
+        {error && (
+          <div className="mt-3 p-3 rounded-xl bg-[#FDF0ED] border border-[#F3C5BA] text-xs text-[#A6351E]">
+            {error}
+          </div>
+        )}
+
+        {/* Curated Question Picker */}
+        <div className="mt-4">
+          <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5">
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { key: "all", label: "All Ideas" },
+                { key: "daily_life", label: "☕ Daily Life" },
+                { key: "memories", label: "🎞️ Memories" },
+                { key: "gratitude", label: "🌿 Gratitude" },
+                { key: "dreams", label: "🧭 Future" },
+                { key: "fun", label: "🎲 Fun" },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setSelectedCategory(tab.key)}
+                  className={`px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
+                    selectedCategory === tab.key
+                      ? "bg-[#241F1C] text-white"
+                      : "bg-[#F3ECE2] text-[#5E534B] hover:bg-[#E7DDD0]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={handleShuffle}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C85A32] hover:underline cursor-pointer"
+            >
+              <Shuffle className="w-3.5 h-3.5" />
+              <span>Pick Random</span>
+            </button>
+          </div>
+
+          <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1">
+            {filteredPrompts.map((item) => {
+              const isSelected = question === item.question;
+              const cat =
+                PROMPT_CATEGORIES[item.category] || PROMPT_CATEGORIES.daily_life;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setQuestion(item.question);
+                    setCategory(item.category);
+                  }}
+                  className={`w-full text-left p-3 rounded-xl border text-xs transition cursor-pointer ${
+                    isSelected
+                      ? "border-[#C85A32] bg-[#FBF1EC]"
+                      : "border-[#EAE1D5] bg-white hover:bg-[#FAF6F0]"
+                  }`}
+                >
+                  <span className="font-semibold text-[#8E4B20] mr-1.5">
+                    {cat.emoji} {cat.label}:
+                  </span>
+                  <span className="text-[#241F1C] font-medium">
+                    {item.question}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <form onSubmit={handlePublish} className="mt-4 space-y-3.5">
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+              Or Write / Customize Your Question
+            </label>
+            <textarea
+              rows={3}
+              required
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder="Ask anything about daily life, favorite memories together, or plans ahead..."
+              className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#C85A32]/30 focus:border-[#C85A32]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+              Starter Note (Optional)
+            </label>
+            <input
+              type="text"
+              maxLength={300}
+              value={promptNote}
+              onChange={(e) => setPromptNote(e.target.value)}
+              placeholder="e.g. Bonus points if you attach an old camera-roll photo!"
+              className="w-full px-4 py-2 rounded-xl border border-[#DFD5C8] bg-white text-sm focus:outline-none focus:border-[#C85A32]"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2.5 rounded-xl text-sm font-medium text-[#6E635A] hover:bg-[#F3ECE2] cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={loading || !question.trim()}
+              className="px-5 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 transition cursor-pointer"
+            >
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4" />
+                  <span>Post Weekly Question</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export function EditProfileModal({
+  open,
+  onClose,
+  profile,
+}: {
+  open: boolean;
+  onClose: () => void;
+  profile: Profile;
+}) {
+  const router = useRouter();
+  const [displayName, setDisplayName] = useState(profile.display_name);
+  const [currentStatus, setCurrentStatus] = useState(profile.current_status);
+  const [bio, setBio] = useState(profile.bio);
+  const [avatarColor, setAvatarColor] = useState(profile.avatar_color);
+  const [loading, setLoading] = useState(false);
+
+  if (!open) return null;
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    if (!displayName.trim()) return;
+    setLoading(true);
+    try {
+      const supabase = createClient();
+      await supabase
+        .from("profiles")
+        .update({
+          display_name: displayName.trim(),
+          current_status: currentStatus.trim(),
+          bio: bio.trim(),
+          avatar_color: avatarColor,
+        })
+        .eq("id", profile.id);
+      onClose();
+      router.refresh();
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div role="dialog" aria-modal="true" className="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#EAE1D5]">
+        <div className="flex items-center justify-between">
+          <h2 className="font-serif-editorial text-2xl text-[#241F1C]">
+            Your Profile & Little Status
+          </h2>
+          <button
+            type="button"
+            aria-label="Close dialog"
+            onClick={onClose}
+            className="p-2 rounded-full hover:bg-[#F3ECE2] text-[#6E635A] cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSave} className="mt-5 space-y-4">
+          <div className="flex items-center gap-4">
+            <div
+              className={`w-14 h-14 rounded-full ${
+                AVATAR_COLORS[avatarColor] || AVATAR_COLORS.terracotta
+              } text-base font-bold flex items-center justify-center shrink-0`}
+            >
+              {getInitials(displayName || "Friend")}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {Object.keys(AVATAR_COLORS).map((colorKey) => (
+                <button
+                  key={colorKey}
+                  type="button"
+                  onClick={() => setAvatarColor(colorKey)}
+                  className={`w-7 h-7 rounded-full ${AVATAR_COLORS[colorKey]} cursor-pointer ${
+                    avatarColor === colorKey
+                      ? "ring-2 ring-offset-2 ring-[#241F1C]"
+                      : "opacity-75 hover:opacity-100"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+              Display Name
+            </label>
+            <input
+              type="text"
+              required
+              maxLength={80}
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-white text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+              Right Now Status (Shown to your circles)
+            </label>
+            <input
+              type="text"
+              maxLength={120}
+              value={currentStatus}
+              onChange={(e) => setCurrentStatus(e.target.value)}
+              placeholder="e.g. Making cinnamon tea ☕ or Listening to rain"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-white text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+              Short Bio
+            </label>
+            <textarea
+              rows={2}
+              maxLength={280}
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              placeholder="A tiny note about you..."
+              className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-white text-sm"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-xl text-sm font-medium text-[#6E635A] hover:bg-[#F3ECE2] cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-5 py-2 rounded-xl bg-[#241F1C] hover:bg-[#3A322D] text-white text-sm font-semibold cursor-pointer"
+            >
+              {loading ? "Saving..." : "Save Profile"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

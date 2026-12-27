@@ -1,0 +1,262 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/database.types";
+
+export const CIRCLE_THEMES: Record<
+  string,
+  {
+    label: string;
+    bannerBg: string;
+    softBg: string;
+    accentText: string;
+    badgeBg: string;
+    buttonBg: string;
+    ringColor: string;
+    swatch: string;
+  }
+> = {
+  terracotta: {
+    label: "Terracotta Hearth",
+    bannerBg: "from-[#C85A32] via-[#B84C27] to-[#8F381B]",
+    softBg: "bg-[#FBF1EC]",
+    accentText: "text-[#B84C27]",
+    badgeBg: "bg-[#F5E0D6] text-[#9A3A19]",
+    buttonBg: "bg-[#C85A32] hover:bg-[#B04B26] text-white",
+    ringColor: "ring-[#E6B8A6]",
+    swatch: "#C85A32",
+  },
+  amber: {
+    label: "Golden Hour",
+    bannerBg: "from-[#C9832B] via-[#B5701D] to-[#8C5311]",
+    softBg: "bg-[#FCF5E8]",
+    accentText: "text-[#A66316]",
+    badgeBg: "bg-[#F6E6C8] text-[#8A4F0E]",
+    buttonBg: "bg-[#C9832B] hover:bg-[#B06F1E] text-white",
+    ringColor: "ring-[#EAD0A2]",
+    swatch: "#C9832B",
+  },
+  sage: {
+    label: "Garden Porch",
+    bannerBg: "from-[#4A7862] via-[#3D6853] to-[#2C4F3E]",
+    softBg: "bg-[#EEF5F1]",
+    accentText: "text-[#3B6651]",
+    badgeBg: "bg-[#D9EAE0] text-[#2A4D3C]",
+    buttonBg: "bg-[#4A7862] hover:bg-[#3C6552] text-white",
+    ringColor: "ring-[#B6D4C3]",
+    swatch: "#4A7862",
+  },
+  ocean: {
+    label: "Coastal Train",
+    bannerBg: "from-[#3D6B88] via-[#315973] to-[#234358]",
+    softBg: "bg-[#EEF4F8]",
+    accentText: "text-[#2F5873]",
+    badgeBg: "bg-[#D6E5EF] text-[#224359]",
+    buttonBg: "bg-[#3D6B88] hover:bg-[#315973] text-white",
+    ringColor: "ring-[#B3CFE1]",
+    swatch: "#3D6B88",
+  },
+  plum: {
+    label: "Late Night Vinyl",
+    bannerBg: "from-[#7A496B] via-[#663A59] to-[#4B2941]",
+    softBg: "bg-[#F7EFF5]",
+    accentText: "text-[#693B5B]",
+    badgeBg: "bg-[#EAD7E4] text-[#522B46]",
+    buttonBg: "bg-[#7A496B] hover:bg-[#653A58] text-white",
+    ringColor: "ring-[#D5B5CB]",
+    swatch: "#7A496B",
+  },
+};
+
+export const AVATAR_COLORS: Record<string, string> = {
+  terracotta: "bg-[#D96B43] text-white",
+  amber: "bg-[#D18B32] text-white",
+  sage: "bg-[#4D7C65] text-white",
+  ocean: "bg-[#3F6F8C] text-white",
+  plum: "bg-[#7D4E6E] text-white",
+  rose: "bg-[#B8576C] text-white",
+};
+
+export const PROMPT_CATEGORIES: Record<
+  string,
+  { label: string; emoji: string; pillClass: string }
+> = {
+  daily_life: {
+    label: "Daily Life",
+    emoji: "☕",
+    pillClass: "bg-[#F5E6D8] text-[#8E4B20]",
+  },
+  memories: {
+    label: "Memories & Past",
+    emoji: "🎞️",
+    pillClass: "bg-[#EAE0F0] text-[#5C3A70]",
+  },
+  gratitude: {
+    label: "Gratitude",
+    emoji: "🌿",
+    pillClass: "bg-[#DCECE2] text-[#2E5B43]",
+  },
+  dreams: {
+    label: "Future & Plans",
+    emoji: "🧭",
+    pillClass: "bg-[#DBE8F2] text-[#28516E]",
+  },
+  fun: {
+    label: "Just for Fun",
+    emoji: "🎲",
+    pillClass: "bg-[#F9E3E8] text-[#8F354B]",
+  },
+  custom: {
+    label: "Circle Original",
+    emoji: "✨",
+    pillClass: "bg-[#F3E7CE] text-[#7D5714]",
+  },
+};
+
+export const MOMENT_TAGS: Record<
+  string,
+  { label: string; emoji: string; badgeClass: string }
+> = {
+  daily: {
+    label: "Everyday Moment",
+    emoji: "☕",
+    badgeClass: "bg-[#F4EAE0] text-[#7D4E2D]",
+  },
+  photo: {
+    label: "Photo Drop",
+    emoji: "📸",
+    badgeClass: "bg-[#E2ECE7] text-[#2F5B46]",
+  },
+  memory: {
+    label: "Throwback Memory",
+    emoji: "🎞️",
+    badgeClass: "bg-[#ECE2F0] text-[#5D3A6E]",
+  },
+  lifelately: {
+    label: "Life Lately",
+    emoji: "💌",
+    badgeClass: "bg-[#F7E3E7] text-[#87384A]",
+  },
+  HANGOUT: {
+    label: "Get-Together Plan",
+    emoji: "🍕",
+    badgeClass: "bg-[#E0EAF2] text-[#2B5370]",
+  },
+};
+
+export const MOOD_OPTIONS = [
+  "☕ Cozy",
+  "🌅 Nostalgic",
+  "✨ Grateful",
+  "😂 Laughing",
+  "🌿 Peaceful",
+  "🥳 Excited",
+  "💭 Reflective",
+];
+
+export const REACTION_EMOJIS = ["❤️", "🥹", "😂", "✨", "☕", "🔥", "🫂"];
+
+export const CIRCLE_EMOJIS = ["🕯️", "🍜", "🏕️", "📚", "🌿", "🥂", "🏡", "🎸", "🌅", "🥐"];
+
+export function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+export function formatRelativeTime(isoDate: string): string {
+  const date = new Date(isoDate);
+  const diffMs = Date.now() - date.getTime();
+  const diffMin = Math.floor(diffMs / 60000);
+  if (diffMin < 1) return "just now";
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDays = Math.floor(diffHr / 24);
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+export function generateInviteCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 8; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+
+/**
+ * Compresses large client-side images cleanly to WebP/JPEG max 1600px so uploads
+ * to Supabase Storage are fast and crisp on mobile & desktop.
+ */
+export async function compressImageForUpload(file: File): Promise<Blob> {
+  if (typeof window === "undefined" || file.type === "image/gif") {
+    return file;
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const maxDim = 1600;
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        const ratio = Math.min(maxDim / width, maxDim / height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => resolve(blob || file),
+        "image/jpeg",
+        0.86
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file);
+    };
+    img.src = url;
+  });
+}
+
+export async function uploadCirclePhotos(
+  supabase: SupabaseClient<Database>,
+  circleId: number,
+  userId: string,
+  files: File[]
+): Promise<string[]> {
+  const uploadedPaths: string[] = [];
+  for (const file of files) {
+    const processedBlob = await compressImageForUpload(file);
+    const ext = file.type === "image/gif" ? "gif" : "jpg";
+    const rand = Math.random().toString(36).slice(2, 8);
+    const path = `${circleId}/${userId}/${Date.now()}-${rand}.${ext}`;
+    const contentType = file.type === "image/gif" ? "image/gif" : "image/jpeg";
+
+    const { error } = await supabase.storage
+      .from("circle-media")
+      .upload(path, processedBlob, {
+        contentType,
+        upsert: false,
+      });
+
+    if (error) {
+      throw new Error(`Photo upload failed: ${error.message}`);
+    }
+    uploadedPaths.push(path);
+  }
+  return uploadedPaths;
+}

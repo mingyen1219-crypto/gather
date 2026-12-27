@@ -1,0 +1,469 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: "17.2"
+  }
+  public: {
+    Tables: {
+      circle_members: {
+        Row: {
+          circle_id: number
+          id: number
+          joined_at: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          circle_id: number
+          id?: never
+          joined_at?: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          circle_id?: number
+          id?: never
+          joined_at?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "circle_members_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "circle_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      circles: {
+        Row: {
+          cover_theme: string
+          created_at: string
+          created_by: string | null
+          description: string
+          emoji: string
+          id: number
+          invite_code: string
+          name: string
+          prompt_day: number
+        }
+        Insert: {
+          cover_theme?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          emoji?: string
+          id?: never
+          invite_code: string
+          name: string
+          prompt_day?: number
+        }
+        Update: {
+          cover_theme?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          emoji?: string
+          id?: never
+          invite_code?: string
+          name?: string
+          prompt_day?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "circles_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comments: {
+        Row: {
+          circle_id: number
+          content: string
+          created_at: string
+          daily_moment_id: number | null
+          id: number
+          prompt_response_id: number | null
+          user_id: string
+        }
+        Insert: {
+          circle_id: number
+          content: string
+          created_at?: string
+          daily_moment_id?: number | null
+          id?: never
+          prompt_response_id?: number | null
+          user_id: string
+        }
+        Update: {
+          circle_id?: number
+          content?: string
+          created_at?: string
+          daily_moment_id?: number | null
+          id?: never
+          prompt_response_id?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_daily_moment_id_fkey"
+            columns: ["daily_moment_id"]
+            isOneToOne: false
+            referencedRelation: "daily_moments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_prompt_response_id_fkey"
+            columns: ["prompt_response_id"]
+            isOneToOne: false
+            referencedRelation: "prompt_responses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_moments: {
+        Row: {
+          caption: string
+          circle_id: number
+          created_at: string
+          id: number
+          location_label: string | null
+          moment_tag: string
+          photo_paths: string[]
+          user_id: string
+        }
+        Insert: {
+          caption?: string
+          circle_id: number
+          created_at?: string
+          id?: never
+          location_label?: string | null
+          moment_tag?: string
+          photo_paths?: string[]
+          user_id: string
+        }
+        Update: {
+          caption?: string
+          circle_id?: number
+          created_at?: string
+          id?: never
+          location_label?: string | null
+          moment_tag?: string
+          photo_paths?: string[]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_moments_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_moments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_color: string
+          avatar_path: string | null
+          bio: string
+          created_at: string
+          current_status: string
+          display_name: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_color?: string
+          avatar_path?: string | null
+          bio?: string
+          created_at?: string
+          current_status?: string
+          display_name: string
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_color?: string
+          avatar_path?: string | null
+          bio?: string
+          created_at?: string
+          current_status?: string
+          display_name?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      prompt_library: {
+        Row: {
+          category: string
+          id: number
+          question: string
+          subtitle: string
+        }
+        Insert: {
+          category: string
+          id?: never
+          question: string
+          subtitle?: string
+        }
+        Update: {
+          category?: string
+          id?: never
+          question?: string
+          subtitle?: string
+        }
+        Relationships: []
+      }
+      prompt_responses: {
+        Row: {
+          circle_id: number
+          content: string
+          created_at: string
+          id: number
+          mood: string | null
+          photo_paths: string[]
+          prompt_id: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          circle_id: number
+          content?: string
+          created_at?: string
+          id?: never
+          mood?: string | null
+          photo_paths?: string[]
+          prompt_id: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          circle_id?: number
+          content?: string
+          created_at?: string
+          id?: never
+          mood?: string | null
+          photo_paths?: string[]
+          prompt_id?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prompt_responses_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prompt_responses_prompt_id_fkey"
+            columns: ["prompt_id"]
+            isOneToOne: false
+            referencedRelation: "weekly_prompts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prompt_responses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reactions: {
+        Row: {
+          circle_id: number
+          created_at: string
+          daily_moment_id: number | null
+          emoji: string
+          id: number
+          prompt_response_id: number | null
+          user_id: string
+        }
+        Insert: {
+          circle_id: number
+          created_at?: string
+          daily_moment_id?: number | null
+          emoji: string
+          id?: never
+          prompt_response_id?: number | null
+          user_id: string
+        }
+        Update: {
+          circle_id?: number
+          created_at?: string
+          daily_moment_id?: number | null
+          emoji?: string
+          id?: never
+          prompt_response_id?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reactions_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reactions_daily_moment_id_fkey"
+            columns: ["daily_moment_id"]
+            isOneToOne: false
+            referencedRelation: "daily_moments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reactions_prompt_response_id_fkey"
+            columns: ["prompt_response_id"]
+            isOneToOne: false
+            referencedRelation: "prompt_responses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      weekly_prompts: {
+        Row: {
+          category: string
+          circle_id: number
+          created_at: string
+          created_by: string | null
+          ends_at: string
+          id: number
+          is_active: boolean
+          prompt_note: string
+          question: string
+          starts_at: string
+          week_label: string
+        }
+        Insert: {
+          category?: string
+          circle_id: number
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          id?: never
+          is_active?: boolean
+          prompt_note?: string
+          question: string
+          starts_at?: string
+          week_label?: string
+        }
+        Update: {
+          category?: string
+          circle_id?: number
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          id?: never
+          is_active?: boolean
+          prompt_note?: string
+          question?: string
+          starts_at?: string
+          week_label?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_prompts_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_prompts_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      join_circle_by_code: { Args: { p_code: string }; Returns: number }
+      preview_circle_invite: {
+        Args: { p_code: string }
+        Returns: {
+          already_member: boolean
+          circle_id: number
+          cover_theme: string
+          description: string
+          emoji: string
+          member_count: number
+          name: string
+        }[]
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+export type Profile = Database["public"]["Tables"]["profiles"]["Row"]
+export type Circle = Database["public"]["Tables"]["circles"]["Row"]
+export type CircleMember = Database["public"]["Tables"]["circle_members"]["Row"]
+export type WeeklyPrompt = Database["public"]["Tables"]["weekly_prompts"]["Row"]
+export type PromptResponse = Database["public"]["Tables"]["prompt_responses"]["Row"]
+export type DailyMoment = Database["public"]["Tables"]["daily_moments"]["Row"]
+export type CommentRow = Database["public"]["Tables"]["comments"]["Row"]
+export type ReactionRow = Database["public"]["Tables"]["reactions"]["Row"]
+export type PromptLibraryItem = Database["public"]["Tables"]["prompt_library"]["Row"]
