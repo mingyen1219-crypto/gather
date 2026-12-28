@@ -30,6 +30,8 @@ export default async function CirclePage({
     { data: circlesData },
     { data: promptLibraryData },
     { data: circle },
+    { data: isAdminData },
+    { data: settingsRow },
   ] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).single(),
     supabase
@@ -38,6 +40,8 @@ export default async function CirclePage({
       .order("created_at", { ascending: false }),
     supabase.from("prompt_library").select("*").order("id", { ascending: true }),
     supabase.from("circles").select("*").eq("id", circleId).maybeSingle(),
+    supabase.rpc("is_admin"),
+    supabase.from("site_settings").select("announcement_banner, announcement_active").eq("id", 1).maybeSingle(),
   ]);
 
   if (!profile) {
@@ -130,6 +134,10 @@ export default async function CirclePage({
       userEmail={user.email || ""}
       circles={circlesData || []}
       promptLibrary={promptLibraryData || []}
+      isAdmin={Boolean(isAdminData)}
+      announcementBanner={
+        settingsRow?.announcement_active ? settingsRow.announcement_banner : ""
+      }
     >
       <CircleWorkspace
         circle={circle}

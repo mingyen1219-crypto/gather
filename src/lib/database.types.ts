@@ -373,6 +373,39 @@ export type Database = {
           },
         ]
       }
+      site_settings: {
+        Row: {
+          allow_public_signup: boolean
+          announcement_active: boolean
+          announcement_banner: string
+          default_prompt_day: number
+          id: number
+          site_name: string
+          tagline: string
+          updated_at: string
+        }
+        Insert: {
+          allow_public_signup?: boolean
+          announcement_active?: boolean
+          announcement_banner?: string
+          default_prompt_day?: number
+          id?: number
+          site_name?: string
+          tagline?: string
+          updated_at?: string
+        }
+        Update: {
+          allow_public_signup?: boolean
+          announcement_active?: boolean
+          announcement_banner?: string
+          default_prompt_day?: number
+          id?: number
+          site_name?: string
+          tagline?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       weekly_prompts: {
         Row: {
           category: string
@@ -435,6 +468,29 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_get_dashboard_stats: { Args: Record<string, never>; Returns: Json }
+      admin_list_users: {
+        Args: Record<string, never>
+        Returns: {
+          admin_role: string | null
+          avatar_color: string
+          circle_count: number
+          created_at: string
+          current_status: string
+          display_name: string
+          email: string
+          id: string
+          is_admin: boolean
+          last_sign_in_at: string | null
+          moment_count: number
+          response_count: number
+        }[]
+      }
+      admin_set_user_admin: {
+        Args: { p_is_admin: boolean; p_user_id: string }
+        Returns: undefined
+      }
+      is_admin: { Args: Record<string, never>; Returns: boolean }
       join_circle_by_code: { Args: { p_code: string }; Returns: number }
       preview_circle_invite: {
         Args: { p_code: string }
@@ -467,3 +523,5 @@ export type DailyMoment = Database["public"]["Tables"]["daily_moments"]["Row"]
 export type CommentRow = Database["public"]["Tables"]["comments"]["Row"]
 export type ReactionRow = Database["public"]["Tables"]["reactions"]["Row"]
 export type PromptLibraryItem = Database["public"]["Tables"]["prompt_library"]["Row"]
+export type SiteSettings = Database["public"]["Tables"]["site_settings"]["Row"]
+export type AdminUserRow = Database["public"]["Functions"]["admin_list_users"]["Returns"][number]

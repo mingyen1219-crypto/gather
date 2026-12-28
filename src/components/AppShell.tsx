@@ -14,9 +14,11 @@ import {
 import {
   Home,
   LogOut,
+  Megaphone,
   Menu,
   Pencil,
   Plus,
+  ShieldCheck,
   Ticket,
   Users,
   X,
@@ -33,12 +35,16 @@ export default function AppShell({
   userEmail,
   circles,
   promptLibrary,
+  isAdmin = false,
+  announcementBanner = "",
   children,
 }: {
   profile: Profile;
   userEmail: string;
   circles: Circle[];
   promptLibrary: PromptLibraryItem[];
+  isAdmin?: boolean;
+  announcementBanner?: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -148,6 +154,21 @@ export default function AppShell({
             <Home className="w-4 h-4" />
             <span>All Circles Home</span>
           </Link>
+
+          {isAdmin && (
+            <Link
+              href="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+                pathname.startsWith("/admin")
+                  ? "bg-[#241F1C] text-[#F3B391]"
+                  : "text-[#574E47] hover:bg-[#EFE7DC]"
+              }`}
+            >
+              <ShieldCheck className="w-4 h-4" />
+              <span>Admin Console</span>
+            </Link>
+          )}
         </nav>
 
         {/* Friend Circles List */}
@@ -311,7 +332,15 @@ export default function AppShell({
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0">{children}</main>
+      <main className="flex-1 min-w-0">
+        {announcementBanner && (
+          <div className="bg-gradient-to-r from-[#2B211D] via-[#4A2E20] to-[#C85A32] text-white px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 text-center">
+            <Megaphone className="w-4 h-4 shrink-0 text-[#F3B391]" />
+            <span>{announcementBanner}</span>
+          </div>
+        )}
+        {children}
+      </main>
 
       {/* Shared Modals */}
       <CreateCircleModal

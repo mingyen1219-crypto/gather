@@ -40,12 +40,19 @@ export default async function HomePage() {
     redirect("/login");
   }
 
-  const [{ data: circlesData }, { data: promptLibraryData }] = await Promise.all([
+  const [
+    { data: circlesData },
+    { data: promptLibraryData },
+    { data: isAdminData },
+    { data: settingsRow },
+  ] = await Promise.all([
     supabase
       .from("circles")
       .select("*")
       .order("created_at", { ascending: false }),
     supabase.from("prompt_library").select("*").order("id", { ascending: true }),
+    supabase.rpc("is_admin"),
+    supabase.from("site_settings").select("announcement_banner, announcement_active").eq("id", 1).maybeSingle(),
   ]);
 
   const circles = circlesData || [];
@@ -123,6 +130,10 @@ export default async function HomePage() {
       userEmail={user.email || ""}
       circles={circles}
       promptLibrary={promptLibrary}
+      isAdmin={Boolean(isAdminData)}
+      announcementBanner={
+        settingsRow?.announcement_active ? settingsRow.announcement_banner : ""
+      }
     >
       <HomeOverviewClient
         profile={profile}
