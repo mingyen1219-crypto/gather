@@ -58,6 +58,7 @@ export default async function CirclePage({
     { data: promptsData },
     { data: responsesData },
     { data: momentsData },
+    { data: musicSharesData },
     { data: commentsData },
     { data: reactionsData },
   ] = await Promise.all([
@@ -79,6 +80,11 @@ export default async function CirclePage({
       .order("created_at", { ascending: true }),
     supabase
       .from("daily_moments")
+      .select("*")
+      .eq("circle_id", circleId)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("music_shares")
       .select("*")
       .eq("circle_id", circleId)
       .order("created_at", { ascending: false }),
@@ -126,7 +132,13 @@ export default async function CirclePage({
   }
 
   const initialTab =
-    tab === "daily" ? "daily" : tab === "archive" ? "archive" : "weekly";
+    tab === "daily"
+      ? "daily"
+      : tab === "archive"
+      ? "archive"
+      : tab === "music"
+      ? "music"
+      : "weekly";
 
   return (
     <AppShell
@@ -148,6 +160,7 @@ export default async function CirclePage({
         archivedPrompts={archivedPrompts}
         responses={responses}
         dailyMoments={dailyMoments}
+        musicShares={musicSharesData || []}
         comments={commentsData || []}
         reactions={reactionsData || []}
         promptLibrary={promptLibraryData || []}

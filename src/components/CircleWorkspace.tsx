@@ -7,6 +7,7 @@ import type {
   Circle,
   CommentRow,
   DailyMoment,
+  MusicShare,
   Profile,
   PromptLibraryItem,
   PromptResponse,
@@ -18,9 +19,12 @@ import {
   CIRCLE_THEMES,
   MOMENT_TAGS,
   MOOD_OPTIONS,
+  MUSIC_VIBE_TAGS,
   PROMPT_CATEGORIES,
   formatRelativeTime,
   getInitials,
+  getMusicEmbedInfo,
+  getSafeSongUrl,
   uploadCirclePhotos,
 } from "@/lib/themes";
 import {
@@ -35,10 +39,14 @@ import {
   Archive,
   Camera,
   CheckCircle2,
+  Disc3,
+  ExternalLink,
   ImagePlus,
+  Link2,
   Loader2,
   MapPin,
   MessageSquareHeart,
+  Music,
   Send,
   Sparkles,
   Trash2,
@@ -55,6 +63,7 @@ export default function CircleWorkspace({
   archivedPrompts,
   responses,
   dailyMoments,
+  musicShares,
   comments,
   reactions,
   promptLibrary,
@@ -69,17 +78,18 @@ export default function CircleWorkspace({
   archivedPrompts: WeeklyPrompt[];
   responses: PromptResponse[];
   dailyMoments: DailyMoment[];
+  musicShares: MusicShare[];
   comments: CommentRow[];
   reactions: ReactionRow[];
   promptLibrary: PromptLibraryItem[];
   signedUrls: Record<string, string>;
-  initialTab?: "weekly" | "daily" | "archive";
+  initialTab?: "weekly" | "daily" | "archive" | "music";
 }) {
   const router = useRouter();
   const supabase = createClient();
   const theme = CIRCLE_THEMES[circle.cover_theme] || CIRCLE_THEMES.terracotta;
 
-  const [tab, setTab] = useState<"weekly" | "daily" | "archive">(initialTab);
+  const [tab, setTab] = useState<"weekly" | "daily" | "archive" | "music">(initialTab);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [newPromptOpen, setNewPromptOpen] = useState(false);
 
@@ -101,6 +111,15 @@ export default function CircleWorkspace({
   const [postingMoment, setPostingMoment] = useState(false);
   const [momentError, setMomentError] = useState<string | null>(null);
   const momentFileInputRef = useRef<HTMLInputElement>(null);
+
+  // Music Time composer state
+  const [songTitle, setSongTitle] = useState("");
+  const [songArtist, setSongArtist] = useState("");
+  const [songUrl, setSongUrl] = useState("");
+  const [songNote, setSongNote] = useState("");
+  const [songVibe, setSongVibe] = useState("chill");
+  const [postingSong, setPostingSong] = useState(false);
+  const [songError, setSongError] = useState<string | null>(null);
 
   const activeResponses = activePrompt
     ? responses.filter((r) => r.prompt_id === activePrompt.id)
@@ -227,6 +246,47 @@ export default function CircleWorkspace({
 
   async function handleDeleteMoment(id: number) {
     await supabase.from("daily_moments").delete().eq("id", id);
+    router.refresh();
+  }
+
+  async function handlePostSong(e: React.FormEvent) {
+    e.preventDefault();
+    if (!songTitle.trim() || !songArtist.trim()) return;
+
+    const trimmedUrl = songUrl.trim();
+    if (trimmedUrl && !getSafeSongUrl(trimmedUrl)) {
+      setSongError("Please enter a valid https:// link (Spotify, YouTube, Apple Music, etc.)");
+      return;
+    }
+
+    setPostingSong(true);
+    setSongError(null);
+    try {
+      const { error } = await supabase.from("music_shares").insert({
+        circle_id: circle.id,
+        user_id: currentUserId,
+        title: songTitle.trim(),
+        artist: songArtist.trim(),
+        song_url: trimmedUrl || null,
+        note: songNote.trim(),
+        vibe_tag: songVibe,
+      });
+      if (error) throw error;
+
+      setSongTitle("");
+      setSongArtist("");
+      setSongUrl("");
+      setSongNote("");
+      router.refresh();
+    } catch (err) {
+      setSongError(err instanceof Error ? err.message : "Could not share song");
+    } finally {
+      setPostingSong(false);
+    }
+  }
+
+  async function handleDeleteSong(id: number) {
+    await supabase.from("music_shares").delete().eq("id", id);
     router.refresh();
   }
 
@@ -404,6 +464,22 @@ export default function CircleWorkspace({
             <span>Memories & Past Weeks</span>
             <span className="px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#6E635A] text-[11px]">
               {archivedPrompts.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab("music")}
+            className={`py-3.5 px-3 sm:px-4 text-xs sm:text-sm font-semibold border-b-2 inline-flex items-center gap-2 transition shrink-0 cursor-pointer ${
+              tab === "music"
+                ? "border-[#C85A32] text-[#241F1C]"
+                : "border-transparent text-[#7C7067] hover:text-[#241F1C]"
+            }`}
+          >
+            <Music className="w-4 h-4 text-[#3D6B88]" />
+            <span>Music Time</span>
+            <span className="px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#6E635A] text-[11px]">
+              {musicShares.length}
             </span>
           </button>
         </div>
@@ -1067,6 +1143,265 @@ export default function CircleWorkspace({
               </div>
             )}
           </section>
+        </div>
+      )}
+
+      {/* TAB 4: MUSIC TIME */}
+      {tab === "music" && (
+        <div className="mt-6 space-y-6">
+          <form
+            onSubmit={handlePostSong}
+            className="rounded-3xl bg-white border border-[#EAE1D5] p-5 sm:p-6 shadow-xs"
+          >
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#3D6B88]">
+                  <Disc3 className="w-3.5 h-3.5" />
+                  <span>Circle Listening Room</span>
+                </div>
+                <h2 className="font-serif-editorial text-xl sm:text-2xl text-[#241F1C] mt-0.5">
+                  Share a song with your friends
+                </h2>
+                <p className="text-xs text-[#7C7067] mt-0.5">
+                  Paste a Spotify or YouTube link for an inline player, or any
+                  Apple Music / SoundCloud link.
+                </p>
+              </div>
+            </div>
+
+            {songError && (
+              <div className="mb-3 p-3 rounded-xl bg-[#FDF0ED] border border-[#F3C5BA] text-xs text-[#A6351E]">
+                {songError}
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-1.5 mb-3.5">
+              {Object.entries(MUSIC_VIBE_TAGS).map(([key, tag]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setSongVibe(key)}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    songVibe === key
+                      ? "bg-[#241F1C] text-white"
+                      : "bg-[#F5EFE6] text-[#5E534B] hover:bg-[#EAE0D3]"
+                  }`}
+                >
+                  {tag.emoji} {tag.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                required
+                maxLength={140}
+                value={songTitle}
+                onChange={(e) => setSongTitle(e.target.value)}
+                placeholder="Song title (e.g. Put Your Records On)"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#E3D9CC] bg-[#FCF9F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3D6B88]/25 focus:border-[#3D6B88]"
+              />
+              <input
+                type="text"
+                required
+                maxLength={140}
+                value={songArtist}
+                onChange={(e) => setSongArtist(e.target.value)}
+                placeholder="Artist (e.g. Corinne Bailey Rae)"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#E3D9CC] bg-[#FCF9F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3D6B88]/25 focus:border-[#3D6B88]"
+              />
+            </div>
+
+            <div className="mt-3 relative flex items-center">
+              <Link2 className="w-4 h-4 text-[#8C7E72] absolute left-3.5 pointer-events-none" />
+              <input
+                type="url"
+                maxLength={500}
+                value={songUrl}
+                onChange={(e) => setSongUrl(e.target.value)}
+                placeholder="Optional link: Spotify, YouTube, Apple Music..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3D9CC] bg-[#FCF9F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3D6B88]/25 focus:border-[#3D6B88]"
+              />
+            </div>
+
+            <textarea
+              rows={2}
+              maxLength={1000}
+              value={songNote}
+              onChange={(e) => setSongNote(e.target.value)}
+              placeholder="Why are you sharing this song? When should everyone listen?"
+              className="mt-3 w-full px-4 py-2.5 rounded-xl border border-[#E3D9CC] bg-[#FCF9F5] text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#3D6B88]/25 focus:border-[#3D6B88]"
+            />
+
+            <div className="mt-3.5 flex justify-end">
+              <button
+                type="submit"
+                disabled={postingSong || !songTitle.trim() || !songArtist.trim()}
+                className="px-5 py-2.5 rounded-xl bg-[#241F1C] hover:bg-[#3A322D] disabled:opacity-50 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                {postingSong ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Sharing...</span>
+                  </>
+                ) : (
+                  <>
+                    <Music className="w-3.5 h-3.5" />
+                    <span>Share Song</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+
+          <div className="space-y-4">
+            {musicShares.map((song) => {
+              const author = profilesById[song.user_id];
+              const authorName = author?.display_name || "Friend";
+              const avatarColor =
+                AVATAR_COLORS[author?.avatar_color || "ocean"] ||
+                AVATAR_COLORS.ocean;
+              const vibeInfo =
+                MUSIC_VIBE_TAGS[song.vibe_tag] || MUSIC_VIBE_TAGS.chill;
+              const safeUrl = getSafeSongUrl(song.song_url);
+              const embedInfo = getMusicEmbedInfo(song.song_url);
+              const itemReactions = reactions.filter(
+                (r) => r.music_share_id === song.id
+              );
+              const itemComments = comments.filter(
+                (c) => c.music_share_id === song.id
+              );
+
+              return (
+                <article
+                  key={song.id}
+                  className="rounded-3xl bg-white border border-[#EAE1D5] p-6 shadow-2xs"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-10 h-10 rounded-full ${avatarColor} text-xs font-bold flex items-center justify-center shrink-0`}
+                      >
+                        {getInitials(authorName)}
+                      </div>
+                      <div>
+                        <div className="flex items-center flex-wrap gap-2">
+                          <h3 className="text-sm font-bold text-[#241F1C]">
+                            {authorName}
+                          </h3>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${vibeInfo.badgeClass}`}
+                          >
+                            {vibeInfo.emoji} {vibeInfo.label}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#8C7E72] mt-0.5">
+                          shared a song · {formatRelativeTime(song.created_at)}
+                        </p>
+                      </div>
+                    </div>
+
+                    {song.user_id === currentUserId && (
+                      <button
+                        type="button"
+                        title="Delete song"
+                        aria-label="Delete shared song"
+                        onClick={() => handleDeleteSong(song.id)}
+                        className="p-1.5 rounded-lg text-[#B0A396] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Vinyl-inspired Track Header Card */}
+                  <div className="mt-4 p-4 rounded-2xl bg-gradient-to-br from-[#2B211D] via-[#352B27] to-[#283B47] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+                        <Disc3 className="w-6 h-6 text-[#F3B391]" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-serif-editorial text-lg leading-tight truncate">
+                          {song.title}
+                        </p>
+                        <p className="text-xs text-white/75 truncate mt-0.5">
+                          {song.artist}
+                        </p>
+                      </div>
+                    </div>
+
+                    {safeUrl && (
+                      <a
+                        href={safeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3.5 py-2 rounded-xl bg-white text-[#241F1C] hover:bg-[#FAF6F0] text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition"
+                      >
+                        <span>Listen</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+
+                  {embedInfo?.provider === "spotify" && (
+                    <div className="mt-3 rounded-2xl overflow-hidden border border-[#EAE1D5]">
+                      <iframe
+                        src={embedInfo.embedUrl}
+                        width="100%"
+                        height="152"
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        loading="lazy"
+                        title={`${song.title} by ${song.artist}`}
+                        className="block"
+                      />
+                    </div>
+                  )}
+
+                  {embedInfo?.provider === "youtube" && (
+                    <div className="mt-3 rounded-2xl overflow-hidden border border-[#EAE1D5] aspect-video max-w-xl bg-black">
+                      <iframe
+                        src={embedInfo.embedUrl}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        loading="lazy"
+                        title={`${song.title} by ${song.artist}`}
+                        className="w-full h-full"
+                      />
+                    </div>
+                  )}
+
+                  {song.note && (
+                    <p className="mt-3.5 text-[15px] text-[#2F2925] leading-relaxed whitespace-pre-line">
+                      {song.note}
+                    </p>
+                  )}
+
+                  <FeedItemInteractions
+                    circleId={circle.id}
+                    currentUserId={currentUserId}
+                    targetType="music_share"
+                    targetId={song.id}
+                    reactions={itemReactions}
+                    comments={itemComments}
+                    profilesById={profilesById}
+                  />
+                </article>
+              );
+            })}
+
+            {musicShares.length === 0 && (
+              <div className="rounded-3xl bg-[#F7F2EA] border border-dashed border-[#DDD1C2] p-10 text-center">
+                <p className="font-serif-editorial text-xl text-[#241F1C]">
+                  Queue up the first track for your circle 🎵
+                </p>
+                <p className="text-sm text-[#786D64] mt-1">
+                  Share a song stuck in your head, a throwback classic, or
+                  something cozy for tonight.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       )}
 

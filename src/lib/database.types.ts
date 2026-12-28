@@ -102,6 +102,7 @@ export type Database = {
           created_at: string
           daily_moment_id: number | null
           id: number
+          music_share_id: number | null
           prompt_response_id: number | null
           user_id: string
         }
@@ -111,6 +112,7 @@ export type Database = {
           created_at?: string
           daily_moment_id?: number | null
           id?: never
+          music_share_id?: number | null
           prompt_response_id?: number | null
           user_id: string
         }
@@ -120,6 +122,7 @@ export type Database = {
           created_at?: string
           daily_moment_id?: number | null
           id?: never
+          music_share_id?: number | null
           prompt_response_id?: number | null
           user_id?: string
         }
@@ -195,6 +198,57 @@ export type Database = {
           },
           {
             foreignKeyName: "daily_moments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      music_shares: {
+        Row: {
+          artist: string
+          circle_id: number
+          created_at: string
+          id: number
+          note: string
+          song_url: string | null
+          title: string
+          user_id: string
+          vibe_tag: string
+        }
+        Insert: {
+          artist: string
+          circle_id: number
+          created_at?: string
+          id?: never
+          note?: string
+          song_url?: string | null
+          title: string
+          user_id: string
+          vibe_tag?: string
+        }
+        Update: {
+          artist?: string
+          circle_id?: number
+          created_at?: string
+          id?: never
+          note?: string
+          song_url?: string | null
+          title?: string
+          user_id?: string
+          vibe_tag?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "music_shares_circle_id_fkey"
+            columns: ["circle_id"]
+            isOneToOne: false
+            referencedRelation: "circles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "music_shares_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -321,6 +375,7 @@ export type Database = {
           daily_moment_id: number | null
           emoji: string
           id: number
+          music_share_id: number | null
           prompt_response_id: number | null
           user_id: string
         }
@@ -330,6 +385,7 @@ export type Database = {
           daily_moment_id?: number | null
           emoji: string
           id?: never
+          music_share_id?: number | null
           prompt_response_id?: number | null
           user_id: string
         }
@@ -339,6 +395,7 @@ export type Database = {
           daily_moment_id?: number | null
           emoji?: string
           id?: never
+          music_share_id?: number | null
           prompt_response_id?: number | null
           user_id?: string
         }
@@ -520,6 +577,7 @@ export type CircleMember = Database["public"]["Tables"]["circle_members"]["Row"]
 export type WeeklyPrompt = Database["public"]["Tables"]["weekly_prompts"]["Row"]
 export type PromptResponse = Database["public"]["Tables"]["prompt_responses"]["Row"]
 export type DailyMoment = Database["public"]["Tables"]["daily_moments"]["Row"]
+export type MusicShare = Database["public"]["Tables"]["music_shares"]["Row"]
 export type CommentRow = Database["public"]["Tables"]["comments"]["Row"]
 export type ReactionRow = Database["public"]["Tables"]["reactions"]["Row"]
 export type PromptLibraryItem = Database["public"]["Tables"]["prompt_library"]["Row"]

@@ -152,7 +152,102 @@ export const MOOD_OPTIONS = [
   "💭 Reflective",
 ];
 
-export const REACTION_EMOJIS = ["❤️", "🥹", "😂", "✨", "☕", "🔥", "🫂"];
+export const REACTION_EMOJIS = ["❤️", "🥹", "😂", "✨", "☕", "🔥", "🫂", "🎵"];
+
+export const MUSIC_VIBE_TAGS: Record<
+  string,
+  { label: string; emoji: string; badgeClass: string }
+> = {
+  chill: {
+    label: "Chill",
+    emoji: "☕",
+    badgeClass: "bg-[#E5EFEA] text-[#2F5B46]",
+  },
+  throwback: {
+    label: "Throwback",
+    emoji: "📼",
+    badgeClass: "bg-[#ECE2F0] text-[#5D3A6E]",
+  },
+  hype: {
+    label: "Upbeat",
+    emoji: "⚡",
+    badgeClass: "bg-[#FCEAD6] text-[#9A4E16]",
+  },
+  late_night: {
+    label: "Late Night",
+    emoji: "🌙",
+    badgeClass: "bg-[#E2E6F2] text-[#2F3F6B]",
+  },
+  road_trip: {
+    label: "Road Trip",
+    emoji: "🚗",
+    badgeClass: "bg-[#DBEAF2] text-[#28516E]",
+  },
+  comfort: {
+    label: "On Repeat",
+    emoji: "🎧",
+    badgeClass: "bg-[#F9E3E8] text-[#8F354B]",
+  },
+};
+
+export function getSafeSongUrl(raw?: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function getMusicEmbedInfo(
+  raw?: string | null
+): { provider: "spotify" | "youtube"; embedUrl: string } | null {
+  const safeUrl = getSafeSongUrl(raw);
+  if (!safeUrl) return null;
+  try {
+    const url = new URL(safeUrl);
+    const host = url.hostname.replace(/^www\./, "");
+
+    if (host === "open.spotify.com") {
+      const match = url.pathname.match(/\/(track|album|playlist|episode)\/([A-Za-z0-9]+)/);
+      if (match) {
+        return {
+          provider: "spotify",
+          embedUrl: `https://open.spotify.com/embed/${match[1]}/${match[2]}?utm_source=generator`,
+        };
+      }
+    }
+
+    if (host === "youtube.com" || host === "m.youtube.com") {
+      const v = url.searchParams.get("v");
+      if (v && /^[A-Za-z0-9_-]{6,20}$/.test(v)) {
+        return {
+          provider: "youtube",
+          embedUrl: `https://www.youtube-nocookie.com/embed/${v}`,
+        };
+      }
+    }
+
+    if (host === "youtu.be") {
+      const id = url.pathname.slice(1).split("/")[0];
+      if (id && /^[A-Za-z0-9_-]{6,20}$/.test(id)) {
+        return {
+          provider: "youtube",
+          embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
+        };
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
 
 export const CIRCLE_EMOJIS = ["🕯️", "🍜", "🏕️", "📚", "🌿", "🥂", "🏡", "🎸", "🌅", "🥐"];
 
