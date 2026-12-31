@@ -132,13 +132,7 @@ export default async function CirclePage({
   }
 
   const initialTab =
-    tab === "daily"
-      ? "daily"
-      : tab === "archive"
-      ? "archive"
-      : tab === "music"
-      ? "music"
-      : "weekly";
+    tab === "daily" ? "daily" : tab === "music" ? "music" : "weekly";
 
   return (
     <AppShell

@@ -36,7 +36,6 @@ import {
   PhotoGridWithLightbox,
 } from "@/components/FeedItemInteractions";
 import {
-  Archive,
   Camera,
   CheckCircle2,
   Disc3,
@@ -83,13 +82,13 @@ export default function CircleWorkspace({
   reactions: ReactionRow[];
   promptLibrary: PromptLibraryItem[];
   signedUrls: Record<string, string>;
-  initialTab?: "weekly" | "daily" | "archive" | "music";
+  initialTab?: "weekly" | "daily" | "music";
 }) {
   const router = useRouter();
   const supabase = createClient();
   const theme = CIRCLE_THEMES[circle.cover_theme] || CIRCLE_THEMES.terracotta;
 
-  const [tab, setTab] = useState<"weekly" | "daily" | "archive" | "music">(initialTab);
+  const [tab, setTab] = useState<"weekly" | "daily" | "music">(initialTab);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [newPromptOpen, setNewPromptOpen] = useState(false);
 
@@ -290,39 +289,6 @@ export default function CircleWorkspace({
     router.refresh();
   }
 
-  // Gather all circle photos for the Memory Archive Scrapbook
-  const allSharedPhotos: {
-    url: string;
-    authorName: string;
-    caption: string;
-    createdAt: string;
-  }[] = [];
-
-  for (const moment of dailyMoments) {
-    for (const p of moment.photo_paths) {
-      if (signedUrls[p]) {
-        allSharedPhotos.push({
-          url: signedUrls[p],
-          authorName: profilesById[moment.user_id]?.display_name || "Friend",
-          caption: moment.caption || "Daily snapshot",
-          createdAt: moment.created_at,
-        });
-      }
-    }
-  }
-  for (const resp of responses) {
-    for (const p of resp.photo_paths) {
-      if (signedUrls[p]) {
-        allSharedPhotos.push({
-          url: signedUrls[p],
-          authorName: profilesById[resp.user_id]?.display_name || "Friend",
-          caption: resp.content || "Weekly reflection",
-          createdAt: resp.created_at,
-        });
-      }
-    }
-  }
-
   const nextWeekNumber =
     archivedPrompts.length + (activePrompt ? 1 : 0) + 1;
 
@@ -448,22 +414,6 @@ export default function CircleWorkspace({
             <span>Daily Life & Photos</span>
             <span className="px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#6E635A] text-[11px]">
               {dailyMoments.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setTab("archive")}
-            className={`py-3.5 px-3 sm:px-4 text-xs sm:text-sm font-semibold border-b-2 inline-flex items-center gap-2 transition shrink-0 cursor-pointer ${
-              tab === "archive"
-                ? "border-[#C85A32] text-[#241F1C]"
-                : "border-transparent text-[#7C7067] hover:text-[#241F1C]"
-            }`}
-          >
-            <Archive className="w-4 h-4 text-[#7A496B]" />
-            <span>Memories & Past Weeks</span>
-            <span className="px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#6E635A] text-[11px]">
-              {archivedPrompts.length}
             </span>
           </button>
 
@@ -1001,152 +951,7 @@ export default function CircleWorkspace({
         </div>
       )}
 
-      {/* TAB 3: MEMORY ARCHIVE & SHARED PHOTO WALL */}
-      {tab === "archive" && (
-        <div className="mt-6 space-y-8">
-          {/* Shared Photo Scrapbook */}
-          <section className="rounded-3xl bg-white border border-[#EAE1D5] p-6 sm:p-7">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#C85A32]">
-                  Circle Scrapbook
-                </p>
-                <h2 className="font-serif-editorial text-2xl text-[#241F1C] mt-0.5">
-                  Shared Photos ({allSharedPhotos.length})
-                </h2>
-              </div>
-            </div>
-
-            {allSharedPhotos.length > 0 ? (
-              <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {allSharedPhotos.map((item, idx) => (
-                  <div
-                    key={`${item.url}-${idx}`}
-                    className="group rounded-2xl overflow-hidden border border-[#EAE1D5] bg-[#FAF6F0]"
-                  >
-                    <div className="aspect-square overflow-hidden">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.url}
-                        alt={item.caption}
-                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                      />
-                    </div>
-                    <div className="p-2.5">
-                      <p className="text-xs font-semibold text-[#241F1C] truncate">
-                        {item.authorName}
-                      </p>
-                      <p className="text-[11px] text-[#786D64] truncate">
-                        {item.caption}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="mt-3 text-sm text-[#786D64]">
-                Every photo uploaded to weekly prompts or daily moments will
-                collect here into a shared visual keepsake.
-              </p>
-            )}
-          </section>
-
-          {/* Archived Weekly Questions Timeline */}
-          <section className="space-y-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#7A496B]">
-                Keepsake Timeline
-              </p>
-              <h2 className="font-serif-editorial text-2xl text-[#241F1C] mt-0.5">
-                Past Weekly Questions
-              </h2>
-            </div>
-
-            {archivedPrompts.map((prompt) => {
-              const pastResponses = responses.filter(
-                (r) => r.prompt_id === prompt.id
-              );
-              const cat =
-                PROMPT_CATEGORIES[prompt.category] || PROMPT_CATEGORIES.memories;
-
-              return (
-                <div
-                  key={prompt.id}
-                  className="rounded-3xl bg-white border border-[#EAE1D5] p-6 sm:p-7 space-y-4"
-                >
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${cat.pillClass}`}
-                    >
-                      <span>{cat.emoji}</span>
-                      <span>{prompt.week_label}</span>
-                    </span>
-                    <span className="text-xs text-[#8C7E72]">
-                      {pastResponses.length}{" "}
-                      {pastResponses.length === 1 ? "answer" : "answers"} saved
-                    </span>
-                  </div>
-
-                  <h3 className="font-serif-editorial text-xl sm:text-2xl text-[#241F1C]">
-                    “{prompt.question}”
-                  </h3>
-
-                  <div className="space-y-3 pt-2">
-                    {pastResponses.map((resp) => {
-                      const author = profilesById[resp.user_id];
-                      const authorName = author?.display_name || "Friend";
-                      const color =
-                        AVATAR_COLORS[author?.avatar_color || "ocean"] ||
-                        AVATAR_COLORS.ocean;
-
-                      return (
-                        <div
-                          key={resp.id}
-                          className="p-4 rounded-2xl bg-[#FAF6F0] border border-[#EDE3D6]"
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <div
-                              className={`w-7 h-7 rounded-full ${color} text-[10px] font-bold flex items-center justify-center`}
-                            >
-                              {getInitials(authorName)}
-                            </div>
-                            <span className="text-xs font-bold text-[#241F1C]">
-                              {authorName}
-                            </span>
-                            {resp.mood && (
-                              <span className="text-[11px] text-[#786D64]">
-                                · {resp.mood}
-                              </span>
-                            )}
-                          </div>
-                          {resp.content && (
-                            <p className="mt-2 text-sm text-[#3A322D] leading-relaxed">
-                              {resp.content}
-                            </p>
-                          )}
-                          <PhotoGridWithLightbox
-                            photoPaths={resp.photo_paths}
-                            signedUrls={signedUrls}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-
-            {archivedPrompts.length === 0 && (
-              <div className="rounded-3xl bg-[#F7F2EA] border border-dashed border-[#DDD1C2] p-8 text-center text-sm text-[#786D64]">
-                When you rotate to a new week’s question, previous questions and
-                everyone’s answers are preserved right here forever.
-              </div>
-            )}
-          </section>
-        </div>
-      )}
-
-      {/* TAB 4: MUSIC TIME */}
+      {/* TAB 3: MUSIC TIME */}
       {tab === "music" && (
         <div className="mt-6 space-y-6">
           <form
