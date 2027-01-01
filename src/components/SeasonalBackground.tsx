@@ -41,20 +41,20 @@ export function useSeason() {
 
 // Fixed deterministic particle positions to avoid hydration mismatches & layout shifts
 const SNOWFLAKES = [
-  { left: "6%", size: 5, duration: "19s", delay: "-2s", drift: "18px", opacity: 0.65 },
-  { left: "14%", size: 4, duration: "24s", delay: "-11s", drift: "-14px", opacity: 0.5 },
-  { left: "23%", size: 6, duration: "21s", delay: "-5s", drift: "22px", opacity: 0.6 },
-  { left: "32%", size: 3.5, duration: "26s", delay: "-15s", drift: "-12px", opacity: 0.45 },
-  { left: "41%", size: 5, duration: "22s", delay: "-8s", drift: "16px", opacity: 0.55 },
-  { left: "51%", size: 4, duration: "25s", delay: "-19s", drift: "-18px", opacity: 0.5 },
-  { left: "60%", size: 6, duration: "20s", delay: "-3s", drift: "14px", opacity: 0.65 },
-  { left: "68%", size: 3.5, duration: "27s", delay: "-13s", drift: "-16px", opacity: 0.45 },
-  { left: "76%", size: 5, duration: "23s", delay: "-7s", drift: "20px", opacity: 0.6 },
-  { left: "84%", size: 4.5, duration: "21s", delay: "-16s", drift: "-14px", opacity: 0.55 },
-  { left: "92%", size: 5.5, duration: "25s", delay: "-10s", drift: "12px", opacity: 0.5 },
-  { left: "18%", size: 3.5, duration: "29s", delay: "-21s", drift: "16px", opacity: 0.4 },
-  { left: "47%", size: 4.5, duration: "28s", delay: "-14s", drift: "-20px", opacity: 0.48 },
-  { left: "72%", size: 3, duration: "30s", delay: "-24s", drift: "14px", opacity: 0.42 },
+  { left: "6%", size: 8, duration: "19s", delay: "-2s", drift: "18px", opacity: 0.88 },
+  { left: "14%", size: 6, duration: "24s", delay: "-11s", drift: "-14px", opacity: 0.72 },
+  { left: "23%", size: 9, duration: "21s", delay: "-5s", drift: "22px", opacity: 0.85 },
+  { left: "32%", size: 5.5, duration: "26s", delay: "-15s", drift: "-12px", opacity: 0.68 },
+  { left: "41%", size: 7.5, duration: "22s", delay: "-8s", drift: "16px", opacity: 0.78 },
+  { left: "51%", size: 6, duration: "25s", delay: "-19s", drift: "-18px", opacity: 0.72 },
+  { left: "60%", size: 8.5, duration: "20s", delay: "-3s", drift: "14px", opacity: 0.86 },
+  { left: "68%", size: 5.5, duration: "27s", delay: "-13s", drift: "-16px", opacity: 0.66 },
+  { left: "76%", size: 8, duration: "23s", delay: "-7s", drift: "20px", opacity: 0.84 },
+  { left: "84%", size: 7, duration: "21s", delay: "-16s", drift: "-14px", opacity: 0.76 },
+  { left: "92%", size: 8.5, duration: "25s", delay: "-10s", drift: "12px", opacity: 0.8 },
+  { left: "18%", size: 5.5, duration: "29s", delay: "-21s", drift: "16px", opacity: 0.65 },
+  { left: "47%", size: 7, duration: "28s", delay: "-14s", drift: "-20px", opacity: 0.75 },
+  { left: "72%", size: 5.5, duration: "30s", delay: "-24s", drift: "14px", opacity: 0.65 },
 ];
 
 const PETALS = [
