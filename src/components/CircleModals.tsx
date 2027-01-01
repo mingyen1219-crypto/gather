@@ -14,7 +14,9 @@ import {
   getInitials,
   getSafeCoverUrl,
   uploadCircleCoverPhoto,
+  uploadUserAvatar,
 } from "@/lib/themes";
+import UserAvatar from "@/components/UserAvatar";
 import {
   Camera,
   Check,
@@ -768,27 +770,67 @@ export function EditProfileModal({
   const [currentStatus, setCurrentStatus] = useState(profile.current_status);
   const [bio, setBio] = useState(profile.bio);
   const [avatarColor, setAvatarColor] = useState(profile.avatar_color);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(
+    profile.avatar_url || null
+  );
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   if (!open) return null;
+
+  async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setAvatarError("Please select an image file (JPG, PNG, WebP, or GIF).");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setAvatarError("Please pick an image smaller than 10 MB.");
+      return;
+    }
+
+    setAvatarError(null);
+    setUploadingAvatar(true);
+    try {
+      const supabase = createClient();
+      const publicUrl = await uploadUserAvatar(supabase, profile.id, file);
+      setAvatarUrl(publicUrl);
+    } catch (err) {
+      setAvatarError(
+        err instanceof Error ? err.message : "Could not upload profile photo."
+      );
+    } finally {
+      setUploadingAvatar(false);
+      e.target.value = "";
+    }
+  }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (!displayName.trim()) return;
     setLoading(true);
+    setAvatarError(null);
     try {
       const supabase = createClient();
-      await supabase
+      const { error } = await supabase
         .from("profiles")
         .update({
           display_name: displayName.trim(),
           current_status: currentStatus.trim(),
           bio: bio.trim(),
           avatar_color: avatarColor,
+          avatar_url: avatarUrl,
         })
         .eq("id", profile.id);
+      if (error) throw error;
       onClose();
       router.refresh();
+    } catch (err) {
+      setAvatarError(
+        err instanceof Error ? err.message : "Could not save profile."
+      );
     } finally {
       setLoading(false);
     }
@@ -812,14 +854,62 @@ export function EditProfileModal({
         </div>
 
         <form onSubmit={handleSave} className="mt-5 space-y-4">
-          <div className="flex items-center gap-4">
-            <div
-              className={`w-14 h-14 rounded-full ${
-                AVATAR_COLORS[avatarColor] || AVATAR_COLORS.terracotta
-              } text-base font-bold flex items-center justify-center shrink-0`}
-            >
-              {getInitials(displayName || "Friend")}
+          <div className="space-y-3">
+            <div className="flex items-center gap-4">
+              <UserAvatar
+                name={displayName || "Friend"}
+                avatarColor={avatarColor}
+                avatarUrl={avatarUrl}
+                sizeClass="w-16 h-16"
+                textClass="text-lg"
+              />
+              <div className="flex-1 space-y-2">
+                <div className="flex items-center flex-wrap gap-2">
+                  <label className="px-3.5 py-1.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition">
+                    {uploadingAvatar ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Uploading...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Camera className="w-3.5 h-3.5" />
+                        <span>{avatarUrl ? "Change Photo" : "Upload Photo"}</span>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={uploadingAvatar || loading}
+                      onChange={handleAvatarChange}
+                      className="sr-only"
+                    />
+                  </label>
+
+                  {avatarUrl && (
+                    <button
+                      type="button"
+                      disabled={uploadingAvatar || loading}
+                      onClick={() => setAvatarUrl(null)}
+                      className="px-3 py-1.5 rounded-xl bg-[#FDF0ED] hover:bg-[#fbe2dc] border border-[#F3C5BA] text-[#B4341C] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Remove</span>
+                    </button>
+                  )}
+                </div>
+                <p className="text-[11px] text-[#64748b]">
+                  Or choose a fallback color for your initials:
+                </p>
+              </div>
             </div>
+
+            {avatarError && (
+              <div className="p-2.5 rounded-xl bg-[#FDF0ED] border border-[#F3C5BA] text-xs text-[#A6351E]">
+                {avatarError}
+              </div>
+            )}
+
             <div className="flex flex-wrap gap-2">
               {Object.keys(AVATAR_COLORS).map((colorKey) => (
                 <button

@@ -359,6 +359,7 @@ export type Database = {
         Row: {
           avatar_color: string
           avatar_path: string | null
+          avatar_url?: string | null
           bio: string
           created_at: string
           current_status: string
@@ -369,6 +370,7 @@ export type Database = {
         Insert: {
           avatar_color?: string
           avatar_path?: string | null
+          avatar_url?: string | null
           bio?: string
           created_at?: string
           current_status?: string
@@ -379,6 +381,7 @@ export type Database = {
         Update: {
           avatar_color?: string
           avatar_path?: string | null
+          avatar_url?: string | null
           bio?: string
           created_at?: string
           current_status?: string

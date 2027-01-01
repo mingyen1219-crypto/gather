@@ -42,6 +42,7 @@ import {
   FeedItemInteractions,
   PhotoGridWithLightbox,
 } from "@/components/FeedItemInteractions";
+import UserAvatar from "@/components/UserAvatar";
 import {
   BarChart3,
   Camera,
@@ -652,17 +653,20 @@ export default function CircleWorkspace({
                   key={m.user_id}
                   className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-white/80 shrink-0"
                 >
-                  <div
-                    className={`w-6 h-6 rounded-full ${color} text-[10px] font-bold flex items-center justify-center relative`}
+                  <UserAvatar
+                    name={name}
+                    avatarColor={p?.avatar_color || "terracotta"}
+                    avatarUrl={p?.avatar_url}
+                    sizeClass="w-6 h-6"
+                    textClass="text-[10px]"
                   >
-                    {getInitials(name)}
                     {answered && (
                       <span
                         title="Answered this week's question"
                         className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#3E8E63] ring-2 ring-white"
                       />
                     )}
-                  </div>
+                  </UserAvatar>
                   <span className="text-xs font-semibold text-[#0f172a]">
                     {name.split(" ")[0]}
                   </span>
@@ -925,11 +929,13 @@ export default function CircleWorkspace({
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <div
-                            className={`w-10 h-10 rounded-full ${avatarColor} text-xs font-bold flex items-center justify-center shrink-0`}
-                          >
-                            {getInitials(authorName)}
-                          </div>
+                          <UserAvatar
+                            name={authorName}
+                            avatarColor={author?.avatar_color || "terracotta"}
+                            avatarUrl={author?.avatar_url}
+                            sizeClass="w-10 h-10"
+                            textClass="text-xs"
+                          />
                           <div>
                             <div className="flex items-center flex-wrap gap-2">
                               <h3 className="text-sm font-bold text-[#0f172a]">
@@ -1238,11 +1244,13 @@ export default function CircleWorkspace({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div
-                        className={`w-10 h-10 rounded-full ${avatarColor} text-xs font-bold flex items-center justify-center shrink-0`}
-                      >
-                        {getInitials(authorName)}
-                      </div>
+                      <UserAvatar
+                        name={authorName}
+                        avatarColor={author?.avatar_color || "ocean"}
+                        avatarUrl={author?.avatar_url}
+                        sizeClass="w-10 h-10"
+                        textClass="text-xs"
+                      />
                       <div>
                         <div className="flex items-center flex-wrap gap-2">
                           <h3 className="text-sm font-bold text-[#0f172a]">
@@ -1517,11 +1525,13 @@ export default function CircleWorkspace({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div
-                        className={`w-10 h-10 rounded-full ${avatarColor} text-xs font-bold flex items-center justify-center shrink-0`}
-                      >
-                        {getInitials(authorName)}
-                      </div>
+                      <UserAvatar
+                        name={authorName}
+                        avatarColor={author?.avatar_color || "ocean"}
+                        avatarUrl={author?.avatar_url}
+                        sizeClass="w-10 h-10"
+                        textClass="text-xs"
+                      />
                       <div>
                         <div className="flex items-center flex-wrap gap-2">
                           <h3 className="text-sm font-bold text-[#0f172a]">
@@ -1926,11 +1936,13 @@ export default function CircleWorkspace({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div
-                        className={`w-10 h-10 rounded-full ${creatorColor} text-xs font-bold flex items-center justify-center shrink-0`}
-                      >
-                        {getInitials(creatorName)}
-                      </div>
+                      <UserAvatar
+                        name={creatorName}
+                        avatarColor={creator?.avatar_color || "plum"}
+                        avatarUrl={creator?.avatar_url}
+                        sizeClass="w-10 h-10"
+                        textClass="text-xs"
+                      />
                       <div>
                         <div className="flex items-center flex-wrap gap-2">
                           <h3 className="text-sm font-bold text-[#0f172a]">
@@ -2041,11 +2053,13 @@ export default function CircleWorkspace({
                                       key={v.id}
                                       className="inline-flex items-center gap-1.5 pl-0.5 pr-2 py-0.5 rounded-full bg-white/90 border border-[#bfdbfe] text-[11px] font-medium text-[#334155]"
                                     >
-                                      <span
-                                        className={`w-4 h-4 rounded-full ${voterColor} text-[8px] font-bold flex items-center justify-center`}
-                                      >
-                                        {getInitials(voterName)}
-                                      </span>
+                                      <UserAvatar
+                                        name={voterName}
+                                        avatarColor={voter?.avatar_color || "amber"}
+                                        avatarUrl={voter?.avatar_url}
+                                        sizeClass="w-4 h-4"
+                                        textClass="text-[8px]"
+                                      />
                                       <span>{voterName.split(" ")[0]}</span>
                                     </span>
                                   );

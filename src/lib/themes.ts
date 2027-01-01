@@ -452,3 +452,29 @@ export async function uploadCircleCoverPhoto(
   const { data } = supabase.storage.from("circle-covers").getPublicUrl(path);
   return data.publicUrl;
 }
+
+export async function uploadUserAvatar(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+  file: File
+): Promise<string> {
+  const processedBlob = await compressImageForUpload(file);
+  const ext = file.type === "image/gif" ? "gif" : "jpg";
+  const rand = Math.random().toString(36).slice(2, 8);
+  const path = `${userId}/avatar-${Date.now()}-${rand}.${ext}`;
+  const contentType = file.type === "image/gif" ? "image/gif" : "image/jpeg";
+
+  const { error } = await supabase.storage
+    .from("avatars")
+    .upload(path, processedBlob, {
+      contentType,
+      upsert: true,
+    });
+
+  if (error) {
+    throw new Error(`Avatar upload failed: ${error.message}`);
+  }
+
+  const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+  return data.publicUrl;
+}

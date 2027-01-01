@@ -23,6 +23,7 @@ import {
   CreateCircleModal,
   JoinByCodeModal,
 } from "@/components/CircleModals";
+import UserAvatar from "@/components/UserAvatar";
 import {
   ArrowRight,
   Camera,
@@ -415,11 +416,13 @@ export default function HomeOverviewClient({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <div
-                        className={`w-8 h-8 rounded-full ${avatarColor} text-xs font-bold flex items-center justify-center`}
-                      >
-                        {getInitials(authorName)}
-                      </div>
+                      <UserAvatar
+                        name={authorName}
+                        avatarColor={author?.avatar_color || "sage"}
+                        avatarUrl={author?.avatar_url}
+                        sizeClass="w-8 h-8"
+                        textClass="text-xs"
+                      />
                       <div>
                         <p className="text-xs sm:text-sm font-semibold text-[#0f172a]">
                           {authorName}{" "}

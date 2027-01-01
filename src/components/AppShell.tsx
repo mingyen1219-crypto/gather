@@ -12,6 +12,7 @@ import {
   JoinByCodeModal,
 } from "@/components/CircleModals";
 import { SeasonSwitcher } from "@/components/SeasonalBackground";
+import UserAvatar from "@/components/UserAvatar";
 import {
   Home,
   LogOut,
@@ -116,11 +117,13 @@ export default function AppShell({
         <div className="mt-6 p-3.5 rounded-2xl bg-white/90 backdrop-blur-sm border border-white/80 shadow-2xs">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div
-                className={`w-9 h-9 rounded-full ${avatarClass} text-xs font-bold flex items-center justify-center shrink-0`}
-              >
-                {getInitials(profile.display_name)}
-              </div>
+              <UserAvatar
+                name={profile.display_name}
+                avatarColor={profile.avatar_color}
+                avatarUrl={profile.avatar_url}
+                sizeClass="w-9 h-9"
+                textClass="text-xs"
+              />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-[#0f172a] truncate">
                   {profile.display_name}

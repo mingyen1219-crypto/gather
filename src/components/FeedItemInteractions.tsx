@@ -11,6 +11,7 @@ import {
   getInitials,
 } from "@/lib/themes";
 import { MessageCircle, Pencil, Send, SmilePlus, Trash2, X } from "lucide-react";
+import UserAvatar from "@/components/UserAvatar";
 
 function wasEdited(createdAt: string, updatedAt?: string | null): boolean {
   if (!updatedAt) return false;
@@ -315,11 +316,13 @@ export function FeedItemInteractions({
                 className="flex items-start justify-between gap-2 bg-[#f0f9ff] rounded-2xl px-3.5 py-2.5"
               >
                 <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                  <div
-                    className={`w-6 h-6 rounded-full ${colorClass} text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5`}
-                  >
-                    {getInitials(authorName)}
-                  </div>
+                  <UserAvatar
+                    name={authorName}
+                    avatarColor={author?.avatar_color || "amber"}
+                    avatarUrl={author?.avatar_url}
+                    sizeClass="w-6 h-6 mt-0.5"
+                    textClass="text-[10px]"
+                  />
                   <div className="text-xs leading-relaxed min-w-0 flex-1">
                     {isEditing ? (
                       <div className="space-y-2">
