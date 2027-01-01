@@ -22,6 +22,8 @@ import {
   formatRelativeTime,
   generateInviteCode,
   getInitials,
+  getPromptCategoryInfo,
+  normalizeThemeKey,
 } from "@/lib/themes";
 import {
   BookOpen,
@@ -109,6 +111,9 @@ export default function AdminConsole({
 
   // Prompt Library state
   const [libraryFilter, setLibraryFilter] = useState("all");
+  const [customThemes, setCustomThemes] = useState<string[]>([]);
+  const [showNewThemeInput, setShowNewThemeInput] = useState(false);
+  const [newThemeName, setNewThemeName] = useState("");
   const [newPromptCat, setNewPromptCat] = useState("daily_life");
   const [newPromptQuestion, setNewPromptQuestion] = useState("");
   const [newPromptSubtitle, setNewPromptSubtitle] = useState("");
@@ -155,6 +160,27 @@ export default function AdminConsole({
   }
 
   // --- Prompt Library Handlers ---
+  function handleCreateTheme() {
+    const key = normalizeThemeKey(newThemeName);
+    if (!key) {
+      notify("Enter a theme name (e.g. Gossip)", "error");
+      return;
+    }
+    if (key === "all" || key === "custom") {
+      notify("Please choose a different theme name", "error");
+      return;
+    }
+    const label = getPromptCategoryInfo(key).label;
+    if (!availableThemeKeys.includes(key)) {
+      setCustomThemes((prev) => [...prev, key]);
+    }
+    setNewPromptCat(key);
+    setLibraryFilter(key);
+    setNewThemeName("");
+    setShowNewThemeInput(false);
+    notify(`Theme "${label}" ready — add questions under it below!`);
+  }
+
   async function handleAddPrompt(e: React.FormEvent) {
     e.preventDefault();
     if (!newPromptQuestion.trim()) return;
@@ -394,6 +420,16 @@ export default function AdminConsole({
       setSavingSettings(false);
     }
   }
+
+  const builtInThemeKeys = Object.keys(PROMPT_CATEGORIES).filter(
+    (k) => k !== "custom"
+  );
+  const libraryThemeKeys = Array.from(
+    new Set(promptLibrary.map((p) => p.category))
+  ).filter((k) => k && k !== "custom" && !builtInThemeKeys.includes(k));
+  const availableThemeKeys = Array.from(
+    new Set([...builtInThemeKeys, ...libraryThemeKeys, ...customThemes])
+  );
 
   const filteredLibrary =
     libraryFilter === "all"
@@ -652,22 +688,70 @@ export default function AdminConsole({
             onSubmit={handleAddPrompt}
             className="rounded-3xl bg-white border border-[#EAE1D5] p-6 space-y-4"
           >
-            <h2 className="font-serif-editorial text-xl text-[#241F1C]">
-              Add a New Weekly Question to Library
-            </h2>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h2 className="font-serif-editorial text-xl text-[#241F1C]">
+                Add a New Weekly Question to Library
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowNewThemeInput((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#DFD5C8] bg-[#FCF9F5] hover:bg-[#F3ECE2] text-xs font-semibold text-[#C85A32] cursor-pointer self-start sm:self-auto"
+              >
+                {showNewThemeInput ? (
+                  <>
+                    <X className="w-3.5 h-3.5" />
+                    <span>Cancel</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>New Theme</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {showNewThemeInput && (
+              <div className="p-3.5 rounded-2xl bg-[#FAF6F0] border border-[#E5DACB] flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <input
+                  type="text"
+                  maxLength={32}
+                  value={newThemeName}
+                  onChange={(e) => setNewThemeName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleCreateTheme();
+                    }
+                  }}
+                  placeholder='Add a custom theme (e.g. "Gossip", "Hot Takes", "Travel")...'
+                  className="flex-1 px-3.5 py-2 rounded-xl border border-[#DFD5C8] bg-white text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={handleCreateTheme}
+                  className="px-4 py-2 rounded-xl bg-[#241F1C] hover:bg-[#3A322D] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Theme</span>
+                </button>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <select
                 value={newPromptCat}
                 onChange={(e) => setNewPromptCat(e.target.value)}
                 className="px-3.5 py-2.5 rounded-xl border border-[#DFD5C8] bg-[#FCF9F5] text-sm font-medium"
               >
-                {Object.entries(PROMPT_CATEGORIES)
-                  .filter(([k]) => k !== "custom")
-                  .map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v.emoji} {v.label}
+                {availableThemeKeys.map((key) => {
+                  const info = getPromptCategoryInfo(key);
+                  return (
+                    <option key={key} value={key}>
+                      {info.emoji} {info.label}
                     </option>
-                  ))}
+                  );
+                })}
               </select>
               <input
                 type="text"
@@ -682,7 +766,7 @@ export default function AdminConsole({
               required
               value={newPromptQuestion}
               onChange={(e) => setNewPromptQuestion(e.target.value)}
-              placeholder="Write a thoughtful weekly prompt question..."
+              placeholder={`Write a thoughtful question for "${getPromptCategoryInfo(newPromptCat).label}"...`}
               className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-[#FCF9F5] text-sm"
             />
             <div className="flex justify-end">
@@ -702,55 +786,73 @@ export default function AdminConsole({
           </form>
 
           <div className="flex flex-wrap gap-1.5">
-            {["all", "daily_life", "memories", "gratitude", "dreams", "fun"].map(
-              (catKey) => {
-                const info = PROMPT_CATEGORIES[catKey];
-                return (
-                  <button
-                    key={catKey}
-                    type="button"
-                    onClick={() => setLibraryFilter(catKey)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-                      libraryFilter === catKey
-                        ? "bg-[#241F1C] text-white"
-                        : "bg-white border border-[#E5DACB] text-[#574E47] hover:bg-[#F5EFE6]"
-                    }`}
-                  >
-                    {catKey === "all"
-                      ? `All (${promptLibrary.length})`
-                      : `${info.emoji} ${info.label}`}
-                  </button>
-                );
-              }
-            )}
+            <button
+              type="button"
+              onClick={() => setLibraryFilter("all")}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                libraryFilter === "all"
+                  ? "bg-[#241F1C] text-white"
+                  : "bg-white border border-[#E5DACB] text-[#574E47] hover:bg-[#F5EFE6]"
+              }`}
+            >
+              All ({promptLibrary.length})
+            </button>
+            {availableThemeKeys.map((catKey) => {
+              const info = getPromptCategoryInfo(catKey);
+              const count = promptLibrary.filter((p) => p.category === catKey).length;
+              return (
+                <button
+                  key={catKey}
+                  type="button"
+                  onClick={() => setLibraryFilter(catKey)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    libraryFilter === catKey
+                      ? "bg-[#241F1C] text-white"
+                      : "bg-white border border-[#E5DACB] text-[#574E47] hover:bg-[#F5EFE6]"
+                  }`}
+                >
+                  {info.emoji} {info.label} ({count})
+                </button>
+              );
+            })}
           </div>
 
           <div className="space-y-3">
-            {filteredLibrary.map((item) => {
-              const cat =
-                PROMPT_CATEGORIES[item.category] || PROMPT_CATEGORIES.daily_life;
-              const isEditing = editingPromptId === item.id;
+            {filteredLibrary.length === 0 ? (
+              <div className="rounded-2xl bg-white border border-dashed border-[#DFD5C8] p-8 text-center">
+                <p className="text-sm font-semibold text-[#241F1C]">
+                  No questions in “{getPromptCategoryInfo(libraryFilter).label}” yet
+                </p>
+                <p className="text-xs text-[#7C7067] mt-1">
+                  Use the form above to add your first question to this theme.
+                </p>
+              </div>
+            ) : (
+              filteredLibrary.map((item) => {
+                const cat = getPromptCategoryInfo(item.category);
+                const isEditing = editingPromptId === item.id;
 
-              return (
-                <div
-                  key={item.id}
-                  className="rounded-2xl bg-white border border-[#EAE1D5] p-5"
-                >
-                  {isEditing ? (
-                    <div className="space-y-3">
-                      <select
-                        value={editPromptCat}
-                        onChange={(e) => setEditPromptCat(e.target.value)}
-                        className="px-3 py-1.5 rounded-xl border border-[#DFD5C8] text-xs font-semibold"
-                      >
-                        {Object.entries(PROMPT_CATEGORIES)
-                          .filter(([k]) => k !== "custom")
-                          .map(([k, v]) => (
-                            <option key={k} value={k}>
-                              {v.emoji} {v.label}
-                            </option>
-                          ))}
-                      </select>
+                return (
+                  <div
+                    key={item.id}
+                    className="rounded-2xl bg-white border border-[#EAE1D5] p-5"
+                  >
+                    {isEditing ? (
+                      <div className="space-y-3">
+                        <select
+                          value={editPromptCat}
+                          onChange={(e) => setEditPromptCat(e.target.value)}
+                          className="px-3 py-1.5 rounded-xl border border-[#DFD5C8] text-xs font-semibold"
+                        >
+                          {availableThemeKeys.map((key) => {
+                            const info = getPromptCategoryInfo(key);
+                            return (
+                              <option key={key} value={key}>
+                                {info.emoji} {info.label}
+                              </option>
+                            );
+                          })}
+                        </select>
                       <textarea
                         rows={2}
                         value={editPromptQuestion}
@@ -822,8 +924,9 @@ export default function AdminConsole({
                     </div>
                   )}
                 </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
         </div>
       )}

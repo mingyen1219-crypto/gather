@@ -24,6 +24,7 @@ import {
   MOOD_OPTIONS,
   MUSIC_VIBE_TAGS,
   PROMPT_CATEGORIES,
+  getPromptCategoryInfo,
   formatRelativeTime,
   getInitials,
   getMusicEmbedInfo,
@@ -610,19 +611,11 @@ export default function CircleWorkspace({
                   <div className="flex items-center gap-2">
                     <span
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
-                        (
-                          PROMPT_CATEGORIES[activePrompt.category] ||
-                          PROMPT_CATEGORIES.daily_life
-                        ).pillClass
+                        getPromptCategoryInfo(activePrompt.category).pillClass
                       }`}
                     >
                       <span>
-                        {
-                          (
-                            PROMPT_CATEGORIES[activePrompt.category] ||
-                            PROMPT_CATEGORIES.daily_life
-                          ).emoji
-                        }
+                        {getPromptCategoryInfo(activePrompt.category).emoji}
                       </span>
                       <span>{activePrompt.week_label}</span>
                     </span>

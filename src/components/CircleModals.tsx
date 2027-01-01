@@ -9,6 +9,7 @@ import {
   CIRCLE_EMOJIS,
   CIRCLE_THEMES,
   PROMPT_CATEGORIES,
+  getPromptCategoryInfo,
   generateInviteCode,
   getInitials,
 } from "@/lib/themes";
@@ -565,7 +566,7 @@ export function NewWeeklyPromptModal({
 
       if (archiveErr) throw archiveErr;
 
-      const catInfo = PROMPT_CATEGORIES[category] || PROMPT_CATEGORIES.custom;
+      const catInfo = getPromptCategoryInfo(category);
       const { error: insertErr } = await supabase.from("weekly_prompts").insert({
         circle_id: circleId,
         week_label: `Week ${nextWeekNumber} · ${catInfo.label}`,
@@ -625,27 +626,45 @@ export function NewWeeklyPromptModal({
         <div className="mt-4">
           <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5">
             <div className="flex flex-wrap gap-1.5">
-              {[
-                { key: "all", label: "All Ideas" },
-                { key: "daily_life", label: "☕ Daily Life" },
-                { key: "memories", label: "🎞️ Memories" },
-                { key: "gratitude", label: "🌿 Gratitude" },
-                { key: "dreams", label: "🧭 Future" },
-                { key: "fun", label: "🎲 Fun" },
-              ].map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setSelectedCategory(tab.key)}
-                  className={`px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
-                    selectedCategory === tab.key
-                      ? "bg-[#241F1C] text-white"
-                      : "bg-[#F3ECE2] text-[#5E534B] hover:bg-[#E7DDD0]"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("all")}
+                className={`px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
+                  selectedCategory === "all"
+                    ? "bg-[#241F1C] text-white"
+                    : "bg-[#F3ECE2] text-[#5E534B] hover:bg-[#E7DDD0]"
+                }`}
+              >
+                All Ideas
+              </button>
+              {Array.from(
+                new Set([
+                  "daily_life",
+                  "memories",
+                  "gratitude",
+                  "dreams",
+                  "fun",
+                  ...promptLibrary.map((p) => p.category),
+                ])
+              )
+                .filter((k) => k && k !== "custom")
+                .map((key) => {
+                  const info = getPromptCategoryInfo(key);
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setSelectedCategory(key)}
+                      className={`px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
+                        selectedCategory === key
+                          ? "bg-[#241F1C] text-white"
+                          : "bg-[#F3ECE2] text-[#5E534B] hover:bg-[#E7DDD0]"
+                      }`}
+                    >
+                      {info.emoji} {info.label}
+                    </button>
+                  );
+                })}
             </div>
             <button
               type="button"
@@ -660,8 +679,7 @@ export function NewWeeklyPromptModal({
           <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1">
             {filteredPrompts.map((item) => {
               const isSelected = question === item.question;
-              const cat =
-                PROMPT_CATEGORIES[item.category] || PROMPT_CATEGORIES.daily_life;
+              const cat = getPromptCategoryInfo(item.category);
               return (
                 <button
                   key={item.id}

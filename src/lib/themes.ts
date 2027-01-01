@@ -111,6 +111,50 @@ export const PROMPT_CATEGORIES: Record<
   },
 };
 
+const CUSTOM_THEME_STYLES = [
+  "bg-[#F9E3E8] text-[#8F354B]",
+  "bg-[#F3E7CE] text-[#7D5714]",
+  "bg-[#E3EEF7] text-[#28516E]",
+  "bg-[#EAE0F0] text-[#5C3A70]",
+  "bg-[#DCECE2] text-[#2E5B43]",
+  "bg-[#F5E6D8] text-[#8E4B20]",
+];
+
+export function normalizeThemeKey(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+export function formatThemeLabel(key: string): string {
+  return key
+    .split("_")
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+export function getPromptCategoryInfo(categoryKey: string): {
+  label: string;
+  emoji: string;
+  pillClass: string;
+} {
+  if (PROMPT_CATEGORIES[categoryKey]) {
+    return PROMPT_CATEGORIES[categoryKey];
+  }
+  let hash = 0;
+  for (let i = 0; i < categoryKey.length; i++) {
+    hash = (hash * 31 + categoryKey.charCodeAt(i)) >>> 0;
+  }
+  return {
+    label: formatThemeLabel(categoryKey) || "Custom",
+    emoji: "🏷️",
+    pillClass: CUSTOM_THEME_STYLES[hash % CUSTOM_THEME_STYLES.length],
+  };
+}
+
 export const MOMENT_TAGS: Record<
   string,
   { label: string; emoji: string; badgeClass: string }
