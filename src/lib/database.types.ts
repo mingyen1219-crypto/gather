@@ -365,6 +365,7 @@ export type Database = {
           current_status: string
           display_name: string
           id: string
+          preferred_language?: string | null
           updated_at: string
         }
         Insert: {
@@ -376,6 +377,7 @@ export type Database = {
           current_status?: string
           display_name: string
           id: string
+          preferred_language?: string | null
           updated_at?: string
         }
         Update: {
@@ -387,6 +389,7 @@ export type Database = {
           current_status?: string
           display_name?: string
           id?: string
+          preferred_language?: string | null
           updated_at?: string
         }
         Relationships: []

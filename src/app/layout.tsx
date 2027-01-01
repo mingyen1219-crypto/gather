@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { LanguageProvider } from "@/components/LanguageProvider";
 import { SeasonalProvider } from "@/components/SeasonalBackground";
 import "./globals.css";
 
@@ -33,7 +34,9 @@ export default function RootLayout({
       className={`${fraunces.variable} ${jakarta.variable} h-full antialiased`}
     >
       <body className="min-h-full text-[#0f172a] selection:bg-[#bfdbfe] selection:text-[#0f172a]">
-        <SeasonalProvider>{children}</SeasonalProvider>
+        <LanguageProvider>
+          <SeasonalProvider>{children}</SeasonalProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

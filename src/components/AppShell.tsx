@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -11,6 +11,7 @@ import {
   EditProfileModal,
   JoinByCodeModal,
 } from "@/components/CircleModals";
+import { LanguageSwitcher, useLanguage } from "@/components/LanguageProvider";
 import { SeasonSwitcher } from "@/components/SeasonalBackground";
 import UserAvatar from "@/components/UserAvatar";
 import {
@@ -58,7 +59,12 @@ export default function AppShell({
   const [switchingDemo, setSwitchingDemo] = useState<string | null>(null);
 
   const supabase = createClient();
+  const { t, syncFromProfile } = useLanguage();
   const isDemoUser = userEmail.endsWith("@gather.demo");
+
+  useEffect(() => {
+    syncFromProfile(profile.preferred_language);
+  }, [profile.preferred_language, syncFromProfile]);
 
   async function handleSignOut() {
     await supabase.auth.signOut();
@@ -99,7 +105,7 @@ export default function AppShell({
                 Gather
               </span>
               <span className="text-[11px] text-[#64748b]">
-                Weekly rituals & life lately
+                {t("nav.tagline")}
               </span>
             </div>
           </Link>
@@ -129,7 +135,7 @@ export default function AppShell({
                   {profile.display_name}
                 </p>
                 <p className="text-xs text-[#64748b] truncate">
-                  {profile.current_status || "Set a little status..."}
+                  {profile.current_status || t("nav.setStatus")}
                 </p>
               </div>
             </div>
@@ -156,7 +162,7 @@ export default function AppShell({
             }`}
           >
             <Home className="w-4 h-4" />
-            <span>All Circles Home</span>
+            <span>{t("nav.home")}</span>
           </Link>
 
           {isAdmin && (
@@ -223,7 +229,7 @@ export default function AppShell({
               className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold transition cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>New Circle</span>
+              <span>{t("nav.newCircle")}</span>
             </button>
             <button
               type="button"
@@ -234,21 +240,22 @@ export default function AppShell({
               className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white hover:bg-[#f0f9ff] border border-[#cbd5e1] text-[#0f172a] text-xs font-semibold transition cursor-pointer"
             >
               <Ticket className="w-3.5 h-3.5" />
-              <span>Join Code</span>
+              <span>{t("nav.joinCode")}</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Bottom Season Switcher, Demo Switcher & Sign Out */}
+      {/* Bottom Language, Season Switcher, Demo Switcher & Sign Out */}
       <div className="pt-4 border-t border-[#cbd5e1] space-y-2.5">
+        <LanguageSwitcher userId={profile.id} />
         <SeasonSwitcher />
 
         {isDemoUser && (
           <div className="p-3 rounded-2xl bg-[#eff6ff] border border-[#bfdbfe]">
             <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1e40af]">
               <Users className="w-3.5 h-3.5" />
-              <span>Demo Perspective</span>
+              <span>{t("nav.demoPerspective")}</span>
             </div>
             <div className="mt-2 grid grid-cols-3 gap-1">
               {QUICK_SWITCH_DEMO.map((friend) => {
@@ -280,7 +287,7 @@ export default function AppShell({
           className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold text-[#64748b] hover:text-[#A6351E] hover:bg-[#F6EBE7] transition cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
-          <span>Sign Out</span>
+          <span>{t("nav.signOut")}</span>
         </button>
       </div>
     </div>

@@ -42,6 +42,7 @@ import {
   FeedItemInteractions,
   PhotoGridWithLightbox,
 } from "@/components/FeedItemInteractions";
+import { useLanguage } from "@/components/LanguageProvider";
 import UserAvatar from "@/components/UserAvatar";
 import {
   BarChart3,
@@ -110,6 +111,7 @@ export default function CircleWorkspace({
 }) {
   const router = useRouter();
   const supabase = createClient();
+  const { t } = useLanguage();
   const theme = CIRCLE_THEMES[circle.cover_theme] || CIRCLE_THEMES.terracotta;
 
   const [tab, setTab] = useState<"weekly" | "daily" | "music" | "polls">(initialTab);
@@ -678,7 +680,9 @@ export default function CircleWorkspace({
                 className="px-3.5 py-2 rounded-xl bg-black/25 hover:bg-black/40 border border-white/20 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
               >
                 <Camera className="w-3.5 h-3.5" />
-                <span>{coverUrl ? "Change Cover" : "Cover Photo"}</span>
+                <span>
+                  {coverUrl ? t("circle.changeCover") : t("circle.coverPhoto")}
+                </span>
               </button>
               <button
                 type="button"
@@ -686,7 +690,7 @@ export default function CircleWorkspace({
                 className="px-3.5 py-2 rounded-xl bg-white text-[#0f172a] hover:bg-[#f0f9ff] text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
               >
                 <UserPlus className="w-3.5 h-3.5 text-[#2563eb]" />
-                <span>Invite Friends</span>
+                <span>{t("circle.inviteFriends")}</span>
               </button>
               {isCircleHost && (
                 <button
@@ -695,7 +699,7 @@ export default function CircleWorkspace({
                   className="px-3.5 py-2 rounded-xl bg-black/25 hover:bg-black/35 border border-white/20 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>New Week’s Question</span>
+                  <span>{t("circle.newWeekQuestion")}</span>
                 </button>
               )}
             </div>
@@ -761,7 +765,7 @@ export default function CircleWorkspace({
             }`}
           >
             <MessageSquareHeart className="w-4 h-4 text-[#2563eb]" />
-            <span>This Week’s Question</span>
+            <span>{t("circle.tabWeekly")}</span>
             <span className="px-2 py-0.5 rounded-full bg-[#f0f9ff] text-[#64748b] text-[11px]">
               {activeResponses.length}/{members.length}
             </span>
@@ -777,7 +781,7 @@ export default function CircleWorkspace({
             }`}
           >
             <Camera className="w-4 h-4 text-[#4A7862]" />
-            <span>Daily Life & Photos</span>
+            <span>{t("circle.tabDaily")}</span>
             <span className="px-2 py-0.5 rounded-full bg-[#f0f9ff] text-[#64748b] text-[11px]">
               {dailyMoments.length}
             </span>
@@ -793,7 +797,7 @@ export default function CircleWorkspace({
             }`}
           >
             <Music className="w-4 h-4 text-[#3D6B88]" />
-            <span>Music Time</span>
+            <span>{t("circle.tabMusic")}</span>
             <span className="px-2 py-0.5 rounded-full bg-[#f0f9ff] text-[#64748b] text-[11px]">
               {musicShares.length}
             </span>
@@ -809,7 +813,7 @@ export default function CircleWorkspace({
             }`}
           >
             <BarChart3 className="w-4 h-4 text-[#7A496B]" />
-            <span>Quick Polls</span>
+            <span>{t("circle.tabPolls")}</span>
             <span className="px-2 py-0.5 rounded-full bg-[#f0f9ff] text-[#64748b] text-[11px]">
               {polls.length}
             </span>
@@ -968,7 +972,7 @@ export default function CircleWorkspace({
                     ) : (
                       <>
                         <Send className="w-3.5 h-3.5" />
-                        <span>Post Answer</span>
+                        <span>{t("circle.postAnswer")}</span>
                       </>
                     )}
                   </button>
@@ -1153,7 +1157,7 @@ export default function CircleWorkspace({
                   className="mt-5 px-5 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4" />
-                  <span>Choose This Week’s Question</span>
+                  <span>{t("circle.chooseQuestion")}</span>
                 </button>
               )}
             </div>
@@ -1166,7 +1170,7 @@ export default function CircleWorkspace({
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-[#2563eb]" />
                   <h3 className="font-serif-editorial text-xl text-[#0f172a]">
-                    Past Weeks
+                    {t("circle.pastWeeks")}
                   </h3>
                 </div>
                 <span className="text-xs font-medium text-[#64748b]">
@@ -1203,7 +1207,7 @@ export default function CircleWorkspace({
                               <span>{pastPrompt.week_label}</span>
                             </span>
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#f1f5f9] border border-[#e2e8f0] text-[11px] font-semibold text-[#475569]">
-                              Past Week
+                              {t("circle.pastWeek")}
                             </span>
                           </div>
                           <span className="text-xs text-[#64748b]">
@@ -1233,20 +1237,20 @@ export default function CircleWorkspace({
                               <>
                                 <ChevronUp className="w-3.5 h-3.5" />
                                 <span>
-                                  Hide {pastResponses.length}{" "}
+                                  {t("circle.hideAnswers")} {pastResponses.length}{" "}
                                   {pastResponses.length === 1
-                                    ? "answer"
-                                    : "answers"}
+                                    ? t("circle.answer")
+                                    : t("circle.answers")}
                                 </span>
                               </>
                             ) : (
                               <>
                                 <ChevronDown className="w-3.5 h-3.5" />
                                 <span>
-                                  Show {pastResponses.length}{" "}
+                                  {t("circle.showAnswers")} {pastResponses.length}{" "}
                                   {pastResponses.length === 1
-                                    ? "answer"
-                                    : "answers"}
+                                    ? t("circle.answer")
+                                    : t("circle.answers")}
                                 </span>
                               </>
                             )}
@@ -1434,7 +1438,7 @@ export default function CircleWorkspace({
                                   [pastPrompt.id]: e.target.value,
                                 }))
                               }
-                              placeholder="Missed this week? Drop a late answer..."
+                              placeholder={t("circle.lateAnswerPlaceholder")}
                               className="flex-1 px-3.5 py-2 rounded-xl border border-[#cbd5e1] bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#2563eb]/25 focus:border-[#2563eb]"
                             />
                             <button
@@ -1868,7 +1872,7 @@ export default function CircleWorkspace({
                 ) : (
                   <>
                     <Music className="w-3.5 h-3.5" />
-                    <span>Share Song</span>
+                    <span>{t("circle.shareSong")}</span>
                   </>
                 )}
               </button>
@@ -2120,7 +2124,7 @@ export default function CircleWorkspace({
                 ) : (
                   <>
                     <Plus className="w-4 h-4" />
-                    <span>Create Poll</span>
+                    <span>{t("circle.createPoll")}</span>
                   </>
                 )}
               </button>

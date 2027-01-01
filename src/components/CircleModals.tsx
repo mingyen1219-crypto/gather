@@ -16,6 +16,7 @@ import {
   uploadCircleCoverPhoto,
   uploadUserAvatar,
 } from "@/lib/themes";
+import { LanguageSwitcher, useLanguage } from "@/components/LanguageProvider";
 import UserAvatar from "@/components/UserAvatar";
 import {
   Camera,
@@ -785,6 +786,7 @@ export function EditProfileModal({
   profile: Profile;
 }) {
   const router = useRouter();
+  const { t } = useLanguage();
   const [displayName, setDisplayName] = useState(profile.display_name);
   const [currentStatus, setCurrentStatus] = useState(profile.current_status);
   const [bio, setBio] = useState(profile.bio);
@@ -860,7 +862,7 @@ export function EditProfileModal({
       <div role="dialog" aria-modal="true" className="bg-[#ffffff] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#dbeafe]">
         <div className="flex items-center justify-between">
           <h2 className="font-serif-editorial text-2xl text-[#0f172a]">
-            Your Profile & Little Status
+            {t("modal.profileTitle")}
           </h2>
           <button
             type="button"
@@ -987,20 +989,27 @@ export function EditProfileModal({
             />
           </div>
 
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1">
+              {t("common.language")}
+            </label>
+            <LanguageSwitcher userId={profile.id} variant="form" />
+          </div>
+
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-sm font-medium text-[#64748b] hover:bg-[#e0f2fe] cursor-pointer"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
               disabled={loading}
               className="px-5 py-2 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] text-white text-sm font-semibold cursor-pointer"
             >
-              {loading ? "Saving..." : "Save Profile"}
+              {loading ? t("common.saving") : t("modal.saveProfile")}
             </button>
           </div>
         </form>

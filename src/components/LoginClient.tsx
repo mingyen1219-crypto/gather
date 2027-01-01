@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { InviteTeaser } from "@/lib/database.types";
 import { CIRCLE_THEMES, getSafeCoverUrl } from "@/lib/themes";
+import { LanguageSwitcher, useLanguage } from "@/components/LanguageProvider";
 import {
   ArrowRight,
   Camera,
@@ -53,6 +54,7 @@ export default function LoginClient({
   inviteTeaser: InviteTeaser | null;
 }) {
   const router = useRouter();
+  const { t } = useLanguage();
   const isInviteFlow = Boolean(inviteCode);
 
   const [mode, setMode] = useState<"signin" | "signup">(
@@ -153,9 +155,12 @@ export default function LoginClient({
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-center">
           {/* LEFT: VIP Frosted-Glass Invite Ticket */}
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/75 backdrop-blur-md border border-white/90 text-xs font-bold uppercase tracking-wider text-[#1e40af] shadow-2xs mb-4">
-              <Ticket className="w-3.5 h-3.5 text-[#2563eb]" />
-              <span>Private Circle Invitation</span>
+            <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/75 backdrop-blur-md border border-white/90 text-xs font-bold uppercase tracking-wider text-[#1e40af] shadow-2xs">
+                <Ticket className="w-3.5 h-3.5 text-[#2563eb]" />
+                <span>{t("auth.privateInvitation")}</span>
+              </div>
+              <LanguageSwitcher variant="pill" />
             </div>
 
             <div className="rounded-[2rem] overflow-hidden bg-white/75 backdrop-blur-xl border border-white/85 shadow-[0_24px_70px_rgba(37,99,235,0.14)]">
@@ -201,10 +206,10 @@ export default function LoginClient({
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-semibold uppercase tracking-widest text-white/85 drop-shadow-xs">
-                      You’re invited to join
+                      {t("auth.youreInvited")}
                     </p>
                     <h1 className="font-serif-editorial text-2xl sm:text-4xl text-white leading-tight truncate drop-shadow-xs mt-0.5">
-                      {inviteTeaser ? inviteTeaser.name : "Your Friend Circle"}
+                      {inviteTeaser ? inviteTeaser.name : t("auth.yourFriendCircle")}
                     </h1>
                   </div>
                 </div>
@@ -267,7 +272,7 @@ export default function LoginClient({
                     <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-white/25 via-white/55 to-white/75 backdrop-blur-[1px]">
                       <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0f172a]/90 text-white text-xs font-semibold shadow-md border border-white/15">
                         <Lock className="w-3.5 h-3.5 text-[#93c5fd]" />
-                        <span>Join to unlock everyone’s answers</span>
+                        <span>{t("auth.joinToUnlock")}</span>
                       </div>
                     </div>
                   </div>
@@ -307,7 +312,7 @@ export default function LoginClient({
                       : "text-[#64748b] hover:text-[#0f172a]"
                   }`}
                 >
-                  Create Account
+                  {t("auth.createAccount")}
                 </button>
                 <button
                   type="button"
@@ -322,14 +327,14 @@ export default function LoginClient({
                       : "text-[#64748b] hover:text-[#0f172a]"
                   }`}
                 >
-                  Sign In
+                  {t("auth.signIn")}
                 </button>
               </div>
 
               <h2 className="font-serif-editorial text-2xl text-[#0f172a]">
                 {mode === "signup"
-                  ? "Claim your invite"
-                  : "Welcome back"}
+                  ? t("auth.claimInvite")
+                  : t("auth.welcomeBackShort")}
               </h2>
               <p className="text-sm text-[#64748b] mt-1">
                 {mode === "signup"
@@ -407,8 +412,8 @@ export default function LoginClient({
                     <>
                       <span>
                         {mode === "signup"
-                          ? "Accept Invite & Join"
-                          : "Sign In & Accept Invite"}
+                          ? t("auth.acceptInviteJoin")
+                          : t("auth.signInAcceptInvite")}
                       </span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition" />
                     </>
@@ -433,21 +438,24 @@ export default function LoginClient({
         <div className="absolute bottom-0 left-10 w-80 h-80 rounded-full bg-[#60a5fa]/20 blur-3xl pointer-events-none" />
 
         <div className="relative z-10">
-          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-sm font-medium text-[#e0f2fe]">
-            <span>🕯️</span>
-            <span>Gather · Your cozy corner for close friends</span>
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-sm font-medium text-[#e0f2fe]">
+              <span>🕯️</span>
+              <span>{t("auth.badgeCozy")}</span>
+            </div>
+            <LanguageSwitcher variant="pill" />
           </div>
 
           <h1 className="font-serif-editorial text-4xl sm:text-5xl lg:text-[3.4rem] leading-[1.12] font-normal mt-7 max-w-xl tracking-tight">
-            One thoughtful question every week.{" "}
-            <span className="text-[#93c5fd] italic">Little life moments</span>{" "}
-            in between.
+            {t("auth.heroTitle1")}{" "}
+            <span className="text-[#93c5fd] italic">
+              {t("auth.heroTitleHighlight")}
+            </span>{" "}
+            {t("auth.heroTitle2")}
           </h1>
 
           <p className="mt-5 text-[#dbeafe] text-base sm:text-lg max-w-lg leading-relaxed">
-            No algorithms, no public feeds, no doomscrolling. Just private
-            circles with the people you care about—sharing memories, everyday
-            photos, and what life actually feels like lately.
+            {t("auth.heroDesc")}
           </p>
 
           {/* Sample Weekly Ritual Preview Card */}
@@ -625,10 +633,10 @@ export default function LoginClient({
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-[#1e40af]">
-                  Instant Live Preview
+                  {t("auth.instantPreview")}
                 </p>
                 <p className="text-sm font-medium text-[#334155] mt-0.5">
-                  Jump into the “Sunday Supper Club” friend circle:
+                  {t("auth.jumpIntoDemo")}
                 </p>
               </div>
               <span className="text-xs px-2.5 py-1 rounded-full bg-white/80 text-[#475569] font-mono">
@@ -655,7 +663,7 @@ export default function LoginClient({
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-[#0f172a] group-hover:text-[#2563eb] transition">
-                          Continue as {friend.name}
+                          {t("auth.continueAs")} {friend.name}
                         </p>
                         <p className="text-xs text-[#64748b]">{friend.role}</p>
                       </div>

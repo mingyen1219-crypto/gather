@@ -11,6 +11,7 @@ import {
   getInitials,
 } from "@/lib/themes";
 import { MessageCircle, Pencil, Send, SmilePlus, Trash2, X } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 import UserAvatar from "@/components/UserAvatar";
 
 function wasEdited(createdAt: string, updatedAt?: string | null): boolean {
@@ -105,6 +106,7 @@ export function FeedItemInteractions({
 }) {
   const router = useRouter();
   const supabase = createClient();
+  const { t } = useLanguage();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(comments.length > 0);
   const [commentText, setCommentText] = useState("");
@@ -259,7 +261,7 @@ export function FeedItemInteractions({
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#F7F2EB] hover:bg-[#EDE4D8] text-[#64748b] transition cursor-pointer"
             >
               <SmilePlus className="w-3.5 h-3.5" />
-              <span>React</span>
+              <span>{t("interact.react")}</span>
             </button>
 
             {pickerOpen && (
@@ -287,9 +289,11 @@ export function FeedItemInteractions({
           <MessageCircle className="w-3.5 h-3.5" />
           <span>
             {comments.length === 0
-              ? "Reply"
+              ? t("interact.reply")
               : `${comments.length} ${
-                  comments.length === 1 ? "reply" : "replies"
+                  comments.length === 1
+                    ? t("interact.singleReply")
+                    : t("interact.replies")
                 }`}
           </span>
         </button>
@@ -344,7 +348,7 @@ export function FeedItemInteractions({
                             onClick={() => handleSaveCommentEdit(comment.id)}
                             className="px-3 py-1 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] disabled:opacity-50 text-white text-[11px] font-semibold cursor-pointer"
                           >
-                            {savingCommentEdit ? "Saving..." : "Save"}
+                            {savingCommentEdit ? t("common.saving") : t("common.save")}
                           </button>
                           <button
                             type="button"
@@ -354,7 +358,7 @@ export function FeedItemInteractions({
                             }}
                             className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-[#64748b] hover:bg-[#dbeafe] cursor-pointer"
                           >
-                            Cancel
+                            {t("common.cancel")}
                           </button>
                         </div>
                       </div>
@@ -369,7 +373,7 @@ export function FeedItemInteractions({
                         <span className="text-[11px] text-[#94a3b8] ml-2">
                           {formatRelativeTime(comment.created_at)}
                           {wasEdited(comment.created_at, displayUpdatedAt) && (
-                            <span className="italic ml-1">(edited)</span>
+                            <span className="italic ml-1">{t("common.edited")}</span>
                           )}
                         </span>
                       </>
@@ -407,7 +411,7 @@ export function FeedItemInteractions({
               type="text"
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
-              placeholder="Write a warm note back..."
+              placeholder={t("interact.writeNote")}
               className="flex-1 px-3.5 py-2 rounded-xl border border-[#cbd5e1] bg-white text-xs focus:outline-none focus:border-[#2563eb]"
             />
             <button

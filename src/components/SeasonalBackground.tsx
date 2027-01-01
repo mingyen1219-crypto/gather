@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export type SeasonPref = "auto" | "spring" | "summer" | "fall" | "winter" | "off";
 export type ActiveSeason = "spring" | "summer" | "fall" | "winter" | "off";
@@ -230,6 +231,7 @@ function SeasonalBackgroundLayer({ season }: { season: ActiveSeason }) {
 
 export function SeasonSwitcher() {
   const { pref, activeSeason, setPref } = useSeason();
+  const { t } = useLanguage();
   const activeOption =
     SEASON_OPTIONS.find((o) => o.value === activeSeason) || SEASON_OPTIONS[0];
 
@@ -237,7 +239,7 @@ export function SeasonSwitcher() {
     <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/65 border border-[#dbeafe]/80">
       <span className="text-[11px] font-semibold text-[#64748b] inline-flex items-center gap-1.5 shrink-0">
         <span>{pref === "auto" ? activeOption.emoji : SEASON_OPTIONS.find((o) => o.value === pref)?.emoji}</span>
-        <span>Theme</span>
+        <span>{t("common.theme")}</span>
       </span>
       <select
         aria-label="Choose seasonal background"
@@ -248,8 +250,8 @@ export function SeasonSwitcher() {
         {SEASON_OPTIONS.map((opt) => (
           <option key={opt.value} value={opt.value}>
             {opt.value === "auto"
-              ? `Auto (${activeSeason[0].toUpperCase() + activeSeason.slice(1)})`
-              : `${opt.emoji} ${opt.label}`}
+              ? `${t("season.auto")} (${t(`season.${activeSeason}`)})`
+              : `${opt.emoji} ${t(`season.${opt.value}`)}`}
           </option>
         ))}
       </select>
