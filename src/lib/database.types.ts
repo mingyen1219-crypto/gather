@@ -613,6 +613,25 @@ export type Database = {
     }
     Functions: {
       admin_get_dashboard_stats: { Args: Record<string, never>; Returns: Json }
+      admin_get_member_activity: {
+        Args: { p_circle_id?: number | null }
+        Returns: {
+          avatar_color: string
+          circle_emoji: string
+          circle_id: number
+          circle_name: string
+          days_inactive: number
+          display_name: string
+          email: string
+          is_site_owner: boolean
+          joined_at: string
+          last_active_at: string
+          membership_id: number
+          role: string
+          total_actions: number
+          user_id: string
+        }[]
+      }
       admin_list_users: {
         Args: Record<string, never>
         Returns: {
@@ -629,6 +648,10 @@ export type Database = {
           moment_count: number
           response_count: number
         }[]
+      }
+      admin_remove_member_from_circle: {
+        Args: { p_membership_id: number }
+        Returns: undefined
       }
       admin_set_user_admin: {
         Args: { p_is_admin: boolean; p_user_id: string }
@@ -673,3 +696,4 @@ export type ReactionRow = Database["public"]["Tables"]["reactions"]["Row"]
 export type PromptLibraryItem = Database["public"]["Tables"]["prompt_library"]["Row"]
 export type SiteSettings = Database["public"]["Tables"]["site_settings"]["Row"]
 export type AdminUserRow = Database["public"]["Functions"]["admin_list_users"]["Returns"][number]
+export type MemberActivityRow = Database["public"]["Functions"]["admin_get_member_activity"]["Returns"][number]

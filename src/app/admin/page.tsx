@@ -85,6 +85,7 @@ export default async function AdminPage() {
   const [
     { data: statsRaw },
     { data: usersData },
+    { data: memberActivityData },
     { data: membersData },
     { data: activePromptsData },
     { data: recentResponsesData },
@@ -94,6 +95,7 @@ export default async function AdminPage() {
   ] = await Promise.all([
     supabase.rpc("admin_get_dashboard_stats"),
     supabase.rpc("admin_list_users"),
+    supabase.rpc("admin_get_member_activity"),
     supabase.from("circle_members").select("circle_id, user_id"),
     supabase
       .from("weekly_prompts")
@@ -167,6 +169,7 @@ export default async function AdminPage() {
         currentUserId={user.id}
         stats={stats}
         users={usersData || []}
+        memberActivity={memberActivityData || []}
         circles={circles}
         memberCountsByCircle={memberCountsByCircle}
         activePromptsByCircle={activePromptsByCircle}

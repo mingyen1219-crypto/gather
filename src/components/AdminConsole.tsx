@@ -9,6 +9,7 @@ import type {
   Circle,
   CommentRow,
   DailyMoment,
+  MemberActivityRow,
   PromptLibraryItem,
   PromptResponse,
   SiteSettings,
@@ -40,6 +41,7 @@ import {
   Shield,
   ShieldCheck,
   Trash2,
+  UserMinus,
   Users,
   X,
 } from "lucide-react";
@@ -60,6 +62,7 @@ type AdminTab =
   | "prompts"
   | "circles"
   | "users"
+  | "inactive"
   | "moderation"
   | "settings";
 
@@ -67,6 +70,7 @@ export default function AdminConsole({
   currentUserId,
   stats,
   users,
+  memberActivity,
   circles,
   memberCountsByCircle,
   activePromptsByCircle,
@@ -81,6 +85,7 @@ export default function AdminConsole({
   currentUserId: string;
   stats: AdminStats;
   users: AdminUserRow[];
+  memberActivity: MemberActivityRow[];
   circles: Circle[];
   memberCountsByCircle: Record<number, number>;
   activePromptsByCircle: Record<number, WeeklyPrompt | undefined>;
@@ -122,6 +127,13 @@ export default function AdminConsole({
   const [modTab, setModTab] = useState<"moments" | "responses" | "comments">(
     "moments"
   );
+
+  // Inactive Members & Moderation state
+  const [inactiveCircleFilter, setInactiveCircleFilter] = useState<string>("all");
+  const [inactiveThresholdDays, setInactiveThresholdDays] = useState<number>(14);
+  const [onlyShowInactive, setOnlyShowInactive] = useState<boolean>(false);
+  const [pendingRemoval, setPendingRemoval] = useState<MemberActivityRow | null>(null);
+  const [removingMember, setRemovingMember] = useState(false);
 
   // Site Settings state
   const [siteName, setSiteName] = useState(initialSettings.site_name);
@@ -332,6 +344,29 @@ export default function AdminConsole({
     }
   }
 
+  async function handleConfirmRemoveMember() {
+    if (!pendingRemoval) return;
+    setRemovingMember(true);
+    try {
+      const { error } = await supabase.rpc("admin_remove_member_from_circle", {
+        p_membership_id: pendingRemoval.membership_id,
+      });
+      if (error) throw error;
+      notify(
+        `Removed ${pendingRemoval.display_name} from ${pendingRemoval.circle_name}`
+      );
+      setPendingRemoval(null);
+      router.refresh();
+    } catch (err) {
+      notify(
+        err instanceof Error ? err.message : "Failed to remove member",
+        "error"
+      );
+    } finally {
+      setRemovingMember(false);
+    }
+  }
+
   // --- Site Settings Handler ---
   async function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
@@ -365,6 +400,21 @@ export default function AdminConsole({
       ? promptLibrary
       : promptLibrary.filter((p) => p.category === libraryFilter);
 
+  const scopedActivity =
+    inactiveCircleFilter === "all"
+      ? memberActivity
+      : memberActivity.filter(
+          (m) => String(m.circle_id) === inactiveCircleFilter
+        );
+
+  const inactiveCount = scopedActivity.filter(
+    (m) => m.days_inactive >= inactiveThresholdDays
+  ).length;
+
+  const displayedActivity = onlyShowInactive
+    ? scopedActivity.filter((m) => m.days_inactive >= inactiveThresholdDays)
+    : scopedActivity;
+
   const navTabs: { id: AdminTab; label: string; icon: React.ReactNode; count?: number }[] = [
     { id: "overview", label: "Overview", icon: <LayoutDashboard className="w-4 h-4" /> },
     {
@@ -384,6 +434,12 @@ export default function AdminConsole({
       label: "Users",
       icon: <Users className="w-4 h-4" />,
       count: users.length,
+    },
+    {
+      id: "inactive",
+      label: "Inactive Members",
+      icon: <UserMinus className="w-4 h-4" />,
+      count: inactiveCount,
     },
     {
       id: "moderation",
@@ -1009,6 +1065,255 @@ export default function AdminConsole({
                 })}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* TAB: INACTIVE MEMBERS & MODERATION */}
+      {tab === "inactive" && (
+        <div className="mt-6 space-y-5">
+          <div className="rounded-3xl bg-white border border-[#EAE1D5] p-5 sm:p-6 shadow-2xs">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <h2 className="font-serif-editorial text-xl sm:text-2xl text-[#241F1C]">
+                  Inactive Members & Moderation
+                </h2>
+                <p className="text-xs text-[#7C7067] mt-0.5">
+                  Tracks each member’s latest post, weekly answer, song share,
+                  poll vote, reaction, or comment. Removing a member preserves
+                  all their past contributions.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <select
+                  aria-label="Filter by circle"
+                  value={inactiveCircleFilter}
+                  onChange={(e) => setInactiveCircleFilter(e.target.value)}
+                  className="px-3.5 py-2 rounded-xl border border-[#DFD5C8] bg-[#FCF9F5] text-xs font-semibold text-[#241F1C]"
+                >
+                  <option value="all">All Circles</option>
+                  {circles.map((c) => (
+                    <option key={c.id} value={String(c.id)}>
+                      {c.emoji} {c.name}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  aria-label="Inactivity threshold"
+                  value={inactiveThresholdDays}
+                  onChange={(e) =>
+                    setInactiveThresholdDays(Number(e.target.value))
+                  }
+                  className="px-3.5 py-2 rounded-xl border border-[#DFD5C8] bg-[#FCF9F5] text-xs font-semibold text-[#241F1C]"
+                >
+                  <option value={7}>Inactive 7+ days</option>
+                  <option value={14}>Inactive 14+ days</option>
+                  <option value={30}>Inactive 30+ days</option>
+                  <option value={60}>Inactive 60+ days</option>
+                </select>
+
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FAF6F0] border border-[#E5DACB] text-xs font-semibold text-[#3D352F] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={onlyShowInactive}
+                    onChange={(e) => setOnlyShowInactive(e.target.checked)}
+                    className="w-3.5 h-3.5 accent-[#C85A32]"
+                  />
+                  <span>Flagged only ({inactiveCount})</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-3xl bg-white border border-[#EAE1D5] overflow-hidden shadow-2xs">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-[#FAF6F0] border-b border-[#EAE1D5] text-xs uppercase tracking-wider text-[#7C7067]">
+                  <tr>
+                    <th className="py-3.5 px-5 font-semibold">Member</th>
+                    <th className="py-3.5 px-4 font-semibold">Circle</th>
+                    <th className="py-3.5 px-4 font-semibold">Last Active</th>
+                    <th className="py-3.5 px-4 font-semibold">Days Inactive</th>
+                    <th className="py-3.5 px-4 font-semibold">Activity</th>
+                    <th className="py-3.5 px-5 font-semibold text-right">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F0E8DD]">
+                  {displayedActivity.map((row) => {
+                    const isInactive =
+                      row.days_inactive >= inactiveThresholdDays;
+                    const color =
+                      AVATAR_COLORS[row.avatar_color] || AVATAR_COLORS.amber;
+                    const formattedDate = new Date(
+                      row.last_active_at
+                    ).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    });
+
+                    return (
+                      <tr
+                        key={row.membership_id}
+                        className={
+                          isInactive
+                            ? "bg-[#FDF6F2] hover:bg-[#FCEEE7]"
+                            : "hover:bg-[#FDFBF8]"
+                        }
+                      >
+                        <td className="py-3.5 px-5">
+                          <div className="flex items-center gap-3">
+                            <div
+                              className={`w-9 h-9 rounded-full ${color} text-xs font-bold flex items-center justify-center shrink-0`}
+                            >
+                              {getInitials(row.display_name)}
+                            </div>
+                            <div>
+                              <p className="font-semibold text-[#241F1C]">
+                                {row.display_name}
+                                {row.is_site_owner && (
+                                  <span className="ml-1.5 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-[#241F1C] text-[#F3B391]">
+                                    Owner
+                                  </span>
+                                )}
+                              </p>
+                              <p className="text-xs text-[#7C7067]">
+                                {row.email}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4 text-xs font-semibold text-[#3D352F]">
+                          {row.circle_emoji} {row.circle_name}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <p className="text-xs font-medium text-[#241F1C]">
+                            {formatRelativeTime(row.last_active_at)}
+                          </p>
+                          <p className="text-[11px] text-[#8C7E72]">
+                            {formattedDate}
+                          </p>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums ${
+                              isInactive
+                                ? "bg-[#F8D8CE] text-[#A6351E]"
+                                : "bg-[#E7F3EC] text-[#2B6345]"
+                            }`}
+                          >
+                            {row.days_inactive === 0
+                              ? "Active today"
+                              : `${row.days_inactive}d inactive`}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-xs text-[#574E47] tabular-nums">
+                          {row.total_actions}{" "}
+                          {Number(row.total_actions) === 1
+                            ? "action"
+                            : "actions"}
+                        </td>
+                        <td className="py-3.5 px-5 text-right">
+                          {row.is_site_owner || row.user_id === currentUserId ? (
+                            <span className="text-[11px] text-[#9A8E82]">
+                              Protected
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setPendingRemoval(row)}
+                              className="px-3 py-1.5 rounded-xl bg-[#FDF0ED] hover:bg-[#F9DDD6] text-[#A6351E] text-xs font-semibold inline-flex items-center gap-1 transition cursor-pointer"
+                            >
+                              <UserMinus className="w-3.5 h-3.5" />
+                              <span>Remove</span>
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+
+                  {displayedActivity.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan={6}
+                        className="py-10 px-5 text-center text-sm text-[#7C7067]"
+                      >
+                        {onlyShowInactive
+                          ? `No members have been inactive for ${inactiveThresholdDays}+ days in this view.`
+                          : "No circle memberships found."}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Confirmation Modal for Member Removal */}
+      {pendingRemoval && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#EAE1D5]"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-[#FDF0ED] text-[#B4341C] flex items-center justify-center shrink-0">
+                <UserMinus className="w-5 h-5" />
+              </div>
+              <button
+                type="button"
+                aria-label="Close confirmation dialog"
+                onClick={() => setPendingRemoval(null)}
+                className="p-2 rounded-full hover:bg-[#F3ECE2] text-[#6E635A] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <h3 className="font-serif-editorial text-2xl text-[#241F1C] mt-4">
+              Remove {pendingRemoval.display_name}?
+            </h3>
+            <p className="text-sm text-[#5E534B] mt-2 leading-relaxed">
+              Are you sure you want to remove{" "}
+              <strong>{pendingRemoval.display_name}</strong> from{" "}
+              <strong>
+                {pendingRemoval.circle_emoji} {pendingRemoval.circle_name}
+              </strong>
+              ? They will lose access to the circle immediately, while all of
+              their past posts, songs, votes, and comments stay safely preserved.
+            </p>
+
+            <div className="mt-6 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={removingMember}
+                onClick={() => setPendingRemoval(null)}
+                className="px-4 py-2.5 rounded-xl text-sm font-medium text-[#6E635A] hover:bg-[#F3ECE2] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={removingMember}
+                onClick={handleConfirmRemoveMember}
+                className="px-5 py-2.5 rounded-xl bg-[#B4341C] hover:bg-[#992A15] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 transition cursor-pointer"
+              >
+                {removingMember ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <UserMinus className="w-4 h-4" />
+                )}
+                <span>Remove Member</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
