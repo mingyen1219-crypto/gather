@@ -281,7 +281,7 @@ export default function AppShell({
   );
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-[#f0f9ff] via-[#e0f2fe] to-[#bae6fd] bg-fixed">
+    <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Desktop Left Sidebar */}
       <aside className="hidden lg:block w-72 shrink-0 border-r border-white/70 bg-white/75 backdrop-blur-md sticky top-0 h-screen overflow-y-auto shadow-[1px_0_24px_rgba(37,99,235,0.05)]">
         {sidebarContent}

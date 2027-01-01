@@ -31,7 +31,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${fraunces.variable} ${jakarta.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-gradient-to-br from-[#f0f9ff] via-[#e0f2fe] to-[#bae6fd] bg-fixed text-[#0f172a] selection:bg-[#bfdbfe] selection:text-[#0f172a]">
+      <body className="min-h-full gather-animated-bg text-[#0f172a] selection:bg-[#bfdbfe] selection:text-[#0f172a]">
         {children}
       </body>
     </html>

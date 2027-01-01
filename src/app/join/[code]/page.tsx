@@ -19,7 +19,7 @@ export default async function JoinInvitePage({
 
   if (!userId) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#f0f9ff] via-[#e0f2fe] to-[#bae6fd] bg-fixed flex items-center justify-center p-6">
+      <div className="min-h-screen flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white/90 backdrop-blur-md rounded-3xl p-8 shadow-sm border border-white/80 text-center">
           <div className="w-14 h-14 rounded-2xl bg-[#dbeafe] text-2xl flex items-center justify-center mx-auto">
             🕯️
@@ -61,7 +61,7 @@ export default async function JoinInvitePage({
 
   if (error || !preview) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#f0f9ff] via-[#e0f2fe] to-[#bae6fd] bg-fixed flex items-center justify-center p-6">
+      <div className="min-h-screen flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-white/90 backdrop-blur-md rounded-3xl p-8 shadow-sm border border-white/80 text-center">
           <div className="w-14 h-14 rounded-2xl bg-[#FDF0ED] text-2xl flex items-center justify-center mx-auto">
             🧭
@@ -93,7 +93,7 @@ export default async function JoinInvitePage({
   const theme = CIRCLE_THEMES[preview.cover_theme] || CIRCLE_THEMES.terracotta;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#f0f9ff] via-[#e0f2fe] to-[#bae6fd] bg-fixed flex items-center justify-center p-6">
+    <div className="min-h-screen flex items-center justify-center p-6">
       <div className="max-w-md w-full bg-white/90 backdrop-blur-md rounded-3xl overflow-hidden shadow-md border border-white/80">
         <div
           className={`bg-gradient-to-br ${theme.bannerBg} p-8 text-white text-center`}

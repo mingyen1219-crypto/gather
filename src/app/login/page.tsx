@@ -122,7 +122,7 @@ function LoginContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#f0f9ff] via-[#e0f2fe] to-[#bae6fd] bg-fixed flex flex-col lg:flex-row">
+    <div className="min-h-screen flex flex-col lg:flex-row">
       {/* Left Story & Royal Blue Hero */}
       <div className="lg:w-[54%] bg-gradient-to-br from-[#0f172a] via-[#1e3a8a] to-[#2563eb] text-[#f0f9ff] p-8 sm:p-12 lg:p-16 flex flex-col justify-between relative overflow-hidden">
         <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#38bdf8]/25 blur-3xl pointer-events-none" />
@@ -388,7 +388,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#f0f9ff] via-[#e0f2fe] to-[#bae6fd] bg-fixed">
+        <div className="min-h-screen flex items-center justify-center">
           <Loader2 className="w-6 h-6 animate-spin text-[#2563eb]" />
         </div>
       }

@@ -5,12 +5,60 @@
   --font-serif: var(--font-serif), Georgia, Cambria, "Times New Roman", serif;
 }
 
+@keyframes gather-gradient-drift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.gather-animated-bg {
+  background-color: #f0f9ff;
+  background-image: linear-gradient(
+    -45deg,
+    #f0f9ff 0%,
+    #e0f2fe 24%,
+    #e0e7ff 48%,
+    #dbeafe 72%,
+    #bae6fd 100%
+  );
+  background-size: 320% 320%;
+  animation: gather-gradient-drift 18s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gather-animated-bg {
+    animation: none;
+    background-position: 25% 50%;
+  }
+}
+
 body {
   background-color: #f0f9ff;
-  background-image: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 48%, #bae6fd 100%);
-  background-attachment: fixed;
+  background-image: linear-gradient(
+    -45deg,
+    #f0f9ff 0%,
+    #e0f2fe 24%,
+    #e0e7ff 48%,
+    #dbeafe 72%,
+    #bae6fd 100%
+  );
+  background-size: 320% 320%;
+  animation: gather-gradient-drift 18s ease-in-out infinite;
   color: #0f172a;
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    animation: none;
+    background-position: 25% 50%;
+  }
 }
 
 .font-serif-editorial {
