@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 import type {
   Circle,
   DailyMoment,
@@ -24,6 +26,8 @@ import {
 import {
   ArrowRight,
   Camera,
+  Check,
+  GripVertical,
   MessageSquareHeart,
   Plus,
   Sparkles,
@@ -48,11 +52,76 @@ export default function HomeOverviewClient({
   profilesById: Record<string, Profile>;
   promptLibrary: PromptLibraryItem[];
 }) {
+  const router = useRouter();
+  const supabase = createClient();
+
   const [createOpen, setCreateOpen] = useState(false);
   const [joinOpen, setJoinOpen] = useState(false);
   const [editingCoverCircle, setEditingCoverCircle] = useState<Circle | null>(
     null
   );
+
+  // Drag-and-drop ordering state
+  const [orderedCircles, setOrderedCircles] = useState<Circle[]>(circles);
+  const [draggedId, setDraggedId] = useState<number | null>(null);
+  const [dragOverId, setDragOverId] = useState<number | null>(null);
+  const [orderNotice, setOrderNotice] = useState<string | null>(null);
+  const didDragRef = useRef(false);
+
+  // Sync when server prop changes (e.g., new circle created or cover updated)
+  useEffect(() => {
+    setOrderedCircles(circles);
+  }, [circles]);
+
+  function showOrderNotice(text: string) {
+    setOrderNotice(text);
+    setTimeout(() => setOrderNotice(null), 2200);
+  }
+
+  async function persistCircleOrder(nextList: Circle[]) {
+    const ids = nextList.map((c) => c.id);
+    try {
+      const { error } = await supabase.rpc("save_circle_sort_order", {
+        p_circle_ids: ids,
+      });
+      if (error) {
+        // Fallback silently if SQL migration hasn't been run yet
+        try {
+          window.localStorage.setItem(
+            `gather-circle-order-${profile.id}`,
+            JSON.stringify(ids)
+          );
+        } catch {
+          // ignore
+        }
+        return;
+      }
+      showOrderNotice("Circle order saved");
+      router.refresh();
+    } catch {
+      // ignore network/migration errors; optimistic order remains visible
+    }
+  }
+
+  function reorderList(sourceId: number, targetId: number) {
+    if (sourceId === targetId) return;
+    const fromIndex = orderedCircles.findIndex((c) => c.id === sourceId);
+    const toIndex = orderedCircles.findIndex((c) => c.id === targetId);
+    if (fromIndex === -1 || toIndex === -1) return;
+
+    const next = [...orderedCircles];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    setOrderedCircles(next);
+    void persistCircleOrder(next);
+  }
+
+  function handleKeyboardMove(circleId: number, direction: -1 | 1) {
+    const idx = orderedCircles.findIndex((c) => c.id === circleId);
+    const targetIdx = idx + direction;
+    if (idx === -1 || targetIdx < 0 || targetIdx >= orderedCircles.length) return;
+    reorderList(circleId, orderedCircles[targetIdx].id);
+  }
 
   const firstName = profile.display_name.split(" ")[0] || "Friend";
 
@@ -93,100 +162,195 @@ export default function HomeOverviewClient({
         </div>
       </div>
 
+      {/* Order saved indicator */}
+      {orderedCircles.length > 1 && (
+        <div className="mt-6 flex items-center justify-between gap-2 text-xs text-[#64748b]">
+          <span className="inline-flex items-center gap-1.5">
+            <GripVertical className="w-3.5 h-3.5 text-[#94a3b8]" />
+            <span>Drag the grip handle on any card to reorder your circles</span>
+          </span>
+          {orderNotice && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0f172a] text-white text-[11px] font-semibold">
+              <Check className="w-3 h-3 text-[#8ED3AB]" />
+              <span>{orderNotice}</span>
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Circles Grid */}
-      {circles.length > 0 ? (
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5">
-          {circles.map((circle) => {
+      {orderedCircles.length > 0 ? (
+        <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-5">
+          {orderedCircles.map((circle) => {
             const theme =
               CIRCLE_THEMES[circle.cover_theme] || CIRCLE_THEMES.terracotta;
             const prompt = activePromptsByCircle[circle.id];
             const memberCount = memberCountsByCircle[circle.id] || 1;
             const coverUrl = getSafeCoverUrl(circle.cover_image_url);
+            const isDragging = draggedId === circle.id;
+            const isDragOver =
+              dragOverId === circle.id &&
+              draggedId !== null &&
+              draggedId !== circle.id;
 
             return (
-              <Link
+              <div
                 key={circle.id}
-                href={`/circles/${circle.id}`}
-                className="group rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 overflow-hidden shadow-2xs hover:shadow-md hover:border-[#93c5fd] transition flex flex-col justify-between"
+                draggable={orderedCircles.length > 1}
+                onDragStart={(e) => {
+                  didDragRef.current = true;
+                  setDraggedId(circle.id);
+                  e.dataTransfer.effectAllowed = "move";
+                  e.dataTransfer.setData("text/plain", String(circle.id));
+                }}
+                onDragOver={(e) => {
+                  if (draggedId === null || draggedId === circle.id) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "move";
+                  if (dragOverId !== circle.id) setDragOverId(circle.id);
+                }}
+                onDragLeave={() => {
+                  if (dragOverId === circle.id) setDragOverId(null);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const sourceId =
+                    draggedId ?? Number(e.dataTransfer.getData("text/plain"));
+                  if (Number.isFinite(sourceId)) {
+                    reorderList(sourceId, circle.id);
+                  }
+                  setDraggedId(null);
+                  setDragOverId(null);
+                }}
+                onDragEnd={() => {
+                  setDraggedId(null);
+                  setDragOverId(null);
+                  setTimeout(() => {
+                    didDragRef.current = false;
+                  }, 120);
+                }}
+                className={`rounded-3xl transition-all duration-200 flex ${
+                  isDragging
+                    ? "opacity-45 scale-[0.98]"
+                    : isDragOver
+                      ? "ring-2 ring-[#2563eb] ring-offset-2 scale-[1.01]"
+                      : ""
+                }`}
               >
-                <div>
-                  <div
-                    className={`relative overflow-hidden bg-gradient-to-br ${theme.bannerBg} p-5 text-white flex items-center justify-between min-h-[96px]`}
-                  >
-                    {coverUrl && (
-                      <>
-                        <img
-                          src={coverUrl}
-                          alt={`${circle.name} cover`}
-                          className="absolute inset-0 w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/45 to-black/30" />
-                      </>
-                    )}
+                <Link
+                  href={`/circles/${circle.id}`}
+                  onClick={(e) => {
+                    if (didDragRef.current) {
+                      e.preventDefault();
+                    }
+                  }}
+                  className="w-full group rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 overflow-hidden shadow-2xs hover:shadow-md hover:border-[#93c5fd] transition flex flex-col justify-between"
+                >
+                  <div>
+                    <div
+                      className={`relative overflow-hidden bg-gradient-to-br ${theme.bannerBg} p-5 text-white flex items-center justify-between min-h-[96px]`}
+                    >
+                      {coverUrl && (
+                        <>
+                          <img
+                            src={coverUrl}
+                            alt={`${circle.name} cover`}
+                            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/45 to-black/30 pointer-events-none" />
+                        </>
+                      )}
 
-                    <div className="relative z-10 flex items-center gap-3 min-w-0">
-                      <span className="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/25 flex items-center justify-center text-2xl shrink-0">
-                        {circle.emoji}
-                      </span>
-                      <div className="min-w-0">
-                        <h2 className="font-serif-editorial text-xl truncate drop-shadow-xs">
-                          {circle.name}
-                        </h2>
-                        <p className="text-xs text-white/90 inline-flex items-center gap-1 drop-shadow-xs">
-                          <Users className="w-3 h-3" />
-                          <span>
-                            {memberCount}{" "}
-                            {memberCount === 1 ? "friend" : "friends"}
-                          </span>
-                        </p>
+                      <div className="relative z-10 flex items-center gap-3 min-w-0">
+                        <span className="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/25 flex items-center justify-center text-2xl shrink-0">
+                          {circle.emoji}
+                        </span>
+                        <div className="min-w-0">
+                          <h2 className="font-serif-editorial text-xl truncate drop-shadow-xs">
+                            {circle.name}
+                          </h2>
+                          <p className="text-xs text-white/90 inline-flex items-center gap-1 drop-shadow-xs">
+                            <Users className="w-3 h-3" />
+                            <span>
+                              {memberCount}{" "}
+                              {memberCount === 1 ? "friend" : "friends"}
+                            </span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="relative z-10 flex items-center gap-1.5 shrink-0">
+                        {orderedCircles.length > 1 && (
+                          <button
+                            type="button"
+                            aria-label={`Reorder ${circle.name} (drag or use arrow keys)`}
+                            title="Drag to reorder"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                                e.preventDefault();
+                                handleKeyboardMove(circle.id, -1);
+                              } else if (
+                                e.key === "ArrowRight" ||
+                                e.key === "ArrowDown"
+                              ) {
+                                e.preventDefault();
+                                handleKeyboardMove(circle.id, 1);
+                              }
+                            }}
+                            className="p-2 rounded-xl bg-black/25 hover:bg-black/45 border border-white/20 text-white/85 hover:text-white transition cursor-grab active:cursor-grabbing touch-none"
+                          >
+                            <GripVertical className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          aria-label={`Change cover photo for ${circle.name}`}
+                          title="Change cover photo"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setEditingCoverCircle(circle);
+                          }}
+                          className="p-2 rounded-xl bg-black/25 hover:bg-black/45 border border-white/20 text-white/90 hover:text-white transition cursor-pointer"
+                        >
+                          <Camera className="w-3.5 h-3.5" />
+                        </button>
+                        <ArrowRight className="w-5 h-5 text-white/85 group-hover:translate-x-1 transition shrink-0 drop-shadow-xs" />
                       </div>
                     </div>
 
-                    <div className="relative z-10 flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        aria-label={`Change cover photo for ${circle.name}`}
-                        title="Change cover photo"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          setEditingCoverCircle(circle);
-                        }}
-                        className="p-2 rounded-xl bg-black/25 hover:bg-black/45 border border-white/20 text-white/90 hover:text-white transition cursor-pointer"
-                      >
-                        <Camera className="w-3.5 h-3.5" />
-                      </button>
-                      <ArrowRight className="w-5 h-5 text-white/85 group-hover:translate-x-1 transition shrink-0 drop-shadow-xs" />
+                    <div className="p-5">
+                      {prompt ? (
+                        <>
+                          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#2563eb]">
+                            <MessageSquareHeart className="w-3.5 h-3.5" />
+                            <span>{prompt.week_label}</span>
+                          </div>
+                          <p className="font-serif-editorial text-lg text-[#0f172a] mt-1.5 line-clamp-3 leading-snug">
+                            “{prompt.question}”
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-sm text-[#64748b]">
+                          {circle.description ||
+                            "Open circle to start this week's question!"}
+                        </p>
+                      )}
                     </div>
                   </div>
 
-                  <div className="p-5">
-                    {prompt ? (
-                      <>
-                        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#2563eb]">
-                          <MessageSquareHeart className="w-3.5 h-3.5" />
-                          <span>{prompt.week_label}</span>
-                        </div>
-                        <p className="font-serif-editorial text-lg text-[#0f172a] mt-1.5 line-clamp-3 leading-snug">
-                          “{prompt.question}”
-                        </p>
-                      </>
-                    ) : (
-                      <p className="text-sm text-[#64748b]">
-                        {circle.description ||
-                          "Open circle to start this week's question!"}
-                      </p>
-                    )}
+                  <div className="px-5 py-3.5 bg-[#f8fafc] border-t border-[#dbeafe] flex items-center justify-between text-xs font-semibold text-[#475569]">
+                    <span>Open weekly thread & daily photos</span>
+                    <span className="font-mono text-[11px] text-[#64748b]">
+                      #{circle.invite_code}
+                    </span>
                   </div>
-                </div>
-
-                <div className="px-5 py-3.5 bg-[#f8fafc] border-t border-[#dbeafe] flex items-center justify-between text-xs font-semibold text-[#475569]">
-                  <span>Open weekly thread & daily photos</span>
-                  <span className="font-mono text-[11px] text-[#64748b]">
-                    #{circle.invite_code}
-                  </span>
-                </div>
-              </Link>
+                </Link>
+              </div>
             );
           })}
         </div>

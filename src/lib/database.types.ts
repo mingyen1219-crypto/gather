@@ -18,6 +18,7 @@ export type Database = {
           id: number
           joined_at: string
           role: string
+          sort_order?: number | null
           user_id: string
         }
         Insert: {
@@ -25,6 +26,7 @@ export type Database = {
           id?: never
           joined_at?: string
           role?: string
+          sort_order?: number | null
           user_id: string
         }
         Update: {
@@ -32,6 +34,7 @@ export type Database = {
           id?: never
           joined_at?: string
           role?: string
+          sort_order?: number | null
           user_id?: string
         }
         Relationships: [
@@ -686,6 +689,10 @@ export type Database = {
       }
       is_admin: { Args: Record<string, never>; Returns: boolean }
       join_circle_by_code: { Args: { p_code: string }; Returns: number }
+      save_circle_sort_order: {
+        Args: { p_circle_ids: number[] }
+        Returns: undefined
+      }
       set_circle_cover_image: {
         Args: { p_circle_id: number; p_cover_image_url?: string | null }
         Returns: undefined

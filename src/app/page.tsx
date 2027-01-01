@@ -55,9 +55,38 @@ export default async function HomePage() {
     supabase.from("site_settings").select("announcement_banner, announcement_active").eq("id", 1).maybeSingle(),
   ]);
 
-  const circles = circlesData || [];
+  const circlesRaw = circlesData || [];
   const promptLibrary = promptLibraryData || [];
-  const circleIds = circles.map((c) => c.id);
+  const circleIds = circlesRaw.map((c) => c.id);
+
+  // Gracefully load per-user sort_order (falls back to created_at desc if column not migrated yet)
+  const sortOrderByCircle: Record<number, number | null> = {};
+  if (circleIds.length > 0) {
+    const { data: myOrderRows, error: orderErr } = await supabase
+      .from("circle_members")
+      .select("circle_id, sort_order")
+      .eq("user_id", user.id)
+      .in("circle_id", circleIds);
+
+    if (!orderErr && myOrderRows) {
+      for (const row of myOrderRows as { circle_id: number; sort_order?: number | null }[]) {
+        if (typeof row.sort_order === "number") {
+          sortOrderByCircle[row.circle_id] = row.sort_order;
+        }
+      }
+    }
+  }
+
+  const circles = [...circlesRaw].sort((a, b) => {
+    const orderA = sortOrderByCircle[a.id];
+    const orderB = sortOrderByCircle[b.id];
+    const hasA = typeof orderA === "number";
+    const hasB = typeof orderB === "number";
+    if (hasA && hasB && orderA !== orderB) return orderA - orderB;
+    if (hasA && !hasB) return -1;
+    if (!hasA && hasB) return 1;
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+  });
 
   const activePromptsByCircle: Record<number, WeeklyPrompt | undefined> = {};
   const memberCountsByCircle: Record<number, number> = {};
