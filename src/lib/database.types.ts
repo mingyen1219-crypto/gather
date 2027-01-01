@@ -16,6 +16,7 @@ export type Database = {
         Row: {
           circle_id: number
           id: number
+          is_pinned?: boolean | null
           joined_at: string
           role: string
           sort_order?: number | null
@@ -24,6 +25,7 @@ export type Database = {
         Insert: {
           circle_id: number
           id?: never
+          is_pinned?: boolean | null
           joined_at?: string
           role?: string
           sort_order?: number | null
@@ -32,6 +34,7 @@ export type Database = {
         Update: {
           circle_id?: number
           id?: never
+          is_pinned?: boolean | null
           joined_at?: string
           role?: string
           sort_order?: number | null
@@ -697,6 +700,10 @@ export type Database = {
       join_circle_by_code: { Args: { p_code: string }; Returns: number }
       save_circle_sort_order: {
         Args: { p_circle_ids: number[] }
+        Returns: undefined
+      }
+      set_circle_pinned: {
+        Args: { p_circle_id: number; p_is_pinned: boolean }
         Returns: undefined
       }
       set_circle_cover_image: {

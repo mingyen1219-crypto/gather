@@ -20,6 +20,7 @@ import {
   Megaphone,
   Menu,
   Pencil,
+  Pin,
   Plus,
   ShieldCheck,
   Ticket,
@@ -37,6 +38,7 @@ export default function AppShell({
   profile,
   userEmail,
   circles,
+  pinnedCircleIds = [],
   promptLibrary,
   isAdmin = false,
   announcementBanner = "",
@@ -45,6 +47,7 @@ export default function AppShell({
   profile: Profile;
   userEmail: string;
   circles: Circle[];
+  pinnedCircleIds?: number[];
   promptLibrary: PromptLibraryItem[];
   isAdmin?: boolean;
   announcementBanner?: string;
@@ -176,7 +179,7 @@ export default function AppShell({
               }`}
             >
               <ShieldCheck className="w-4 h-4" />
-              <span>Admin Console</span>
+              <span>{t("nav.admin")}</span>
             </Link>
           )}
         </nav>
@@ -184,10 +187,10 @@ export default function AppShell({
         {/* Friend Circles List */}
         <div className="mt-6">
           <div className="flex items-center justify-between px-2 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#877A70]">
-              Your Friend Circles
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748b]">
+              {t("nav.yourCircles")}
             </span>
-            <span className="text-[11px] font-semibold text-[#877A70]">
+            <span className="text-[11px] font-semibold text-[#64748b]">
               {circles.length}
             </span>
           </div>
@@ -195,19 +198,28 @@ export default function AppShell({
           <div className="space-y-1">
             {circles.map((circle) => {
               const active = pathname === `/circles/${circle.id}`;
+              const isPinned = pinnedCircleIds.includes(circle.id);
               return (
                 <Link
                   key={circle.id}
                   href={`/circles/${circle.id}`}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition ${
+                  className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm transition ${
                     active
                       ? "bg-[#dbeafe] text-[#1e40af] font-semibold border border-[#93c5fd]"
                       : "text-[#334155] hover:bg-[#e0f2fe] font-medium"
                   }`}
                 >
-                  <span className="text-base shrink-0">{circle.emoji}</span>
-                  <span className="truncate">{circle.name}</span>
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-base shrink-0">{circle.emoji}</span>
+                    <span className="truncate">{circle.name}</span>
+                  </span>
+                  {isPinned && (
+                    <Pin
+                      aria-label={t("home.pinned")}
+                      className="w-3.5 h-3.5 text-[#2563eb] fill-[#2563eb] shrink-0"
+                    />
+                  )}
                 </Link>
               );
             })}

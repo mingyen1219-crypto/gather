@@ -31,6 +31,7 @@ import {
   Check,
   GripVertical,
   MessageSquareHeart,
+  Pin,
   Plus,
   Sparkles,
   Ticket,
@@ -40,6 +41,7 @@ import {
 export default function HomeOverviewClient({
   profile,
   circles,
+  pinnedCircleIds = [],
   activePromptsByCircle,
   memberCountsByCircle,
   recentMoments,
@@ -48,6 +50,7 @@ export default function HomeOverviewClient({
 }: {
   profile: Profile;
   circles: Circle[];
+  pinnedCircleIds?: number[];
   activePromptsByCircle: Record<number, WeeklyPrompt | undefined>;
   memberCountsByCircle: Record<number, number>;
   recentMoments: (DailyMoment & { circleName: string; circleEmoji: string })[];
@@ -64,8 +67,9 @@ export default function HomeOverviewClient({
     null
   );
 
-  // Drag-and-drop ordering state
+  // Drag-and-drop ordering & pin state
   const [orderedCircles, setOrderedCircles] = useState<Circle[]>(circles);
+  const [pinnedIds, setPinnedIds] = useState<number[]>(pinnedCircleIds);
   const [draggedId, setDraggedId] = useState<number | null>(null);
   const [dragOverId, setDragOverId] = useState<number | null>(null);
   const [orderNotice, setOrderNotice] = useState<string | null>(null);
@@ -75,6 +79,42 @@ export default function HomeOverviewClient({
   useEffect(() => {
     setOrderedCircles(circles);
   }, [circles]);
+
+  useEffect(() => {
+    setPinnedIds(pinnedCircleIds);
+  }, [pinnedCircleIds]);
+
+  function groupPinnedFirst(list: Circle[], nextPinnedIds: number[]): Circle[] {
+    const pinnedSet = new Set(nextPinnedIds);
+    const pinned = list.filter((c) => pinnedSet.has(c.id));
+    const unpinned = list.filter((c) => !pinnedSet.has(c.id));
+    return [...pinned, ...unpinned];
+  }
+
+  async function handleTogglePin(circleId: number) {
+    const wasPinned = pinnedIds.includes(circleId);
+    const nextPinned = !wasPinned;
+    const nextPinnedIds = nextPinned
+      ? [...pinnedIds, circleId]
+      : pinnedIds.filter((id) => id !== circleId);
+
+    const nextOrdered = groupPinnedFirst(orderedCircles, nextPinnedIds);
+    setPinnedIds(nextPinnedIds);
+    setOrderedCircles(nextOrdered);
+
+    try {
+      const { error } = await supabase.rpc("set_circle_pinned", {
+        p_circle_id: circleId,
+        p_is_pinned: nextPinned,
+      });
+      if (!error) {
+        void persistCircleOrder(nextOrdered);
+        router.refresh();
+      }
+    } catch {
+      // Keep optimistic state silently if migration hasn't been applied yet
+    }
+  }
 
   function showOrderNotice(text: string) {
     setOrderNotice(text);
@@ -115,8 +155,9 @@ export default function HomeOverviewClient({
     const next = [...orderedCircles];
     const [moved] = next.splice(fromIndex, 1);
     next.splice(toIndex, 0, moved);
-    setOrderedCircles(next);
-    void persistCircleOrder(next);
+    const grouped = groupPinnedFirst(next, pinnedIds);
+    setOrderedCircles(grouped);
+    void persistCircleOrder(grouped);
   }
 
   function handleKeyboardMove(circleId: number, direction: -1 | 1) {
@@ -189,6 +230,7 @@ export default function HomeOverviewClient({
             const prompt = activePromptsByCircle[circle.id];
             const memberCount = memberCountsByCircle[circle.id] || 1;
             const coverUrl = getSafeCoverUrl(circle.cover_image_url);
+            const isPinned = pinnedIds.includes(circle.id);
             const isDragging = draggedId === circle.id;
             const isDragOver =
               dragOverId === circle.id &&
@@ -246,7 +288,11 @@ export default function HomeOverviewClient({
                       e.preventDefault();
                     }
                   }}
-                  className="w-full group rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 overflow-hidden shadow-2xs hover:shadow-md hover:border-[#93c5fd] transition flex flex-col justify-between"
+                  className={`w-full group rounded-3xl bg-white/90 backdrop-blur-sm border overflow-hidden shadow-2xs hover:shadow-md hover:border-[#93c5fd] transition flex flex-col justify-between ${
+                    isPinned
+                      ? "border-[#93c5fd] ring-1 ring-[#93c5fd]/60"
+                      : "border-white/80"
+                  }`}
                 >
                   <div>
                     <div
@@ -282,6 +328,40 @@ export default function HomeOverviewClient({
                       </div>
 
                       <div className="relative z-10 flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          draggable={false}
+                          aria-label={
+                            isPinned
+                              ? t("home.unpinCircle")
+                              : t("home.pinCircle")
+                          }
+                          title={
+                            isPinned
+                              ? t("home.unpinCircle")
+                              : t("home.pinCircle")
+                          }
+                          onDragStart={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            void handleTogglePin(circle.id);
+                          }}
+                          className={`p-2 rounded-xl border transition cursor-pointer ${
+                            isPinned
+                              ? "bg-[#2563eb] hover:bg-[#1d4ed8] border-white/40 text-white shadow-xs"
+                              : "bg-black/25 hover:bg-black/45 border-white/20 text-white/90 hover:text-white"
+                          }`}
+                        >
+                          <Pin
+                            className={`w-3.5 h-3.5 ${
+                              isPinned ? "fill-white" : ""
+                            }`}
+                          />
+                        </button>
                         {orderedCircles.length > 1 && (
                           <button
                             type="button"
@@ -346,7 +426,15 @@ export default function HomeOverviewClient({
                   </div>
 
                   <div className="px-5 py-3.5 bg-[#f8fafc] border-t border-[#dbeafe] flex items-center justify-between text-xs font-semibold text-[#475569]">
-                    <span>{t("home.openThread")}</span>
+                    <span className="inline-flex items-center gap-2">
+                      <span>{t("home.openThread")}</span>
+                      {isPinned && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#dbeafe] text-[#1e40af] text-[10px] font-bold uppercase tracking-wider">
+                          <Pin className="w-2.5 h-2.5 fill-[#1e40af]" />
+                          <span>{t("home.pinned")}</span>
+                        </span>
+                      )}
+                    </span>
                     <span className="font-mono text-[11px] text-[#64748b]">
                       #{circle.invite_code}
                     </span>

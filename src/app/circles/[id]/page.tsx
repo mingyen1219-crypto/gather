@@ -164,11 +164,53 @@ export default async function CirclePage({
       ? "polls"
       : "weekly";
 
+  const circlesRaw = circlesData || [];
+  const allCircleIds = circlesRaw.map((c) => c.id);
+  const sortOrderByCircle: Record<number, number | null> = {};
+  const pinnedCircleIds: number[] = [];
+  if (allCircleIds.length > 0) {
+    const { data: myOrderRows, error: orderErr } = await supabase
+      .from("circle_members")
+      .select("circle_id, sort_order, is_pinned")
+      .eq("user_id", user.id)
+      .in("circle_id", allCircleIds);
+
+    if (!orderErr && myOrderRows) {
+      for (const row of myOrderRows as {
+        circle_id: number;
+        sort_order?: number | null;
+        is_pinned?: boolean | null;
+      }[]) {
+        if (typeof row.sort_order === "number") {
+          sortOrderByCircle[row.circle_id] = row.sort_order;
+        }
+        if (row.is_pinned) {
+          pinnedCircleIds.push(row.circle_id);
+        }
+      }
+    }
+  }
+  const pinnedSet = new Set(pinnedCircleIds);
+  const sortedSidebarCircles = [...circlesRaw].sort((a, b) => {
+    const pinA = pinnedSet.has(a.id) ? 0 : 1;
+    const pinB = pinnedSet.has(b.id) ? 0 : 1;
+    if (pinA !== pinB) return pinA - pinB;
+    const orderA = sortOrderByCircle[a.id];
+    const orderB = sortOrderByCircle[b.id];
+    const hasA = typeof orderA === "number";
+    const hasB = typeof orderB === "number";
+    if (hasA && hasB && orderA !== orderB) return orderA - orderB;
+    if (hasA && !hasB) return -1;
+    if (!hasA && hasB) return 1;
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+  });
+
   return (
     <AppShell
       profile={profile}
       userEmail={user.email || ""}
-      circles={circlesData || []}
+      circles={sortedSidebarCircles}
+      pinnedCircleIds={pinnedCircleIds}
       promptLibrary={promptLibraryData || []}
       isAdmin={Boolean(isAdminData)}
       announcementBanner={

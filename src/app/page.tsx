@@ -59,25 +59,37 @@ export default async function HomePage() {
   const promptLibrary = promptLibraryData || [];
   const circleIds = circlesRaw.map((c) => c.id);
 
-  // Gracefully load per-user sort_order (falls back to created_at desc if column not migrated yet)
+  // Gracefully load per-user sort_order & is_pinned (falls back to created_at desc if columns not migrated yet)
   const sortOrderByCircle: Record<number, number | null> = {};
+  const pinnedCircleIds: number[] = [];
   if (circleIds.length > 0) {
     const { data: myOrderRows, error: orderErr } = await supabase
       .from("circle_members")
-      .select("circle_id, sort_order")
+      .select("circle_id, sort_order, is_pinned")
       .eq("user_id", user.id)
       .in("circle_id", circleIds);
 
     if (!orderErr && myOrderRows) {
-      for (const row of myOrderRows as { circle_id: number; sort_order?: number | null }[]) {
+      for (const row of myOrderRows as {
+        circle_id: number;
+        sort_order?: number | null;
+        is_pinned?: boolean | null;
+      }[]) {
         if (typeof row.sort_order === "number") {
           sortOrderByCircle[row.circle_id] = row.sort_order;
+        }
+        if (row.is_pinned) {
+          pinnedCircleIds.push(row.circle_id);
         }
       }
     }
   }
 
+  const pinnedSet = new Set(pinnedCircleIds);
   const circles = [...circlesRaw].sort((a, b) => {
+    const pinA = pinnedSet.has(a.id) ? 0 : 1;
+    const pinB = pinnedSet.has(b.id) ? 0 : 1;
+    if (pinA !== pinB) return pinA - pinB;
     const orderA = sortOrderByCircle[a.id];
     const orderB = sortOrderByCircle[b.id];
     const hasA = typeof orderA === "number";
@@ -158,6 +170,7 @@ export default async function HomePage() {
       profile={profile}
       userEmail={user.email || ""}
       circles={circles}
+      pinnedCircleIds={pinnedCircleIds}
       promptLibrary={promptLibrary}
       isAdmin={Boolean(isAdminData)}
       announcementBanner={
@@ -167,6 +180,7 @@ export default async function HomePage() {
       <HomeOverviewClient
         profile={profile}
         circles={circles}
+        pinnedCircleIds={pinnedCircleIds}
         activePromptsByCircle={activePromptsByCircle}
         memberCountsByCircle={memberCountsByCircle}
         recentMoments={recentMoments}
