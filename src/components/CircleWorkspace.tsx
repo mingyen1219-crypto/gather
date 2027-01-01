@@ -28,10 +28,12 @@ import {
   formatRelativeTime,
   getInitials,
   getMusicEmbedInfo,
+  getSafeCoverUrl,
   getSafeSongUrl,
   uploadCirclePhotos,
 } from "@/lib/themes";
 import {
+  CircleCoverModal,
   InviteFriendsModal,
   NewWeeklyPromptModal,
 } from "@/components/CircleModals";
@@ -107,6 +109,7 @@ export default function CircleWorkspace({
   const [tab, setTab] = useState<"weekly" | "daily" | "music" | "polls">(initialTab);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [newPromptOpen, setNewPromptOpen] = useState(false);
+  const [coverModalOpen, setCoverModalOpen] = useState(false);
 
   // Weekly response composer state
   const [answerText, setAnswerText] = useState("");
@@ -440,6 +443,7 @@ export default function CircleWorkspace({
 
   const nextWeekNumber =
     archivedPrompts.length + (activePrompt ? 1 : 0) + 1;
+  const coverUrl = getSafeCoverUrl(circle.cover_image_url);
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-7 py-6 sm:py-9">
@@ -448,7 +452,18 @@ export default function CircleWorkspace({
         <div
           className={`bg-gradient-to-br ${theme.bannerBg} px-6 py-7 sm:px-8 sm:py-8 text-white relative overflow-hidden`}
         >
-          <div className="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+          {coverUrl ? (
+            <>
+              <img
+                src={coverUrl}
+                alt={`${circle.name} cover`}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/45 to-black/30 pointer-events-none" />
+            </>
+          ) : (
+            <div className="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+          )}
 
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="flex items-start gap-4">
@@ -456,18 +471,26 @@ export default function CircleWorkspace({
                 {circle.emoji}
               </div>
               <div>
-                <h1 className="font-serif-editorial text-2xl sm:text-3xl font-normal tracking-tight">
+                <h1 className="font-serif-editorial text-2xl sm:text-3xl font-normal tracking-tight drop-shadow-xs">
                   {circle.name}
                 </h1>
                 {circle.description && (
-                  <p className="text-sm text-white/85 mt-1.5 max-w-xl leading-relaxed">
+                  <p className="text-sm text-white/90 mt-1.5 max-w-xl leading-relaxed drop-shadow-xs">
                     {circle.description}
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center flex-wrap gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setCoverModalOpen(true)}
+                className="px-3.5 py-2 rounded-xl bg-black/25 hover:bg-black/40 border border-white/20 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>{coverUrl ? "Change Cover" : "Cover Photo"}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setInviteOpen(true)}
@@ -1777,6 +1800,11 @@ export default function CircleWorkspace({
         userId={currentUserId}
         nextWeekNumber={nextWeekNumber}
         promptLibrary={promptLibrary}
+      />
+      <CircleCoverModal
+        open={coverModalOpen}
+        onClose={() => setCoverModalOpen(false)}
+        circle={circle}
       />
     </div>
   );

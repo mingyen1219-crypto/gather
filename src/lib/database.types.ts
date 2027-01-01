@@ -53,6 +53,7 @@ export type Database = {
       }
       circles: {
         Row: {
+          cover_image_url: string | null
           cover_theme: string
           created_at: string
           created_by: string | null
@@ -64,6 +65,7 @@ export type Database = {
           prompt_day: number
         }
         Insert: {
+          cover_image_url?: string | null
           cover_theme?: string
           created_at?: string
           created_by?: string | null
@@ -75,6 +77,7 @@ export type Database = {
           prompt_day?: number
         }
         Update: {
+          cover_image_url?: string | null
           cover_theme?: string
           created_at?: string
           created_by?: string | null
@@ -659,6 +662,10 @@ export type Database = {
       }
       is_admin: { Args: Record<string, never>; Returns: boolean }
       join_circle_by_code: { Args: { p_code: string }; Returns: number }
+      set_circle_cover_image: {
+        Args: { p_circle_id: number; p_cover_image_url?: string | null }
+        Returns: undefined
+      }
       preview_circle_invite: {
         Args: { p_code: string }
         Returns: {

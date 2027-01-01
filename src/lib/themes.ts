@@ -399,3 +399,33 @@ export async function uploadCirclePhotos(
   }
   return uploadedPaths;
 }
+
+export function getSafeCoverUrl(raw?: string | null): string | null {
+  return getSafeSongUrl(raw);
+}
+
+export async function uploadCircleCoverPhoto(
+  supabase: SupabaseClient<Database>,
+  circleId: number,
+  file: File
+): Promise<string> {
+  const processedBlob = await compressImageForUpload(file);
+  const ext = file.type === "image/gif" ? "gif" : "jpg";
+  const rand = Math.random().toString(36).slice(2, 8);
+  const path = `${circleId}/cover-${Date.now()}-${rand}.${ext}`;
+  const contentType = file.type === "image/gif" ? "image/gif" : "image/jpeg";
+
+  const { error } = await supabase.storage
+    .from("circle-covers")
+    .upload(path, processedBlob, {
+      contentType,
+      upsert: true,
+    });
+
+  if (error) {
+    throw new Error(`Cover upload failed: ${error.message}`);
+  }
+
+  const { data } = supabase.storage.from("circle-covers").getPublicUrl(path);
+  return data.publicUrl;
+}

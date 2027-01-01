@@ -12,13 +12,18 @@ import {
   getPromptCategoryInfo,
   generateInviteCode,
   getInitials,
+  getSafeCoverUrl,
+  uploadCircleCoverPhoto,
 } from "@/lib/themes";
 import {
+  Camera,
   Check,
   Copy,
+  ImagePlus,
   Loader2,
   Shuffle,
   Sparkles,
+  Trash2,
   UserPlus,
   X,
 } from "lucide-react";
@@ -905,6 +910,211 @@ export function EditProfileModal({
             </button>
           </div>
         </form>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================
+ * Circle Cover Photo Modal (Upload / Change / Remove)
+ * ======================================================= */
+export function CircleCoverModal({
+  open,
+  onClose,
+  circle,
+}: {
+  open: boolean;
+  onClose: () => void;
+  circle: Circle;
+}) {
+  const router = useRouter();
+  const supabase = createClient();
+
+  const [uploading, setUploading] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!open) return null;
+
+  const theme = CIRCLE_THEMES[circle.cover_theme] || CIRCLE_THEMES.terracotta;
+  const currentCover = getSafeCoverUrl(circle.cover_image_url);
+
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please select an image file (JPG, PNG, WebP, or GIF).");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError("Please pick an image smaller than 10 MB.");
+      return;
+    }
+
+    setError(null);
+    setUploading(true);
+    try {
+      const publicUrl = await uploadCircleCoverPhoto(supabase, circle.id, file);
+      const { error: rpcErr } = await supabase.rpc("set_circle_cover_image", {
+        p_circle_id: circle.id,
+        p_cover_image_url: publicUrl,
+      });
+      if (rpcErr) throw rpcErr;
+      router.refresh();
+      onClose();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not upload cover photo."
+      );
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  }
+
+  async function handleRemoveCover() {
+    if (!currentCover) return;
+    setError(null);
+    setRemoving(true);
+    try {
+      const { error: rpcErr } = await supabase.rpc("set_circle_cover_image", {
+        p_circle_id: circle.id,
+        p_cover_image_url: null,
+      });
+      if (rpcErr) throw rpcErr;
+      router.refresh();
+      onClose();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not remove cover photo."
+      );
+    } finally {
+      setRemoving(false);
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#dbeafe]"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#2563eb]">
+              Circle Cover
+            </p>
+            <h2 className="font-serif-editorial text-2xl text-[#0f172a] mt-0.5">
+              Customize {circle.name}
+            </h2>
+          </div>
+          <button
+            type="button"
+            aria-label="Close dialog"
+            onClick={onClose}
+            className="p-2 rounded-full hover:bg-[#e0f2fe] text-[#64748b] cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <p className="text-xs text-[#64748b] mt-1.5">
+          Upload a custom cover photo for the circle card and header. Leave it
+          empty to use the solid color theme.
+        </p>
+
+        {/* Live Preview */}
+        <div className="mt-4 relative rounded-2xl overflow-hidden h-32 flex items-end p-4 text-white bg-gradient-to-br shadow-xs">
+          {currentCover ? (
+            <>
+              <img
+                src={currentCover}
+                alt={`${circle.name} cover preview`}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/40 to-black/25" />
+            </>
+          ) : (
+            <div
+              className={`absolute inset-0 bg-gradient-to-br ${theme.bannerBg}`}
+            />
+          )}
+          <div className="relative z-10 flex items-center gap-2.5 min-w-0">
+            <span className="w-9 h-9 rounded-xl bg-white/15 border border-white/25 backdrop-blur-xs flex items-center justify-center text-lg shrink-0">
+              {circle.emoji}
+            </span>
+            <p className="font-serif-editorial text-lg truncate drop-shadow-xs">
+              {circle.name}
+            </p>
+          </div>
+        </div>
+
+        {error && (
+          <div className="mt-3 p-3 rounded-xl bg-[#FDF0ED] border border-[#F3C5BA] text-xs text-[#A6351E]">
+            {error}
+          </div>
+        )}
+
+        <div className="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <label className="flex-1 px-4 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition">
+            {uploading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Uploading...</span>
+              </>
+            ) : (
+              <>
+                {currentCover ? (
+                  <Camera className="w-4 h-4" />
+                ) : (
+                  <ImagePlus className="w-4 h-4" />
+                )}
+                <span>
+                  {currentCover ? "Change Cover Photo" : "Upload Cover Photo"}
+                </span>
+              </>
+            )}
+            <input
+              type="file"
+              accept="image/*"
+              disabled={uploading || removing}
+              onChange={handleFileChange}
+              className="sr-only"
+            />
+          </label>
+
+          {currentCover && (
+            <button
+              type="button"
+              disabled={uploading || removing}
+              onClick={handleRemoveCover}
+              className="px-4 py-2.5 rounded-xl bg-[#FDF0ED] hover:bg-[#fbe2dc] border border-[#F3C5BA] text-[#B4341C] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+            >
+              {removing ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Trash2 className="w-4 h-4" />
+              )}
+              <span>Remove</span>
+            </button>
+          )}
+        </div>
+
+        <div className="mt-4 flex justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-1.5 rounded-xl text-xs font-medium text-[#64748b] hover:bg-[#e0f2fe] cursor-pointer"
+          >
+            Done
+          </button>
+        </div>
       </div>
     </div>
   );

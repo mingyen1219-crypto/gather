@@ -14,8 +14,10 @@ import {
   CIRCLE_THEMES,
   formatRelativeTime,
   getInitials,
+  getSafeCoverUrl,
 } from "@/lib/themes";
 import {
+  CircleCoverModal,
   CreateCircleModal,
   JoinByCodeModal,
 } from "@/components/CircleModals";
@@ -48,6 +50,9 @@ export default function HomeOverviewClient({
 }) {
   const [createOpen, setCreateOpen] = useState(false);
   const [joinOpen, setJoinOpen] = useState(false);
+  const [editingCoverCircle, setEditingCoverCircle] = useState<Circle | null>(
+    null
+  );
 
   const firstName = profile.display_name.split(" ")[0] || "Friend";
 
@@ -96,26 +101,38 @@ export default function HomeOverviewClient({
               CIRCLE_THEMES[circle.cover_theme] || CIRCLE_THEMES.terracotta;
             const prompt = activePromptsByCircle[circle.id];
             const memberCount = memberCountsByCircle[circle.id] || 1;
+            const coverUrl = getSafeCoverUrl(circle.cover_image_url);
 
             return (
               <Link
                 key={circle.id}
                 href={`/circles/${circle.id}`}
-                className="group rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 overflow-hidden shadow-2xs hover:shadow-md hover:border-[#D9CBB9] transition flex flex-col justify-between"
+                className="group rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 overflow-hidden shadow-2xs hover:shadow-md hover:border-[#93c5fd] transition flex flex-col justify-between"
               >
                 <div>
                   <div
-                    className={`bg-gradient-to-br ${theme.bannerBg} p-5 text-white flex items-center justify-between`}
+                    className={`relative overflow-hidden bg-gradient-to-br ${theme.bannerBg} p-5 text-white flex items-center justify-between min-h-[96px]`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center text-2xl shrink-0">
+                    {coverUrl && (
+                      <>
+                        <img
+                          src={coverUrl}
+                          alt={`${circle.name} cover`}
+                          className="absolute inset-0 w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/45 to-black/30" />
+                      </>
+                    )}
+
+                    <div className="relative z-10 flex items-center gap-3 min-w-0">
+                      <span className="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/25 flex items-center justify-center text-2xl shrink-0">
                         {circle.emoji}
                       </span>
                       <div className="min-w-0">
-                        <h2 className="font-serif-editorial text-xl truncate">
+                        <h2 className="font-serif-editorial text-xl truncate drop-shadow-xs">
                           {circle.name}
                         </h2>
-                        <p className="text-xs text-white/80 inline-flex items-center gap-1">
+                        <p className="text-xs text-white/90 inline-flex items-center gap-1 drop-shadow-xs">
                           <Users className="w-3 h-3" />
                           <span>
                             {memberCount}{" "}
@@ -124,7 +141,23 @@ export default function HomeOverviewClient({
                         </p>
                       </div>
                     </div>
-                    <ArrowRight className="w-5 h-5 text-white/75 group-hover:translate-x-1 transition shrink-0" />
+
+                    <div className="relative z-10 flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        aria-label={`Change cover photo for ${circle.name}`}
+                        title="Change cover photo"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setEditingCoverCircle(circle);
+                        }}
+                        className="p-2 rounded-xl bg-black/25 hover:bg-black/45 border border-white/20 text-white/90 hover:text-white transition cursor-pointer"
+                      >
+                        <Camera className="w-3.5 h-3.5" />
+                      </button>
+                      <ArrowRight className="w-5 h-5 text-white/85 group-hover:translate-x-1 transition shrink-0 drop-shadow-xs" />
+                    </div>
                   </div>
 
                   <div className="p-5">
@@ -258,6 +291,13 @@ export default function HomeOverviewClient({
         promptLibrary={promptLibrary}
       />
       <JoinByCodeModal open={joinOpen} onClose={() => setJoinOpen(false)} />
+      {editingCoverCircle && (
+        <CircleCoverModal
+          open={Boolean(editingCoverCircle)}
+          onClose={() => setEditingCoverCircle(null)}
+          circle={editingCoverCircle}
+        />
+      )}
     </div>
   );
 }
