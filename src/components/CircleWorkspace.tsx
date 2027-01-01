@@ -34,6 +34,7 @@ import {
 } from "@/lib/themes";
 import {
   CircleCoverModal,
+  CircleEmojiModal,
   InviteFriendsModal,
   NewWeeklyPromptModal,
 } from "@/components/CircleModals";
@@ -110,6 +111,7 @@ export default function CircleWorkspace({
   const [inviteOpen, setInviteOpen] = useState(false);
   const [newPromptOpen, setNewPromptOpen] = useState(false);
   const [coverModalOpen, setCoverModalOpen] = useState(false);
+  const [emojiModalOpen, setEmojiModalOpen] = useState(false);
 
   // Weekly response composer state
   const [answerText, setAnswerText] = useState("");
@@ -503,9 +505,15 @@ export default function CircleWorkspace({
 
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="flex items-start gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-xs border border-white/25 flex items-center justify-center text-3xl shrink-0 shadow-xs">
+              <button
+                type="button"
+                onClick={() => setEmojiModalOpen(true)}
+                title="Change circle icon"
+                aria-label={`Change icon for ${circle.name}`}
+                className="w-14 h-14 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-xs border border-white/25 flex items-center justify-center text-3xl shrink-0 shadow-xs transition cursor-pointer hover:scale-105"
+              >
                 {circle.emoji}
-              </div>
+              </button>
               <div>
                 <h1 className="font-serif-editorial text-2xl sm:text-3xl font-normal tracking-tight drop-shadow-xs">
                   {circle.name}
@@ -1840,6 +1848,11 @@ export default function CircleWorkspace({
       <CircleCoverModal
         open={coverModalOpen}
         onClose={() => setCoverModalOpen(false)}
+        circle={circle}
+      />
+      <CircleEmojiModal
+        open={emojiModalOpen}
+        onClose={() => setEmojiModalOpen(false)}
         circle={circle}
       />
     </div>

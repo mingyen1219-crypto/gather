@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Circle, PromptLibraryItem, Profile } from "@/lib/database.types";
 import {
   AVATAR_COLORS,
-  CIRCLE_EMOJIS,
+  CIRCLE_EMOJI_GROUPS,
   CIRCLE_THEMES,
   PROMPT_CATEGORIES,
   getPromptCategoryInfo,
@@ -177,27 +177,12 @@ export function CreateCircleModal({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-4">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1.5">
                 Circle Icon
               </label>
-              <div className="flex flex-wrap gap-1.5">
-                {CIRCLE_EMOJIS.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setEmoji(item)}
-                    className={`w-9 h-9 rounded-xl text-lg flex items-center justify-center transition cursor-pointer ${
-                      emoji === item
-                        ? "bg-[#0f172a] text-white shadow-xs scale-105"
-                        : "bg-[#e0f2fe] hover:bg-[#dbeafe]"
-                    }`}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
+              <CircleEmojiPicker value={emoji} onChange={setEmoji} />
             </div>
 
             <div>
@@ -1116,6 +1101,201 @@ export function CircleCoverModal({
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* =========================================================
+ * Reusable Vibe-Grouped Emoji Picker + Custom Emoji Input
+ * ======================================================= */
+export function CircleEmojiPicker({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (nextEmoji: string) => void;
+}) {
+  const [customEmoji, setCustomEmoji] = useState("");
+
+  function handleCustomChange(raw: string) {
+    setCustomEmoji(raw);
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    // Take first grapheme cluster so compound emojis (like 🏕️ or ❤️) stay intact
+    if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
+      const seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+      const first = Array.from(seg.segment(trimmed))[0]?.segment;
+      if (first) onChange(first);
+    } else {
+      onChange(Array.from(trimmed)[0] || trimmed);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="max-h-52 overflow-y-auto pr-1 space-y-2.5 rounded-2xl bg-[#f8fafc] border border-[#dbeafe] p-3">
+        {CIRCLE_EMOJI_GROUPS.map((group) => (
+          <div key={group.label}>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#64748b] mb-1.5">
+              {group.label}
+            </p>
+            <div className="grid grid-cols-8 gap-1.5">
+              {group.emojis.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => {
+                    onChange(item);
+                    setCustomEmoji("");
+                  }}
+                  className={`h-9 rounded-xl text-lg flex items-center justify-center transition cursor-pointer ${
+                    value === item
+                      ? "bg-[#0f172a] text-white shadow-xs scale-105"
+                      : "bg-white hover:bg-[#e0f2fe] border border-[#e2e8f0]"
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex items-center gap-2.5">
+        <div className="w-10 h-10 rounded-xl bg-[#dbeafe] border border-[#93c5fd] flex items-center justify-center text-xl shrink-0">
+          {value || "🕯️"}
+        </div>
+        <div className="flex-1">
+          <input
+            type="text"
+            value={customEmoji}
+            onChange={(e) => handleCustomChange(e.target.value)}
+            placeholder="Custom emoji (paste or type from keyboard)..."
+            aria-label="Custom emoji"
+            className="w-full px-3.5 py-2 rounded-xl border border-[#cbd5e1] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:border-[#2563eb]"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =========================================================
+ * Circle Emoji Edit Modal (Click Circle Header Badge)
+ * ======================================================= */
+export function CircleEmojiModal({
+  open,
+  onClose,
+  circle,
+}: {
+  open: boolean;
+  onClose: () => void;
+  circle: Circle;
+}) {
+  const router = useRouter();
+  const supabase = createClient();
+
+  const [selectedEmoji, setSelectedEmoji] = useState(circle.emoji);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!open) return null;
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    const cleaned = selectedEmoji.trim();
+    if (!cleaned) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const { error: updateErr } = await supabase
+        .from("circles")
+        .update({ emoji: cleaned })
+        .eq("id", circle.id);
+      if (updateErr) throw updateErr;
+      router.refresh();
+      onClose();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Only the circle owner or admin can update the icon."
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <form
+        onSubmit={handleSave}
+        role="dialog"
+        aria-modal="true"
+        className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#dbeafe]"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#2563eb]">
+              Circle Icon
+            </p>
+            <h2 className="font-serif-editorial text-2xl text-[#0f172a] mt-0.5">
+              Pick an emoji for {circle.name}
+            </h2>
+          </div>
+          <button
+            type="button"
+            aria-label="Close dialog"
+            onClick={onClose}
+            className="p-2 rounded-full hover:bg-[#e0f2fe] text-[#64748b] cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {error && (
+          <div className="mt-3 p-3 rounded-xl bg-[#FDF0ED] border border-[#F3C5BA] text-xs text-[#A6351E]">
+            {error}
+          </div>
+        )}
+
+        <div className="mt-4">
+          <CircleEmojiPicker
+            value={selectedEmoji}
+            onChange={setSelectedEmoji}
+          />
+        </div>
+
+        <div className="mt-5 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-xl text-xs font-medium text-[#64748b] hover:bg-[#e0f2fe] cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={saving || !selectedEmoji.trim()}
+            className="px-5 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            {saving ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Saving...</span>
+              </>
+            ) : (
+              <span>Save Icon</span>
+            )}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

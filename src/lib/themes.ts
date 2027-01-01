@@ -293,7 +293,30 @@ export function getMusicEmbedInfo(
   return null;
 }
 
-export const CIRCLE_EMOJIS = ["🕯️", "🍜", "🏕️", "📚", "🌿", "🥂", "🏡", "🎸", "🌅", "🥐"];
+export const CIRCLE_EMOJI_GROUPS: { label: string; emojis: string[] }[] = [
+  {
+    label: "Nature & Cozy",
+    emojis: ["🏕️", "🔥", "🌙", "⭐", "🌈", "🌊", "🍀", "🌻"],
+  },
+  {
+    label: "Music & Fun",
+    emojis: ["🎵", "🎸", "🎧", "🎬", "🎮", "📷", "🎨", "📚"],
+  },
+  {
+    label: "Food & Treats",
+    emojis: ["☕", "🍕", "🍜", "🍦", "🧋", "🎂", "🍻", "🥐"],
+  },
+  {
+    label: "Places & Life",
+    emojis: ["✈️", "🚗", "🏙️", "🏠", "🎓", "💼", "🕯️", "🌿"],
+  },
+  {
+    label: "Vibes & Hearts",
+    emojis: ["❤️", "✨", "😂", "🎉", "🫶", "🐾", "🥂", "🌅"],
+  },
+];
+
+export const CIRCLE_EMOJIS = CIRCLE_EMOJI_GROUPS.flatMap((g) => g.emojis);
 
 export function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
