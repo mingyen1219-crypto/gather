@@ -558,6 +558,18 @@ export default function CircleWorkspace({
     router.refresh();
   }
 
+  const myMembership = members.find((m) => m.user_id === currentUserId);
+  const isCircleHost =
+    circle.created_by === currentUserId ||
+    canManagePolls ||
+    myMembership?.role === "host" ||
+    myMembership?.role === "owner";
+
+  const usedPromptQuestions = [
+    ...(activePrompt ? [activePrompt.question] : []),
+    ...archivedPrompts.map((p) => p.question),
+  ];
+
   const nextWeekNumber =
     archivedPrompts.length + (activePrompt ? 1 : 0) + 1;
   const coverUrl = getSafeCoverUrl(circle.cover_image_url);
@@ -622,14 +634,16 @@ export default function CircleWorkspace({
                 <UserPlus className="w-3.5 h-3.5 text-[#2563eb]" />
                 <span>Invite Friends</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setNewPromptOpen(true)}
-                className="px-3.5 py-2 rounded-xl bg-black/25 hover:bg-black/35 border border-white/20 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>New Week’s Question</span>
-              </button>
+              {isCircleHost && (
+                <button
+                  type="button"
+                  onClick={() => setNewPromptOpen(true)}
+                  className="px-3.5 py-2 rounded-xl bg-black/25 hover:bg-black/35 border border-white/20 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>New Week’s Question</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -1069,20 +1083,25 @@ export default function CircleWorkspace({
           ) : (
             <div className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-10 text-center">
               <p className="font-serif-editorial text-2xl text-[#0f172a]">
-                Ready for a fresh weekly question?
+                {isCircleHost
+                  ? "Ready for a fresh weekly question?"
+                  : "Waiting for the host’s next question"}
               </p>
               <p className="text-sm text-[#64748b] mt-2 max-w-md mx-auto">
-                Pick one from Gather’s curated library of daily-life & memory
-                prompts, or write your own for the group.
+                {isCircleHost
+                  ? "Pick one from Gather’s curated library of daily-life & memory prompts, or write your own for the group."
+                  : "The circle host hasn’t posted this week’s question yet. In the meantime, check out Daily Life & Photos or Music Time!"}
               </p>
-              <button
-                type="button"
-                onClick={() => setNewPromptOpen(true)}
-                className="mt-5 px-5 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>Choose This Week’s Question</span>
-              </button>
+              {isCircleHost && (
+                <button
+                  type="button"
+                  onClick={() => setNewPromptOpen(true)}
+                  className="mt-5 px-5 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>Choose This Week’s Question</span>
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -2119,14 +2138,17 @@ export default function CircleWorkspace({
         onClose={() => setInviteOpen(false)}
         circle={circle}
       />
-      <NewWeeklyPromptModal
-        open={newPromptOpen}
-        onClose={() => setNewPromptOpen(false)}
-        circleId={circle.id}
-        userId={currentUserId}
-        nextWeekNumber={nextWeekNumber}
-        promptLibrary={promptLibrary}
-      />
+      {isCircleHost && (
+        <NewWeeklyPromptModal
+          open={newPromptOpen}
+          onClose={() => setNewPromptOpen(false)}
+          circleId={circle.id}
+          userId={currentUserId}
+          nextWeekNumber={nextWeekNumber}
+          promptLibrary={promptLibrary}
+          usedQuestions={usedPromptQuestions}
+        />
+      )}
       <CircleCoverModal
         open={coverModalOpen}
         onClose={() => setCoverModalOpen(false)}

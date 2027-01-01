@@ -510,6 +510,7 @@ export function NewWeeklyPromptModal({
   userId,
   nextWeekNumber,
   promptLibrary,
+  usedQuestions = [],
 }: {
   open: boolean;
   onClose: () => void;
@@ -517,6 +518,7 @@ export function NewWeeklyPromptModal({
   userId: string;
   nextWeekNumber: number;
   promptLibrary: PromptLibraryItem[];
+  usedQuestions?: string[];
 }) {
   const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -528,14 +530,31 @@ export function NewWeeklyPromptModal({
 
   if (!open) return null;
 
+  const usedSet = new Set(usedQuestions.map((q) => q.trim().toLowerCase()));
+
   const filteredPrompts =
     selectedCategory === "all"
       ? promptLibrary
       : promptLibrary.filter((p) => p.category === selectedCategory);
 
   function handleShuffle() {
-    const pool = filteredPrompts.length > 0 ? filteredPrompts : promptLibrary;
-    if (pool.length === 0) return;
+    const basePool = filteredPrompts.length > 0 ? filteredPrompts : promptLibrary;
+    if (basePool.length === 0) return;
+
+    // Prefer prompts not yet used in this circle and different from the current pick
+    const unusedPool = basePool.filter(
+      (p) =>
+        !usedSet.has(p.question.trim().toLowerCase()) &&
+        p.question !== question
+    );
+    const differentPool = basePool.filter((p) => p.question !== question);
+    const pool =
+      unusedPool.length > 0
+        ? unusedPool
+        : differentPool.length > 0
+          ? differentPool
+          : basePool;
+
     const item = pool[Math.floor(Math.random() * pool.length)];
     setQuestion(item.question);
     setCategory(item.category);
@@ -661,10 +680,10 @@ export function NewWeeklyPromptModal({
             <button
               type="button"
               onClick={handleShuffle}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563eb] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#eff6ff] hover:bg-[#dbeafe] border border-[#bfdbfe] text-xs font-semibold text-[#1d4ed8] transition cursor-pointer"
             >
               <Shuffle className="w-3.5 h-3.5" />
-              <span>Pick Random</span>
+              <span>Shuffle Question</span>
             </button>
           </div>
 
@@ -715,7 +734,7 @@ export function NewWeeklyPromptModal({
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1">
-              Starter Note (Optional)
+              Host Note (Optional)
             </label>
             <input
               type="text"
@@ -745,7 +764,7 @@ export function NewWeeklyPromptModal({
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  <span>Post Weekly Question</span>
+                  <span>Set as This Week’s Question</span>
                 </>
               )}
             </button>
