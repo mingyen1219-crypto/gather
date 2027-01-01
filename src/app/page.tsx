@@ -59,27 +59,38 @@ export default async function HomePage() {
   const promptLibrary = promptLibraryData || [];
   const circleIds = circlesRaw.map((c) => c.id);
 
-  // Gracefully load per-user sort_order & is_pinned (falls back to created_at desc if columns not migrated yet)
+  // Load per-user is_pinned & sort_order independently so a missing sort_order column never breaks pinning
   const sortOrderByCircle: Record<number, number | null> = {};
   const pinnedCircleIds: number[] = [];
   if (circleIds.length > 0) {
-    const { data: myOrderRows, error: orderErr } = await supabase
-      .from("circle_members")
-      .select("circle_id, sort_order, is_pinned")
-      .eq("user_id", user.id)
-      .in("circle_id", circleIds);
+    const [{ data: pinRows, error: pinErr }, { data: orderRows, error: orderErr }] =
+      await Promise.all([
+        supabase
+          .from("circle_members")
+          .select("circle_id, is_pinned")
+          .eq("user_id", user.id)
+          .in("circle_id", circleIds),
+        supabase
+          .from("circle_members")
+          .select("circle_id, sort_order")
+          .eq("user_id", user.id)
+          .in("circle_id", circleIds),
+      ]);
 
-    if (!orderErr && myOrderRows) {
-      for (const row of myOrderRows as {
-        circle_id: number;
-        sort_order?: number | null;
-        is_pinned?: boolean | null;
-      }[]) {
-        if (typeof row.sort_order === "number") {
-          sortOrderByCircle[row.circle_id] = row.sort_order;
-        }
+    if (!pinErr && pinRows) {
+      for (const row of pinRows as { circle_id: number; is_pinned?: boolean | null }[]) {
         if (row.is_pinned) {
           pinnedCircleIds.push(row.circle_id);
+        }
+      }
+    } else if (pinErr) {
+      console.error("Failed to load circle pin state:", pinErr.message);
+    }
+
+    if (!orderErr && orderRows) {
+      for (const row of orderRows as { circle_id: number; sort_order?: number | null }[]) {
+        if (typeof row.sort_order === "number") {
+          sortOrderByCircle[row.circle_id] = row.sort_order;
         }
       }
     }

@@ -107,12 +107,24 @@ export default function HomeOverviewClient({
         p_circle_id: circleId,
         p_is_pinned: nextPinned,
       });
-      if (!error) {
-        void persistCircleOrder(nextOrdered);
-        router.refresh();
+      if (error) {
+        console.error("Failed to update circle pin state:", error.message);
+        // Fallback to direct column update if RPC failed
+        const { error: directErr } = await supabase
+          .from("circle_members")
+          .update({ is_pinned: nextPinned })
+          .eq("circle_id", circleId)
+          .eq("user_id", profile.id);
+        if (directErr) {
+          console.error("Direct circle pin update failed:", directErr.message);
+          return;
+        }
       }
-    } catch {
-      // Keep optimistic state silently if migration hasn't been applied yet
+      showOrderNotice(nextPinned ? t("home.pinned") : t("home.unpinCircle"));
+      void persistCircleOrder(nextOrdered);
+      router.refresh();
+    } catch (err) {
+      console.error("Unexpected error toggling pin:", err);
     }
   }
 

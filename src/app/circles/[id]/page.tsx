@@ -169,23 +169,34 @@ export default async function CirclePage({
   const sortOrderByCircle: Record<number, number | null> = {};
   const pinnedCircleIds: number[] = [];
   if (allCircleIds.length > 0) {
-    const { data: myOrderRows, error: orderErr } = await supabase
-      .from("circle_members")
-      .select("circle_id, sort_order, is_pinned")
-      .eq("user_id", user.id)
-      .in("circle_id", allCircleIds);
+    const [{ data: pinRows, error: pinErr }, { data: orderRows, error: orderErr }] =
+      await Promise.all([
+        supabase
+          .from("circle_members")
+          .select("circle_id, is_pinned")
+          .eq("user_id", user.id)
+          .in("circle_id", allCircleIds),
+        supabase
+          .from("circle_members")
+          .select("circle_id, sort_order")
+          .eq("user_id", user.id)
+          .in("circle_id", allCircleIds),
+      ]);
 
-    if (!orderErr && myOrderRows) {
-      for (const row of myOrderRows as {
-        circle_id: number;
-        sort_order?: number | null;
-        is_pinned?: boolean | null;
-      }[]) {
-        if (typeof row.sort_order === "number") {
-          sortOrderByCircle[row.circle_id] = row.sort_order;
-        }
+    if (!pinErr && pinRows) {
+      for (const row of pinRows as { circle_id: number; is_pinned?: boolean | null }[]) {
         if (row.is_pinned) {
           pinnedCircleIds.push(row.circle_id);
+        }
+      }
+    } else if (pinErr) {
+      console.error("Failed to load sidebar circle pin state:", pinErr.message);
+    }
+
+    if (!orderErr && orderRows) {
+      for (const row of orderRows as { circle_id: number; sort_order?: number | null }[]) {
+        if (typeof row.sort_order === "number") {
+          sortOrderByCircle[row.circle_id] = row.sort_order;
         }
       }
     }
