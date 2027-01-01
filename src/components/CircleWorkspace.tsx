@@ -48,6 +48,9 @@ import {
   Camera,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Clock,
   Disc3,
   ExternalLink,
   ImagePlus,
@@ -155,6 +158,57 @@ export default function CircleWorkspace({
 
   const [localResponses, setLocalResponses] = useState<PromptResponse[]>([]);
   const [deletedResponseIds, setDeletedResponseIds] = useState<number[]>([]);
+
+  // Past weeks collapsible timeline (most recent 2 expanded by default)
+  const [expandedPastWeekIds, setExpandedPastWeekIds] = useState<number[]>(() =>
+    archivedPrompts.slice(0, 2).map((p) => p.id)
+  );
+  const [lateAnswerTextByPrompt, setLateAnswerTextByPrompt] = useState<
+    Record<number, string>
+  >({});
+  const [postingLatePromptId, setPostingLatePromptId] = useState<number | null>(
+    null
+  );
+
+  function togglePastWeek(promptId: number) {
+    setExpandedPastWeekIds((prev) =>
+      prev.includes(promptId)
+        ? prev.filter((id) => id !== promptId)
+        : [...prev, promptId]
+    );
+  }
+
+  async function handlePostLateAnswer(e: React.FormEvent, promptId: number) {
+    e.preventDefault();
+    const text = (lateAnswerTextByPrompt[promptId] || "").trim();
+    if (!text || postingLatePromptId !== null) return;
+    setPostingLatePromptId(promptId);
+    try {
+      const { data: inserted, error } = await supabase
+        .from("prompt_responses")
+        .insert({
+          prompt_id: promptId,
+          circle_id: circle.id,
+          user_id: currentUserId,
+          content: text,
+          mood: null,
+          photo_paths: [],
+        })
+        .select("*")
+        .single();
+      if (error) throw error;
+      if (inserted) {
+        setLocalResponses((prev) => [inserted, ...prev]);
+      }
+      setLateAnswerTextByPrompt((prev) => ({ ...prev, [promptId]: "" }));
+      if (!expandedPastWeekIds.includes(promptId)) {
+        setExpandedPastWeekIds((prev) => [...prev, promptId]);
+      }
+      router.refresh();
+    } finally {
+      setPostingLatePromptId(null);
+    }
+  }
 
   // Inline edit state (strictly own posts only)
   const [editingTarget, setEditingTarget] = useState<{
@@ -1103,6 +1157,308 @@ export default function CircleWorkspace({
                 </button>
               )}
             </div>
+          )}
+
+          {/* Past Weeks Vertical Timeline */}
+          {archivedPrompts.length > 0 && (
+            <section className="pt-4 space-y-4">
+              <div className="flex items-center justify-between gap-2 px-1">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-[#2563eb]" />
+                  <h3 className="font-serif-editorial text-xl text-[#0f172a]">
+                    Past Weeks
+                  </h3>
+                </div>
+                <span className="text-xs font-medium text-[#64748b]">
+                  {archivedPrompts.length}{" "}
+                  {archivedPrompts.length === 1
+                    ? "earlier question"
+                    : "earlier questions"}
+                </span>
+              </div>
+
+              <div className="space-y-4 border-l-2 border-[#bfdbfe] pl-4 sm:pl-5 ml-1.5">
+                {archivedPrompts.map((pastPrompt) => {
+                  const pastResponses = mergedResponses.filter(
+                    (r) => r.prompt_id === pastPrompt.id
+                  );
+                  const isExpanded = expandedPastWeekIds.includes(pastPrompt.id);
+                  const catInfo = getPromptCategoryInfo(pastPrompt.category);
+                  const lateText = lateAnswerTextByPrompt[pastPrompt.id] || "";
+                  const isPostingLate = postingLatePromptId === pastPrompt.id;
+
+                  return (
+                    <div
+                      key={pastPrompt.id}
+                      className="rounded-3xl bg-white/85 backdrop-blur-sm border border-white/80 overflow-hidden shadow-2xs"
+                    >
+                      {/* Past Week Header */}
+                      <div className="p-5 sm:p-6">
+                        <div className="flex items-center justify-between flex-wrap gap-2">
+                          <div className="flex items-center flex-wrap gap-2">
+                            <span
+                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${catInfo.pillClass}`}
+                            >
+                              <span>{catInfo.emoji}</span>
+                              <span>{pastPrompt.week_label}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#f1f5f9] border border-[#e2e8f0] text-[11px] font-semibold text-[#475569]">
+                              Past Week
+                            </span>
+                          </div>
+                          <span className="text-xs text-[#64748b]">
+                            {new Date(pastPrompt.created_at).toLocaleDateString(
+                              "en-US",
+                              { month: "short", day: "numeric", year: "numeric" }
+                            )}
+                          </span>
+                        </div>
+
+                        <h4 className="font-serif-editorial text-xl sm:text-[1.4rem] leading-snug text-[#0f172a] mt-3">
+                          {pastPrompt.question}
+                        </h4>
+                        {pastPrompt.prompt_note && (
+                          <p className="text-xs sm:text-sm text-[#64748b] mt-1.5 italic">
+                            Host note: {pastPrompt.prompt_note}
+                          </p>
+                        )}
+
+                        <div className="mt-4 flex items-center justify-between gap-2 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={() => togglePastWeek(pastPrompt.id)}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#eff6ff] hover:bg-[#dbeafe] border border-[#bfdbfe] text-xs font-semibold text-[#1d4ed8] transition cursor-pointer"
+                          >
+                            {isExpanded ? (
+                              <>
+                                <ChevronUp className="w-3.5 h-3.5" />
+                                <span>
+                                  Hide {pastResponses.length}{" "}
+                                  {pastResponses.length === 1
+                                    ? "answer"
+                                    : "answers"}
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <ChevronDown className="w-3.5 h-3.5" />
+                                <span>
+                                  Show {pastResponses.length}{" "}
+                                  {pastResponses.length === 1
+                                    ? "answer"
+                                    : "answers"}
+                                </span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Past Week Answers & Late Answer Composer */}
+                      {isExpanded && (
+                        <div className="px-5 pb-5 sm:px-6 sm:pb-6 pt-3 border-t border-[#e0f2fe] bg-[#f8fafc]/70 space-y-3.5">
+                          {pastResponses.map((resp) => {
+                            const author = profilesById[resp.user_id];
+                            const authorName = author?.display_name || "Friend";
+                            const itemReactions = reactions.filter(
+                              (r) => r.prompt_response_id === resp.id
+                            );
+                            const itemComments = comments.filter(
+                              (c) => c.prompt_response_id === resp.id
+                            );
+                            const displayContent =
+                              responseOverrides[resp.id]?.content ??
+                              resp.content;
+                            const displayUpdatedAt =
+                              responseOverrides[resp.id]?.updated_at ??
+                              resp.updated_at;
+
+                            return (
+                              <article
+                                key={resp.id}
+                                className="rounded-2xl bg-white border border-[#dbeafe] p-5 shadow-2xs"
+                              >
+                                <div className="flex items-start justify-between gap-3">
+                                  <div className="flex items-center gap-3">
+                                    <UserAvatar
+                                      name={authorName}
+                                      avatarColor={
+                                        author?.avatar_color || "terracotta"
+                                      }
+                                      avatarUrl={author?.avatar_url}
+                                      sizeClass="w-9 h-9"
+                                      textClass="text-xs"
+                                    />
+                                    <div>
+                                      <div className="flex items-center flex-wrap gap-2">
+                                        <h5 className="text-sm font-bold text-[#0f172a]">
+                                          {authorName}
+                                        </h5>
+                                        {resp.mood && (
+                                          <span className="px-2 py-0.5 rounded-full bg-[#e0f2fe] text-[11px] font-medium text-[#334155]">
+                                            {resp.mood}
+                                          </span>
+                                        )}
+                                      </div>
+                                      <p className="text-xs text-[#64748b]">
+                                        {formatRelativeTime(resp.created_at)}
+                                        {wasEdited(
+                                          resp.created_at,
+                                          displayUpdatedAt
+                                        ) && (
+                                          <span className="italic ml-1.5">
+                                            (edited)
+                                          </span>
+                                        )}
+                                      </p>
+                                    </div>
+                                  </div>
+
+                                  {resp.user_id === currentUserId && (
+                                    <div className="flex items-center gap-1 shrink-0">
+                                      <button
+                                        type="button"
+                                        title="Edit your response"
+                                        aria-label="Edit your response"
+                                        onClick={() => {
+                                          setEditingTarget({
+                                            type: "response",
+                                            id: resp.id,
+                                          });
+                                          setEditText(displayContent);
+                                          setEditError(null);
+                                        }}
+                                        className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#2563eb] hover:bg-[#eff6ff] cursor-pointer"
+                                      >
+                                        <Pencil className="w-3.5 h-3.5" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        title="Delete your response"
+                                        aria-label="Delete your response"
+                                        onClick={() =>
+                                          handleDeleteResponse(resp.id)
+                                        }
+                                        className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+
+                                {editingTarget?.type === "response" &&
+                                editingTarget.id === resp.id ? (
+                                  <div className="mt-3 space-y-2">
+                                    <textarea
+                                      rows={3}
+                                      value={editText}
+                                      onChange={(e) =>
+                                        setEditText(e.target.value)
+                                      }
+                                      className="w-full px-3.5 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:border-[#2563eb]"
+                                    />
+                                    {editError && (
+                                      <p className="text-xs text-[#A6351E]">
+                                        {editError}
+                                      </p>
+                                    )}
+                                    <div className="flex items-center gap-2">
+                                      <button
+                                        type="button"
+                                        disabled={
+                                          !editText.trim() || savingEdit
+                                        }
+                                        onClick={handleSavePostEdit}
+                                        className="px-3.5 py-1.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                                      >
+                                        {savingEdit ? "Saving..." : "Save"}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setEditingTarget(null);
+                                          setEditError(null);
+                                        }}
+                                        className="px-3 py-1.5 rounded-xl text-xs font-medium text-[#64748b] hover:bg-[#e0f2fe] cursor-pointer"
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  displayContent && (
+                                    <p className="mt-3 text-sm text-[#1e293b] leading-relaxed whitespace-pre-line">
+                                      {displayContent}
+                                    </p>
+                                  )
+                                )}
+
+                                <PhotoGridWithLightbox
+                                  photoPaths={resp.photo_paths}
+                                  signedUrls={signedUrls}
+                                />
+
+                                <FeedItemInteractions
+                                  circleId={circle.id}
+                                  currentUserId={currentUserId}
+                                  targetType="prompt_response"
+                                  targetId={resp.id}
+                                  reactions={itemReactions}
+                                  comments={itemComments}
+                                  profilesById={profilesById}
+                                />
+                              </article>
+                            );
+                          })}
+
+                          {pastResponses.length === 0 && (
+                            <p className="text-xs text-[#64748b] italic py-2">
+                              No answers were shared for this week yet.
+                            </p>
+                          )}
+
+                          {/* Optional late answer composer */}
+                          <form
+                            onSubmit={(e) =>
+                              handlePostLateAnswer(e, pastPrompt.id)
+                            }
+                            className="pt-2 flex items-center gap-2"
+                          >
+                            <input
+                              type="text"
+                              value={lateText}
+                              onChange={(e) =>
+                                setLateAnswerTextByPrompt((prev) => ({
+                                  ...prev,
+                                  [pastPrompt.id]: e.target.value,
+                                }))
+                              }
+                              placeholder="Missed this week? Drop a late answer..."
+                              className="flex-1 px-3.5 py-2 rounded-xl border border-[#cbd5e1] bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#2563eb]/25 focus:border-[#2563eb]"
+                            />
+                            <button
+                              type="submit"
+                              disabled={!lateText.trim() || isPostingLate}
+                              className="px-4 py-2 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] disabled:opacity-45 text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                            >
+                              {isPostingLate ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <>
+                                  <Send className="w-3 h-3" />
+                                  <span>Post</span>
+                                </>
+                              )}
+                            </button>
+                          </form>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
           )}
         </div>
       )}
