@@ -80,7 +80,7 @@ export default async function CirclePage({
       .from("prompt_responses")
       .select("*")
       .eq("circle_id", circleId)
-      .order("created_at", { ascending: true }),
+      .order("created_at", { ascending: false }),
     supabase
       .from("daily_moments")
       .select("*")

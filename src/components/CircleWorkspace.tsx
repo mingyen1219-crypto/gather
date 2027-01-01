@@ -149,9 +149,36 @@ export default function CircleWorkspace({
   const [pollError, setPollError] = useState<string | null>(null);
   const [votingPollId, setVotingPollId] = useState<number | null>(null);
 
+  const [localResponses, setLocalResponses] = useState<PromptResponse[]>([]);
+  const [deletedResponseIds, setDeletedResponseIds] = useState<number[]>([]);
+
+  const mergedResponses = (() => {
+    const byId = new Map<number, PromptResponse>();
+    for (const r of responses) {
+      if (!deletedResponseIds.includes(r.id)) byId.set(r.id, r);
+    }
+    for (const r of localResponses) {
+      if (!deletedResponseIds.includes(r.id)) byId.set(r.id, r);
+    }
+    return Array.from(byId.values()).sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  })();
+
   const activeResponses = activePrompt
-    ? responses.filter((r) => r.prompt_id === activePrompt.id)
+    ? mergedResponses.filter((r) => r.prompt_id === activePrompt.id)
     : [];
+
+  const sortedDailyMoments = [...dailyMoments].sort(
+    (a, b) =>
+      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
+
+  const sortedMusicShares = [...musicShares].sort(
+    (a, b) =>
+      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
 
   const answeredUserIds = new Set(activeResponses.map((r) => r.user_id));
   const hasCurrentUserAnswered = answeredUserIds.has(currentUserId);
@@ -201,16 +228,24 @@ export default function CircleWorkspace({
         );
       }
 
-      const { error } = await supabase.from("prompt_responses").insert({
-        prompt_id: activePrompt.id,
-        circle_id: circle.id,
-        user_id: currentUserId,
-        content: answerText.trim(),
-        mood: answerMood || null,
-        photo_paths: uploadedPaths,
-      });
+      const { data: inserted, error } = await supabase
+        .from("prompt_responses")
+        .insert({
+          prompt_id: activePrompt.id,
+          circle_id: circle.id,
+          user_id: currentUserId,
+          content: answerText.trim(),
+          mood: answerMood || null,
+          photo_paths: uploadedPaths,
+        })
+        .select("*")
+        .single();
 
       if (error) throw error;
+
+      if (inserted) {
+        setLocalResponses((prev) => [inserted, ...prev]);
+      }
 
       setAnswerText("");
       setAnswerFiles([]);
@@ -268,6 +303,7 @@ export default function CircleWorkspace({
   }
 
   async function handleDeleteResponse(id: number) {
+    setDeletedResponseIds((prev) => [...prev, id]);
     await supabase.from("prompt_responses").delete().eq("id", id);
     router.refresh();
   }
@@ -1030,7 +1066,7 @@ export default function CircleWorkspace({
 
           {/* Daily Moments Feed */}
           <div className="space-y-4">
-            {dailyMoments.map((moment) => {
+            {sortedDailyMoments.map((moment) => {
               const author = profilesById[moment.user_id];
               const authorName = author?.display_name || "Friend";
               const avatarColor =
@@ -1241,7 +1277,7 @@ export default function CircleWorkspace({
           </form>
 
           <div className="space-y-4">
-            {musicShares.map((song) => {
+            {sortedMusicShares.map((song) => {
               const author = profilesById[song.user_id];
               const authorName = author?.display_name || "Friend";
               const avatarColor =
