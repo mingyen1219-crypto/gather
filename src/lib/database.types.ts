@@ -660,6 +660,21 @@ export type Database = {
         Args: { p_is_admin: boolean; p_user_id: string }
         Returns: undefined
       }
+      get_public_invite_teaser: {
+        Args: { p_code: string }
+        Returns: {
+          circle_id: number
+          cover_image_url: string | null
+          cover_theme: string
+          current_question: string | null
+          description: string
+          emoji: string
+          member_count: number
+          name: string
+          response_count: number
+          week_label: string | null
+        }[]
+      }
       is_admin: { Args: Record<string, never>; Returns: boolean }
       join_circle_by_code: { Args: { p_code: string }; Returns: number }
       set_circle_cover_image: {
@@ -704,3 +719,4 @@ export type PromptLibraryItem = Database["public"]["Tables"]["prompt_library"]["
 export type SiteSettings = Database["public"]["Tables"]["site_settings"]["Row"]
 export type AdminUserRow = Database["public"]["Functions"]["admin_list_users"]["Returns"][number]
 export type MemberActivityRow = Database["public"]["Functions"]["admin_get_member_activity"]["Returns"][number]
+export type InviteTeaser = Database["public"]["Functions"]["get_public_invite_teaser"]["Returns"][number]
