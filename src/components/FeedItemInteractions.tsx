@@ -91,7 +91,7 @@ export function FeedItemInteractions({
 }: {
   circleId: number;
   currentUserId: string;
-  targetType: "prompt_response" | "daily_moment" | "music_share";
+  targetType: "prompt_response" | "daily_moment" | "music_share" | "poll";
   targetId: number;
   reactions: ReactionRow[];
   comments: CommentRow[];
@@ -138,6 +138,7 @@ export function FeedItemInteractions({
             targetType === "prompt_response" ? targetId : null,
           daily_moment_id: targetType === "daily_moment" ? targetId : null,
           music_share_id: targetType === "music_share" ? targetId : null,
+          poll_id: targetType === "poll" ? targetId : null,
         });
       }
       router.refresh();
@@ -158,6 +159,7 @@ export function FeedItemInteractions({
         prompt_response_id: targetType === "prompt_response" ? targetId : null,
         daily_moment_id: targetType === "daily_moment" ? targetId : null,
         music_share_id: targetType === "music_share" ? targetId : null,
+        poll_id: targetType === "poll" ? targetId : null,
       });
       if (!error) {
         setCommentText("");

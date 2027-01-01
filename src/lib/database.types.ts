@@ -103,6 +103,7 @@ export type Database = {
           daily_moment_id: number | null
           id: number
           music_share_id: number | null
+          poll_id: number | null
           prompt_response_id: number | null
           user_id: string
         }
@@ -113,6 +114,7 @@ export type Database = {
           daily_moment_id?: number | null
           id?: never
           music_share_id?: number | null
+          poll_id?: number | null
           prompt_response_id?: number | null
           user_id: string
         }
@@ -123,6 +125,7 @@ export type Database = {
           daily_moment_id?: number | null
           id?: never
           music_share_id?: number | null
+          poll_id?: number | null
           prompt_response_id?: number | null
           user_id?: string
         }
@@ -256,6 +259,87 @@ export type Database = {
           },
         ]
       }
+      poll_options: {
+        Row: {
+          circle_id: number
+          created_at: string
+          id: number
+          label: string
+          poll_id: number
+          sort_order: number
+        }
+        Insert: {
+          circle_id: number
+          created_at?: string
+          id?: never
+          label: string
+          poll_id: number
+          sort_order?: number
+        }
+        Update: {
+          circle_id?: number
+          created_at?: string
+          id?: never
+          label?: string
+          poll_id?: number
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      poll_votes: {
+        Row: {
+          circle_id: number
+          created_at: string
+          id: number
+          option_id: number
+          poll_id: number
+          user_id: string
+        }
+        Insert: {
+          circle_id: number
+          created_at?: string
+          id?: never
+          option_id: number
+          poll_id: number
+          user_id: string
+        }
+        Update: {
+          circle_id?: number
+          created_at?: string
+          id?: never
+          option_id?: number
+          poll_id?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      polls: {
+        Row: {
+          circle_id: number
+          created_at: string
+          created_by: string | null
+          description: string
+          id: number
+          question: string
+        }
+        Insert: {
+          circle_id: number
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: never
+          question: string
+        }
+        Update: {
+          circle_id?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: never
+          question?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_color: string
@@ -376,6 +460,7 @@ export type Database = {
           emoji: string
           id: number
           music_share_id: number | null
+          poll_id: number | null
           prompt_response_id: number | null
           user_id: string
         }
@@ -386,6 +471,7 @@ export type Database = {
           emoji: string
           id?: never
           music_share_id?: number | null
+          poll_id?: number | null
           prompt_response_id?: number | null
           user_id: string
         }
@@ -396,6 +482,7 @@ export type Database = {
           emoji?: string
           id?: never
           music_share_id?: number | null
+          poll_id?: number | null
           prompt_response_id?: number | null
           user_id?: string
         }
@@ -578,6 +665,9 @@ export type WeeklyPrompt = Database["public"]["Tables"]["weekly_prompts"]["Row"]
 export type PromptResponse = Database["public"]["Tables"]["prompt_responses"]["Row"]
 export type DailyMoment = Database["public"]["Tables"]["daily_moments"]["Row"]
 export type MusicShare = Database["public"]["Tables"]["music_shares"]["Row"]
+export type Poll = Database["public"]["Tables"]["polls"]["Row"]
+export type PollOption = Database["public"]["Tables"]["poll_options"]["Row"]
+export type PollVote = Database["public"]["Tables"]["poll_votes"]["Row"]
 export type CommentRow = Database["public"]["Tables"]["comments"]["Row"]
 export type ReactionRow = Database["public"]["Tables"]["reactions"]["Row"]
 export type PromptLibraryItem = Database["public"]["Tables"]["prompt_library"]["Row"]

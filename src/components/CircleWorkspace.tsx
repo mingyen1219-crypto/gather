@@ -8,6 +8,9 @@ import type {
   CommentRow,
   DailyMoment,
   MusicShare,
+  Poll,
+  PollOption,
+  PollVote,
   Profile,
   PromptLibraryItem,
   PromptResponse,
@@ -36,7 +39,9 @@ import {
   PhotoGridWithLightbox,
 } from "@/components/FeedItemInteractions";
 import {
+  BarChart3,
   Camera,
+  Check,
   CheckCircle2,
   Disc3,
   ExternalLink,
@@ -46,10 +51,12 @@ import {
   MapPin,
   MessageSquareHeart,
   Music,
+  Plus,
   Send,
   Sparkles,
   Trash2,
   UserPlus,
+  Users,
   X,
 } from "lucide-react";
 
@@ -63,6 +70,10 @@ export default function CircleWorkspace({
   responses,
   dailyMoments,
   musicShares,
+  polls,
+  pollOptions,
+  pollVotes,
+  canManagePolls,
   comments,
   reactions,
   promptLibrary,
@@ -78,17 +89,21 @@ export default function CircleWorkspace({
   responses: PromptResponse[];
   dailyMoments: DailyMoment[];
   musicShares: MusicShare[];
+  polls: Poll[];
+  pollOptions: PollOption[];
+  pollVotes: PollVote[];
+  canManagePolls: boolean;
   comments: CommentRow[];
   reactions: ReactionRow[];
   promptLibrary: PromptLibraryItem[];
   signedUrls: Record<string, string>;
-  initialTab?: "weekly" | "daily" | "music";
+  initialTab?: "weekly" | "daily" | "music" | "polls";
 }) {
   const router = useRouter();
   const supabase = createClient();
   const theme = CIRCLE_THEMES[circle.cover_theme] || CIRCLE_THEMES.terracotta;
 
-  const [tab, setTab] = useState<"weekly" | "daily" | "music">(initialTab);
+  const [tab, setTab] = useState<"weekly" | "daily" | "music" | "polls">(initialTab);
   const [inviteOpen, setInviteOpen] = useState(false);
   const [newPromptOpen, setNewPromptOpen] = useState(false);
 
@@ -119,6 +134,16 @@ export default function CircleWorkspace({
   const [songVibe, setSongVibe] = useState("chill");
   const [postingSong, setPostingSong] = useState(false);
   const [songError, setSongError] = useState<string | null>(null);
+
+  // Quick Polls composer & voting state
+  const [pollComposerOpen, setPollComposerOpen] = useState(false);
+  const [pollQuestion, setPollQuestion] = useState("");
+  const [pollDescription, setPollDescription] = useState("");
+  const [useCircleMembers, setUseCircleMembers] = useState(false);
+  const [customPollOptions, setCustomPollOptions] = useState<string[]>(["", ""]);
+  const [postingPoll, setPostingPoll] = useState(false);
+  const [pollError, setPollError] = useState<string | null>(null);
+  const [votingPollId, setVotingPollId] = useState<number | null>(null);
 
   const activeResponses = activePrompt
     ? responses.filter((r) => r.prompt_id === activePrompt.id)
@@ -289,6 +314,129 @@ export default function CircleWorkspace({
     router.refresh();
   }
 
+  function handleToggleCircleMembers() {
+    if (!useCircleMembers) {
+      const names = members
+        .map((m) => profilesById[m.user_id]?.display_name || "Friend")
+        .filter(Boolean);
+      setCustomPollOptions(names.length >= 2 ? names : ["", ""]);
+      setUseCircleMembers(true);
+    } else {
+      setCustomPollOptions(["", ""]);
+      setUseCircleMembers(false);
+    }
+  }
+
+  async function handleCreatePoll(e: React.FormEvent) {
+    e.preventDefault();
+    if (!canManagePolls) return;
+    const trimmedQuestion = pollQuestion.trim();
+    const cleanedOptions = customPollOptions
+      .map((o) => o.trim())
+      .filter((o) => o.length > 0);
+
+    if (trimmedQuestion.length < 2) {
+      setPollError("Please enter a poll question.");
+      return;
+    }
+    if (cleanedOptions.length < 2) {
+      setPollError("Please provide at least 2 voting options.");
+      return;
+    }
+
+    setPostingPoll(true);
+    setPollError(null);
+    try {
+      const { data: createdPoll, error: pollErr } = await supabase
+        .from("polls")
+        .insert({
+          circle_id: circle.id,
+          created_by: currentUserId,
+          question: trimmedQuestion,
+          description: pollDescription.trim(),
+        })
+        .select("*")
+        .single();
+
+      if (pollErr || !createdPoll) throw pollErr || new Error("Could not create poll");
+
+      const optionRows = cleanedOptions.map((label, idx) => ({
+        poll_id: createdPoll.id,
+        circle_id: circle.id,
+        label,
+        sort_order: idx,
+      }));
+
+      const { error: optErr } = await supabase
+        .from("poll_options")
+        .insert(optionRows);
+
+      if (optErr) throw optErr;
+
+      setPollQuestion("");
+      setPollDescription("");
+      setUseCircleMembers(false);
+      setCustomPollOptions(["", ""]);
+      setPollComposerOpen(false);
+      router.refresh();
+    } catch (err) {
+      setPollError(err instanceof Error ? err.message : "Could not create poll");
+    } finally {
+      setPostingPoll(false);
+    }
+  }
+
+  async function handleVote(pollId: number, optionId: number) {
+    if (votingPollId !== null) return;
+    setVotingPollId(pollId);
+    try {
+      const existingVote = pollVotes.find(
+        (v) => v.poll_id === pollId && v.user_id === currentUserId
+      );
+
+      if (existingVote?.option_id === optionId) {
+        return;
+      }
+
+      if (existingVote) {
+        const { error } = await supabase
+          .from("poll_votes")
+          .update({ option_id: optionId })
+          .eq("id", existingVote.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("poll_votes").insert({
+          poll_id: pollId,
+          option_id: optionId,
+          circle_id: circle.id,
+          user_id: currentUserId,
+        });
+        if (error) throw error;
+      }
+      router.refresh();
+    } finally {
+      setVotingPollId(null);
+    }
+  }
+
+  async function handleClearVote(voteId: number) {
+    if (votingPollId !== null) return;
+    setVotingPollId(-1);
+    try {
+      await supabase.from("poll_votes").delete().eq("id", voteId);
+      router.refresh();
+    } finally {
+      setVotingPollId(null);
+    }
+  }
+
+  async function handleDeletePoll(pollId: number) {
+    if (!canManagePolls) return;
+    if (!window.confirm("Delete this poll and all its votes?")) return;
+    await supabase.from("polls").delete().eq("id", pollId);
+    router.refresh();
+  }
+
   const nextWeekNumber =
     archivedPrompts.length + (activePrompt ? 1 : 0) + 1;
 
@@ -430,6 +578,22 @@ export default function CircleWorkspace({
             <span>Music Time</span>
             <span className="px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#6E635A] text-[11px]">
               {musicShares.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab("polls")}
+            className={`py-3.5 px-3 sm:px-4 text-xs sm:text-sm font-semibold border-b-2 inline-flex items-center gap-2 transition shrink-0 cursor-pointer ${
+              tab === "polls"
+                ? "border-[#C85A32] text-[#241F1C]"
+                : "border-transparent text-[#7C7067] hover:text-[#241F1C]"
+            }`}
+          >
+            <BarChart3 className="w-4 h-4 text-[#7A496B]" />
+            <span>Quick Polls</span>
+            <span className="px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#6E635A] text-[11px]">
+              {polls.length}
             </span>
           </button>
         </div>
@@ -1203,6 +1367,403 @@ export default function CircleWorkspace({
                 <p className="text-sm text-[#786D64] mt-1">
                   Share a song stuck in your head, a throwback classic, or
                   something cozy for tonight.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: QUICK POLLS */}
+      {tab === "polls" && (
+        <div className="mt-6 space-y-6">
+          {/* Header & Admin-Only Create Poll Button */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7A496B]">
+                <BarChart3 className="w-3.5 h-3.5" />
+                <span>Live Circle Voting</span>
+              </div>
+              <h2 className="font-serif-editorial text-2xl text-[#241F1C] mt-0.5">
+                Quick Polls
+              </h2>
+              <p className="text-xs text-[#7C7067]">
+                Results and voters are always visible in real time. Tap any
+                option to vote or change your pick.
+              </p>
+            </div>
+
+            {canManagePolls && (
+              <button
+                type="button"
+                onClick={() => setPollComposerOpen((prev) => !prev)}
+                className="px-4 py-2.5 rounded-xl bg-[#241F1C] hover:bg-[#3A322D] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0"
+              >
+                {pollComposerOpen ? (
+                  <>
+                    <X className="w-4 h-4" />
+                    <span>Close Composer</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-4 h-4" />
+                    <span>Create Poll</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+
+          {/* Admin-Only Create Poll Composer */}
+          {canManagePolls && pollComposerOpen && (
+            <form
+              onSubmit={handleCreatePoll}
+              className="rounded-3xl bg-white border border-[#EAE1D5] p-5 sm:p-6 shadow-xs space-y-4"
+            >
+              <div>
+                <h3 className="font-serif-editorial text-xl text-[#241F1C]">
+                  Start a new poll
+                </h3>
+                <p className="text-xs text-[#7C7067] mt-0.5">
+                  Ask a quick question for the group — use your circle members
+                  as options or type custom choices.
+                </p>
+              </div>
+
+              {pollError && (
+                <div className="p-3 rounded-xl bg-[#FDF0ED] border border-[#F3C5BA] text-xs text-[#A6351E]">
+                  {pollError}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+                  Poll Question
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={300}
+                  value={pollQuestion}
+                  onChange={(e) => setPollQuestion(e.target.value)}
+                  placeholder="e.g. Who gets the aux cord for our next road trip?"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E3D9CC] bg-[#FCF9F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#7A496B]/25 focus:border-[#7A496B]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+                  Description / Note (Optional)
+                </label>
+                <input
+                  type="text"
+                  maxLength={600}
+                  value={pollDescription}
+                  onChange={(e) => setPollDescription(e.target.value)}
+                  placeholder="Add a little context or friendly rule..."
+                  className="w-full px-4 py-2 rounded-xl border border-[#E3D9CC] bg-[#FCF9F5] text-sm focus:outline-none focus:border-[#7A496B]"
+                />
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#FAF6F0] border border-[#EAE1D5] space-y-3">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#6A5F56]">
+                    Voting Options
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleToggleCircleMembers}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${
+                      useCircleMembers
+                        ? "bg-[#7A496B] text-white"
+                        : "bg-white border border-[#DFD5C8] text-[#241F1C] hover:bg-[#F3ECE2]"
+                    }`}
+                  >
+                    <Users className="w-3.5 h-3.5" />
+                    <span>
+                      {useCircleMembers
+                        ? "Using Circle Members ✓"
+                        : "Use Circle Members"}
+                    </span>
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  {customPollOptions.map((opt, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        maxLength={120}
+                        value={opt}
+                        onChange={(e) => {
+                          const next = [...customPollOptions];
+                          next[idx] = e.target.value;
+                          setCustomPollOptions(next);
+                        }}
+                        placeholder={`Option ${idx + 1}`}
+                        className="flex-1 px-3.5 py-2 rounded-xl border border-[#DFD5C8] bg-white text-sm focus:outline-none focus:border-[#7A496B]"
+                      />
+                      {customPollOptions.length > 2 && (
+                        <button
+                          type="button"
+                          aria-label={`Remove option ${idx + 1}`}
+                          onClick={() =>
+                            setCustomPollOptions((prev) =>
+                              prev.filter((_, i) => i !== idx)
+                            )
+                          }
+                          className="p-2 rounded-xl text-[#9A8E82] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {customPollOptions.length < 12 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCustomPollOptions((prev) => [...prev, ""])
+                    }
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7A496B] hover:underline cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Option</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPollComposerOpen(false)}
+                  className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#6E635A] hover:bg-[#F3ECE2] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={postingPoll}
+                  className="px-5 py-2.5 rounded-xl bg-[#7A496B] hover:bg-[#653A58] disabled:opacity-50 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition cursor-pointer"
+                >
+                  {postingPoll ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Publishing...</span>
+                    </>
+                  ) : (
+                    <>
+                      <BarChart3 className="w-3.5 h-3.5" />
+                      <span>Publish Poll</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Live Polls Feed */}
+          <div className="space-y-4">
+            {polls.map((poll) => {
+              const creator = poll.created_by
+                ? profilesById[poll.created_by]
+                : undefined;
+              const creatorName = creator?.display_name || "Host";
+              const creatorColor =
+                AVATAR_COLORS[creator?.avatar_color || "plum"] ||
+                AVATAR_COLORS.plum;
+              const optionsForPoll = pollOptions
+                .filter((o) => o.poll_id === poll.id)
+                .sort((a, b) => a.sort_order - b.sort_order || a.id - b.id);
+              const votesForPoll = pollVotes.filter(
+                (v) => v.poll_id === poll.id
+              );
+              const totalVotes = votesForPoll.length;
+              const myVote = votesForPoll.find(
+                (v) => v.user_id === currentUserId
+              );
+              const itemReactions = reactions.filter(
+                (r) => r.poll_id === poll.id
+              );
+              const itemComments = comments.filter(
+                (c) => c.poll_id === poll.id
+              );
+
+              return (
+                <article
+                  key={poll.id}
+                  className="rounded-3xl bg-white border border-[#EAE1D5] p-6 shadow-2xs"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-10 h-10 rounded-full ${creatorColor} text-xs font-bold flex items-center justify-center shrink-0`}
+                      >
+                        {getInitials(creatorName)}
+                      </div>
+                      <div>
+                        <div className="flex items-center flex-wrap gap-2">
+                          <h3 className="text-sm font-bold text-[#241F1C]">
+                            {creatorName}
+                          </h3>
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#F3EBF0] text-[#693B5B] text-[11px] font-semibold">
+                            📊 Live Poll
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#8C7E72] mt-0.5">
+                          {formatRelativeTime(poll.created_at)} · {totalVotes}{" "}
+                          {totalVotes === 1 ? "vote" : "votes"}
+                        </p>
+                      </div>
+                    </div>
+
+                    {canManagePolls && (
+                      <button
+                        type="button"
+                        title="Delete poll"
+                        aria-label="Delete poll"
+                        onClick={() => handleDeletePoll(poll.id)}
+                        className="p-1.5 rounded-lg text-[#B0A396] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  <h4 className="font-serif-editorial text-xl sm:text-2xl text-[#241F1C] mt-4 leading-snug">
+                    {poll.question}
+                  </h4>
+                  {poll.description && (
+                    <p className="text-sm text-[#6E635A] mt-1.5 leading-relaxed">
+                      {poll.description}
+                    </p>
+                  )}
+
+                  {/* Always-Visible Live Voting Options & Percentage Bars */}
+                  <div className="mt-5 space-y-2.5">
+                    {optionsForPoll.map((opt) => {
+                      const optVotes = votesForPoll.filter(
+                        (v) => v.option_id === opt.id
+                      );
+                      const count = optVotes.length;
+                      const pct =
+                        totalVotes > 0
+                          ? Math.round((count / totalVotes) * 100)
+                          : 0;
+                      const isMine = myVote?.option_id === opt.id;
+                      const isBusy = votingPollId === poll.id;
+
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => handleVote(poll.id, opt.id)}
+                          className={`relative w-full text-left rounded-2xl border p-3.5 overflow-hidden transition cursor-pointer disabled:opacity-70 ${
+                            isMine
+                              ? "border-[#7A496B] bg-[#FCF8FA] ring-1 ring-[#7A496B]/20"
+                              : "border-[#E6DDD0] bg-[#FCF9F5] hover:border-[#C8B8A6]"
+                          }`}
+                        >
+                          {/* Always-visible progress bar fill */}
+                          <div
+                            className={`absolute inset-y-0 left-0 transition-all duration-500 ${
+                              isMine ? "bg-[#EAD7E4]/75" : "bg-[#EFE7DC]/75"
+                            }`}
+                            style={{ width: `${pct}%` }}
+                          />
+
+                          <div className="relative z-10">
+                            <div className="flex items-center justify-between gap-3">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span
+                                  className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${
+                                    isMine
+                                      ? "bg-[#7A496B] border-[#7A496B] text-white"
+                                      : "bg-white border-[#CFC3B5]"
+                                  }`}
+                                >
+                                  {isMine && <Check className="w-3 h-3" />}
+                                </span>
+                                <span className="text-sm font-semibold text-[#241F1C] truncate">
+                                  {opt.label}
+                                </span>
+                              </div>
+                              <span className="text-xs font-bold text-[#3D352F] shrink-0 tabular-nums">
+                                {pct}% · {count}{" "}
+                                {count === 1 ? "vote" : "votes"}
+                              </span>
+                            </div>
+
+                            {/* Who voted for this option (always visible) */}
+                            {optVotes.length > 0 && (
+                              <div className="mt-2.5 flex items-center flex-wrap gap-1.5 pl-7">
+                                {optVotes.map((v) => {
+                                  const voter = profilesById[v.user_id];
+                                  const voterName =
+                                    voter?.display_name || "Friend";
+                                  const voterColor =
+                                    AVATAR_COLORS[
+                                      voter?.avatar_color || "amber"
+                                    ] || AVATAR_COLORS.amber;
+                                  return (
+                                    <span
+                                      key={v.id}
+                                      className="inline-flex items-center gap-1.5 pl-0.5 pr-2 py-0.5 rounded-full bg-white/90 border border-[#E5DACB] text-[11px] font-medium text-[#4A413B]"
+                                    >
+                                      <span
+                                        className={`w-4 h-4 rounded-full ${voterColor} text-[8px] font-bold flex items-center justify-center`}
+                                      >
+                                        {getInitials(voterName)}
+                                      </span>
+                                      <span>{voterName.split(" ")[0]}</span>
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {myVote && (
+                    <div className="mt-2.5 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => handleClearVote(myVote.id)}
+                        className="text-[11px] font-medium text-[#8C7E72] hover:text-[#241F1C] hover:underline cursor-pointer"
+                      >
+                        Clear my vote
+                      </button>
+                    </div>
+                  )}
+
+                  <FeedItemInteractions
+                    circleId={circle.id}
+                    currentUserId={currentUserId}
+                    targetType="poll"
+                    targetId={poll.id}
+                    reactions={itemReactions}
+                    comments={itemComments}
+                    profilesById={profilesById}
+                  />
+                </article>
+              );
+            })}
+
+            {polls.length === 0 && (
+              <div className="rounded-3xl bg-[#F7F2EA] border border-dashed border-[#DDD1C2] p-10 text-center">
+                <p className="font-serif-editorial text-xl text-[#241F1C]">
+                  No polls yet in {circle.name}
+                </p>
+                <p className="text-sm text-[#786D64] mt-1">
+                  {canManagePolls
+                    ? "Click Create Poll above to start a fun vote with your friends."
+                    : "The circle host will post quick polls here for everyone to vote on."}
                 </p>
               </div>
             )}

@@ -59,6 +59,9 @@ export default async function CirclePage({
     { data: responsesData },
     { data: momentsData },
     { data: musicSharesData },
+    { data: pollsData },
+    { data: pollOptionsData },
+    { data: pollVotesData },
     { data: commentsData },
     { data: reactionsData },
   ] = await Promise.all([
@@ -88,6 +91,21 @@ export default async function CirclePage({
       .select("*")
       .eq("circle_id", circleId)
       .order("created_at", { ascending: false }),
+    supabase
+      .from("polls")
+      .select("*")
+      .eq("circle_id", circleId)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("poll_options")
+      .select("*")
+      .eq("circle_id", circleId)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("poll_votes")
+      .select("*")
+      .eq("circle_id", circleId)
+      .order("created_at", { ascending: true }),
     supabase
       .from("comments")
       .select("*")
@@ -131,8 +149,20 @@ export default async function CirclePage({
     }
   }
 
+  const myMembership = (membersData || []).find((m) => m.user_id === user.id);
+  const canManagePolls =
+    Boolean(isAdminData) ||
+    myMembership?.role === "owner" ||
+    myMembership?.role === "admin";
+
   const initialTab =
-    tab === "daily" ? "daily" : tab === "music" ? "music" : "weekly";
+    tab === "daily"
+      ? "daily"
+      : tab === "music"
+      ? "music"
+      : tab === "polls"
+      ? "polls"
+      : "weekly";
 
   return (
     <AppShell
@@ -155,6 +185,10 @@ export default async function CirclePage({
         responses={responses}
         dailyMoments={dailyMoments}
         musicShares={musicSharesData || []}
+        polls={pollsData || []}
+        pollOptions={pollOptionsData || []}
+        pollVotes={pollVotesData || []}
+        canManagePolls={canManagePolls}
         comments={commentsData || []}
         reactions={reactionsData || []}
         promptLibrary={promptLibraryData || []}
