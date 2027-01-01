@@ -60,19 +60,19 @@ export default async function AdminPage() {
         announcementBanner={settings.announcement_active ? settings.announcement_banner : ""}
       >
         <div className="max-w-lg mx-auto px-6 py-20 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-[#FDF0ED] text-[#B84C27] flex items-center justify-center mx-auto">
+          <div className="w-16 h-16 rounded-2xl bg-[#FDF0ED] text-[#1d4ed8] flex items-center justify-center mx-auto">
             <ShieldAlert className="w-8 h-8" />
           </div>
-          <h1 className="font-serif-editorial text-3xl text-[#241F1C] mt-5">
+          <h1 className="font-serif-editorial text-3xl text-[#0f172a] mt-5">
             Admin access required
           </h1>
-          <p className="text-sm text-[#6E635A] mt-2 leading-relaxed">
+          <p className="text-sm text-[#64748b] mt-2 leading-relaxed">
             Your account ({user.email}) doesn’t have administrator permissions
             for Gather. Ask the site owner to grant you access if needed.
           </p>
           <Link
             href="/"
-            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#241F1C] text-white text-sm font-semibold"
+            className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0f172a] text-white text-sm font-semibold"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Home</span>

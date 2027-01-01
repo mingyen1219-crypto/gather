@@ -56,13 +56,13 @@ export default function HomeOverviewClient({
       {/* Warm Greeting Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-[#C85A32]">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#2563eb]">
             Welcome Home
           </p>
-          <h1 className="font-serif-editorial text-3xl sm:text-4xl text-[#241F1C] mt-1">
+          <h1 className="font-serif-editorial text-3xl sm:text-4xl text-[#0f172a] mt-1">
             Good to see you, {firstName}
           </h1>
-          <p className="text-sm text-[#6E635A] mt-1">
+          <p className="text-sm text-[#64748b] mt-1">
             Catch up on this week’s ritual questions or drop a photo from your
             day.
           </p>
@@ -72,15 +72,15 @@ export default function HomeOverviewClient({
           <button
             type="button"
             onClick={() => setJoinOpen(true)}
-            className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F5EFE6] border border-[#DFD5C8] text-[#241F1C] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#f0f9ff] border border-[#cbd5e1] text-[#0f172a] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
           >
-            <Ticket className="w-4 h-4 text-[#C85A32]" />
+            <Ticket className="w-4 h-4 text-[#2563eb]" />
             <span>Join with Code</span>
           </button>
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="px-4 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Start a Circle</span>
@@ -101,7 +101,7 @@ export default function HomeOverviewClient({
               <Link
                 key={circle.id}
                 href={`/circles/${circle.id}`}
-                className="group rounded-3xl bg-white border border-[#EAE1D5] overflow-hidden shadow-2xs hover:shadow-md hover:border-[#D9CBB9] transition flex flex-col justify-between"
+                className="group rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 overflow-hidden shadow-2xs hover:shadow-md hover:border-[#D9CBB9] transition flex flex-col justify-between"
               >
                 <div>
                   <div
@@ -130,16 +130,16 @@ export default function HomeOverviewClient({
                   <div className="p-5">
                     {prompt ? (
                       <>
-                        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#C85A32]">
+                        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#2563eb]">
                           <MessageSquareHeart className="w-3.5 h-3.5" />
                           <span>{prompt.week_label}</span>
                         </div>
-                        <p className="font-serif-editorial text-lg text-[#241F1C] mt-1.5 line-clamp-3 leading-snug">
+                        <p className="font-serif-editorial text-lg text-[#0f172a] mt-1.5 line-clamp-3 leading-snug">
                           “{prompt.question}”
                         </p>
                       </>
                     ) : (
-                      <p className="text-sm text-[#786D64]">
+                      <p className="text-sm text-[#64748b]">
                         {circle.description ||
                           "Open circle to start this week's question!"}
                       </p>
@@ -147,9 +147,9 @@ export default function HomeOverviewClient({
                   </div>
                 </div>
 
-                <div className="px-5 py-3.5 bg-[#FDFBF7] border-t border-[#F0E8DD] flex items-center justify-between text-xs font-semibold text-[#5E534B]">
+                <div className="px-5 py-3.5 bg-[#f8fafc] border-t border-[#dbeafe] flex items-center justify-between text-xs font-semibold text-[#475569]">
                   <span>Open weekly thread & daily photos</span>
-                  <span className="font-mono text-[11px] text-[#8C7E72]">
+                  <span className="font-mono text-[11px] text-[#64748b]">
                     #{circle.invite_code}
                   </span>
                 </div>
@@ -158,24 +158,24 @@ export default function HomeOverviewClient({
           })}
         </div>
       ) : (
-        <div className="mt-8 rounded-3xl bg-white border border-[#EAE1D5] p-8 sm:p-12 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-[#F5E0D6] text-3xl flex items-center justify-center mx-auto">
+        <div className="mt-8 rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-8 sm:p-12 text-center">
+          <div className="w-16 h-16 rounded-2xl bg-[#dbeafe] text-3xl flex items-center justify-center mx-auto">
             🕯️
           </div>
-          <h2 className="font-serif-editorial text-2xl sm:text-3xl text-[#241F1C] mt-4">
+          <h2 className="font-serif-editorial text-2xl sm:text-3xl text-[#0f172a] mt-4">
             Start your first friend circle
           </h2>
-          <p className="text-sm text-[#6E635A] mt-2 max-w-md mx-auto leading-relaxed">
+          <p className="text-sm text-[#64748b] mt-2 max-w-md mx-auto leading-relaxed">
             Create a private space for your close friends or family, or join the
             sample circle right now using invite code{" "}
-            <span className="font-mono font-bold text-[#241F1C]">GATHER26</span>
+            <span className="font-mono font-bold text-[#0f172a]">GATHER26</span>
             .
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
-              className="px-5 py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+              className="px-5 py-3 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
             >
               <Sparkles className="w-4 h-4" />
               <span>Create a Friend Circle</span>
@@ -183,7 +183,7 @@ export default function HomeOverviewClient({
             <button
               type="button"
               onClick={() => setJoinOpen(true)}
-              className="px-5 py-3 rounded-xl bg-[#F4EFE8] hover:bg-[#EAE1D5] text-[#241F1C] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+              className="px-5 py-3 rounded-xl bg-[#e0f2fe] hover:bg-[#dbeafe] text-[#0f172a] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
             >
               <Ticket className="w-4 h-4" />
               <span>Enter Invite Code (GATHER26)</span>
@@ -197,7 +197,7 @@ export default function HomeOverviewClient({
         <section className="mt-10">
           <div className="flex items-center gap-2 mb-4">
             <Camera className="w-4 h-4 text-[#4A7862]" />
-            <h2 className="font-serif-editorial text-2xl text-[#241F1C]">
+            <h2 className="font-serif-editorial text-2xl text-[#0f172a]">
               Life Lately Across Your Circles
             </h2>
           </div>
@@ -214,7 +214,7 @@ export default function HomeOverviewClient({
                 <Link
                   key={m.id}
                   href={`/circles/${m.circle_id}?tab=daily`}
-                  className="block rounded-2xl bg-white border border-[#EAE1D5] p-4 sm:p-5 hover:border-[#D5C5B3] transition"
+                  className="block rounded-2xl bg-white/90 backdrop-blur-sm border border-white/80 p-4 sm:p-5 hover:border-[#D5C5B3] transition"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
@@ -224,23 +224,23 @@ export default function HomeOverviewClient({
                         {getInitials(authorName)}
                       </div>
                       <div>
-                        <p className="text-xs sm:text-sm font-semibold text-[#241F1C]">
+                        <p className="text-xs sm:text-sm font-semibold text-[#0f172a]">
                           {authorName}{" "}
-                          <span className="font-normal text-[#7C7067]">
+                          <span className="font-normal text-[#64748b]">
                             in {m.circleEmoji} {m.circleName}
                           </span>
                         </p>
-                        <p className="text-[11px] text-[#8C7E72]">
+                        <p className="text-[11px] text-[#64748b]">
                           {formatRelativeTime(m.created_at)}
                         </p>
                       </div>
                     </div>
-                    <span className="text-xs font-semibold text-[#C85A32]">
+                    <span className="text-xs font-semibold text-[#2563eb]">
                       View →
                     </span>
                   </div>
                   {m.caption && (
-                    <p className="mt-2.5 text-sm text-[#3D352F] line-clamp-2">
+                    <p className="mt-2.5 text-sm text-[#334155] line-clamp-2">
                       {m.caption}
                     </p>
                   )}

@@ -491,14 +491,14 @@ export default function AdminConsole({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#241F1C] text-[#F3B391] text-[11px] font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0f172a] text-[#93c5fd] text-[11px] font-bold uppercase tracking-wider">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Admin Backend</span>
           </div>
-          <h1 className="font-serif-editorial text-3xl sm:text-4xl text-[#241F1C] mt-2">
+          <h1 className="font-serif-editorial text-3xl sm:text-4xl text-[#0f172a] mt-2">
             Site Management
           </h1>
-          <p className="text-sm text-[#6E635A] mt-1">
+          <p className="text-sm text-[#64748b] mt-1">
             Manage weekly prompt ideas, friend circles, users, content
             moderation, and site-wide announcements.
           </p>
@@ -506,7 +506,7 @@ export default function AdminConsole({
 
         <Link
           href="/"
-          className="px-4 py-2 rounded-xl bg-white hover:bg-[#F5EFE6] border border-[#DFD5C8] text-xs font-semibold text-[#241F1C] inline-flex items-center gap-1.5 self-start sm:self-auto"
+          className="px-4 py-2 rounded-xl bg-white hover:bg-[#f0f9ff] border border-[#cbd5e1] text-xs font-semibold text-[#0f172a] inline-flex items-center gap-1.5 self-start sm:self-auto"
         >
           <span>Back to App</span>
           <ExternalLink className="w-3.5 h-3.5" />
@@ -518,7 +518,7 @@ export default function AdminConsole({
         <div
           className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl shadow-lg border text-sm font-semibold flex items-center gap-2 ${
             toast.type === "success"
-              ? "bg-[#241F1C] text-white border-[#3A322D]"
+              ? "bg-[#0f172a] text-white border-[#1e293b]"
               : "bg-[#FDF0ED] text-[#A6351E] border-[#F3C5BA]"
           }`}
         >
@@ -532,7 +532,7 @@ export default function AdminConsole({
       )}
 
       {/* Navigation Tabs */}
-      <div className="mt-6 flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-[#E5DACB]">
+      <div className="mt-6 flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-[#bfdbfe]">
         {navTabs.map((t) => (
           <button
             key={t.id}
@@ -540,8 +540,8 @@ export default function AdminConsole({
             onClick={() => setTab(t.id)}
             className={`px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition shrink-0 cursor-pointer ${
               tab === t.id
-                ? "bg-[#241F1C] text-white shadow-xs"
-                : "bg-transparent text-[#6E635A] hover:bg-[#EFE7DC] hover:text-[#241F1C]"
+                ? "bg-[#0f172a] text-white shadow-xs"
+                : "bg-transparent text-[#64748b] hover:bg-[#e0f2fe] hover:text-[#0f172a]"
             }`}
           >
             {t.icon}
@@ -551,7 +551,7 @@ export default function AdminConsole({
                 className={`px-2 py-0.5 rounded-full text-[11px] ${
                   tab === t.id
                     ? "bg-white/20 text-white"
-                    : "bg-[#EAE1D5] text-[#574E47]"
+                    : "bg-[#dbeafe] text-[#475569]"
                 }`}
               >
                 {t.count}
@@ -567,20 +567,20 @@ export default function AdminConsole({
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
               { label: "Total Users", value: stats.users_count, emoji: "👥", color: "bg-[#EEF4F8] text-[#2F5873]" },
-              { label: "Friend Circles", value: stats.circles_count, emoji: "🕯️", color: "bg-[#FBF1EC] text-[#B84C27]" },
+              { label: "Friend Circles", value: stats.circles_count, emoji: "🕯️", color: "bg-[#eff6ff] text-[#1d4ed8]" },
               { label: "Weekly Answers", value: stats.responses_count, emoji: "💬", color: "bg-[#FCF5E8] text-[#A66316]" },
               { label: "Daily Moments", value: stats.moments_count, emoji: "📸", color: "bg-[#EEF5F1] text-[#3B6651]" },
               { label: "Curated Prompts", value: stats.library_count, emoji: "📚", color: "bg-[#F7EFF5] text-[#693B5B]" },
-              { label: "Active & Past Weeks", value: stats.prompts_count, emoji: "📅", color: "bg-[#F4EFE8] text-[#574E47]" },
-              { label: "Comments", value: stats.comments_count, emoji: "💌", color: "bg-[#FDF0ED] text-[#9A3A19]" },
+              { label: "Active & Past Weeks", value: stats.prompts_count, emoji: "📅", color: "bg-[#e0f2fe] text-[#475569]" },
+              { label: "Comments", value: stats.comments_count, emoji: "💌", color: "bg-[#FDF0ED] text-[#1e40af]" },
               { label: "Reactions", value: stats.reactions_count, emoji: "❤️", color: "bg-[#F9E3E8] text-[#8F354B]" },
             ].map((card) => (
               <div
                 key={card.label}
-                className="rounded-2xl bg-white border border-[#EAE1D5] p-5 shadow-2xs"
+                className="rounded-2xl bg-white/90 backdrop-blur-sm border border-white/80 p-5 shadow-2xs"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#7C7067]">
+                  <span className="text-xs font-semibold text-[#64748b]">
                     {card.label}
                   </span>
                   <span
@@ -589,7 +589,7 @@ export default function AdminConsole({
                     {card.emoji}
                   </span>
                 </div>
-                <p className="font-serif-editorial text-3xl text-[#241F1C] mt-2">
+                <p className="font-serif-editorial text-3xl text-[#0f172a] mt-2">
                   {card.value}
                 </p>
               </div>
@@ -597,23 +597,23 @@ export default function AdminConsole({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="rounded-3xl bg-white border border-[#EAE1D5] p-6">
-              <h2 className="font-serif-editorial text-xl text-[#241F1C]">
+            <div className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-6">
+              <h2 className="font-serif-editorial text-xl text-[#0f172a]">
                 Recent Friend Circles
               </h2>
               <div className="mt-4 space-y-2.5">
                 {circles.slice(0, 5).map((c) => (
                   <div
                     key={c.id}
-                    className="flex items-center justify-between p-3 rounded-2xl bg-[#FAF6F0] border border-[#EDE3D6]"
+                    className="flex items-center justify-between p-3 rounded-2xl bg-[#f0f9ff] border border-[#dbeafe]"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="text-xl">{c.emoji}</span>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#241F1C] truncate">
+                        <p className="text-sm font-semibold text-[#0f172a] truncate">
                           {c.name}
                         </p>
-                        <p className="text-xs text-[#7C7067] font-mono">
+                        <p className="text-xs text-[#64748b] font-mono">
                           Code: {c.invite_code} ·{" "}
                           {memberCountsByCircle[c.id] || 0} members
                         </p>
@@ -621,7 +621,7 @@ export default function AdminConsole({
                     </div>
                     <Link
                       href={`/circles/${c.id}`}
-                      className="text-xs font-semibold text-[#C85A32] hover:underline shrink-0"
+                      className="text-xs font-semibold text-[#2563eb] hover:underline shrink-0"
                     >
                       Open →
                     </Link>
@@ -630,31 +630,31 @@ export default function AdminConsole({
               </div>
             </div>
 
-            <div className="rounded-3xl bg-white border border-[#EAE1D5] p-6">
+            <div className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-6">
               <div className="flex items-center justify-between">
-                <h2 className="font-serif-editorial text-xl text-[#241F1C]">
+                <h2 className="font-serif-editorial text-xl text-[#0f172a]">
                   Announcement Banner
                 </h2>
                 <button
                   type="button"
                   onClick={() => setTab("settings")}
-                  className="text-xs font-semibold text-[#C85A32] hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-[#2563eb] hover:underline cursor-pointer"
                 >
                   Edit →
                 </button>
               </div>
-              <div className="mt-4 p-4 rounded-2xl bg-[#FAF6F0] border border-[#EDE3D6]">
+              <div className="mt-4 p-4 rounded-2xl bg-[#f0f9ff] border border-[#dbeafe]">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
-                  <Megaphone className="w-4 h-4 text-[#C85A32]" />
+                  <Megaphone className="w-4 h-4 text-[#2563eb]" />
                   <span
                     className={
-                      announcementActive ? "text-[#2E6F4E]" : "text-[#8C7E72]"
+                      announcementActive ? "text-[#2E6F4E]" : "text-[#64748b]"
                     }
                   >
                     {announcementActive ? "Live on site" : "Currently hidden"}
                   </span>
                 </div>
-                <p className="text-sm text-[#3D352F] mt-2">
+                <p className="text-sm text-[#334155] mt-2">
                   {announcementBanner ||
                     "No site-wide announcement set. Enable one in Site Settings to greet all users."}
                 </p>
@@ -664,14 +664,14 @@ export default function AdminConsole({
                 <button
                   type="button"
                   onClick={() => setTab("prompts")}
-                  className="px-3.5 py-2 rounded-xl bg-[#C85A32] text-white text-xs font-semibold cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-[#2563eb] text-white text-xs font-semibold cursor-pointer"
                 >
                   + Add Weekly Prompt
                 </button>
                 <button
                   type="button"
                   onClick={() => setTab("moderation")}
-                  className="px-3.5 py-2 rounded-xl bg-[#F4EFE8] text-[#241F1C] text-xs font-semibold cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-[#e0f2fe] text-[#0f172a] text-xs font-semibold cursor-pointer"
                 >
                   Review Recent Posts
                 </button>
@@ -686,16 +686,16 @@ export default function AdminConsole({
         <div className="mt-6 space-y-6">
           <form
             onSubmit={handleAddPrompt}
-            className="rounded-3xl bg-white border border-[#EAE1D5] p-6 space-y-4"
+            className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-6 space-y-4"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <h2 className="font-serif-editorial text-xl text-[#241F1C]">
+              <h2 className="font-serif-editorial text-xl text-[#0f172a]">
                 Add a New Weekly Question to Library
               </h2>
               <button
                 type="button"
                 onClick={() => setShowNewThemeInput((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#DFD5C8] bg-[#FCF9F5] hover:bg-[#F3ECE2] text-xs font-semibold text-[#C85A32] cursor-pointer self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] hover:bg-[#e0f2fe] text-xs font-semibold text-[#2563eb] cursor-pointer self-start sm:self-auto"
               >
                 {showNewThemeInput ? (
                   <>
@@ -712,7 +712,7 @@ export default function AdminConsole({
             </div>
 
             {showNewThemeInput && (
-              <div className="p-3.5 rounded-2xl bg-[#FAF6F0] border border-[#E5DACB] flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <div className="p-3.5 rounded-2xl bg-[#f0f9ff] border border-[#bfdbfe] flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                 <input
                   type="text"
                   maxLength={32}
@@ -725,12 +725,12 @@ export default function AdminConsole({
                     }
                   }}
                   placeholder='Add a custom theme (e.g. "Gossip", "Hot Takes", "Travel")...'
-                  className="flex-1 px-3.5 py-2 rounded-xl border border-[#DFD5C8] bg-white text-sm"
+                  className="flex-1 px-3.5 py-2 rounded-xl border border-[#cbd5e1] bg-white text-sm"
                 />
                 <button
                   type="button"
                   onClick={handleCreateTheme}
-                  className="px-4 py-2 rounded-xl bg-[#241F1C] hover:bg-[#3A322D] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                  className="px-4 py-2 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Theme</span>
@@ -742,7 +742,7 @@ export default function AdminConsole({
               <select
                 value={newPromptCat}
                 onChange={(e) => setNewPromptCat(e.target.value)}
-                className="px-3.5 py-2.5 rounded-xl border border-[#DFD5C8] bg-[#FCF9F5] text-sm font-medium"
+                className="px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm font-medium"
               >
                 {availableThemeKeys.map((key) => {
                   const info = getPromptCategoryInfo(key);
@@ -758,7 +758,7 @@ export default function AdminConsole({
                 value={newPromptSubtitle}
                 onChange={(e) => setNewPromptSubtitle(e.target.value)}
                 placeholder="Optional helper subtitle..."
-                className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-[#DFD5C8] bg-[#FCF9F5] text-sm"
+                className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm"
               />
             </div>
             <textarea
@@ -767,13 +767,13 @@ export default function AdminConsole({
               value={newPromptQuestion}
               onChange={(e) => setNewPromptQuestion(e.target.value)}
               placeholder={`Write a thoughtful question for "${getPromptCategoryInfo(newPromptCat).label}"...`}
-              className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-[#FCF9F5] text-sm"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm"
             />
             <div className="flex justify-end">
               <button
                 type="submit"
                 disabled={busyId === "add-prompt" || !newPromptQuestion.trim()}
-                className="px-5 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-5 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {busyId === "add-prompt" ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -791,8 +791,8 @@ export default function AdminConsole({
               onClick={() => setLibraryFilter("all")}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                 libraryFilter === "all"
-                  ? "bg-[#241F1C] text-white"
-                  : "bg-white border border-[#E5DACB] text-[#574E47] hover:bg-[#F5EFE6]"
+                  ? "bg-[#0f172a] text-white"
+                  : "bg-white border border-[#bfdbfe] text-[#475569] hover:bg-[#f0f9ff]"
               }`}
             >
               All ({promptLibrary.length})
@@ -807,8 +807,8 @@ export default function AdminConsole({
                   onClick={() => setLibraryFilter(catKey)}
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
                     libraryFilter === catKey
-                      ? "bg-[#241F1C] text-white"
-                      : "bg-white border border-[#E5DACB] text-[#574E47] hover:bg-[#F5EFE6]"
+                      ? "bg-[#0f172a] text-white"
+                      : "bg-white border border-[#bfdbfe] text-[#475569] hover:bg-[#f0f9ff]"
                   }`}
                 >
                   {info.emoji} {info.label} ({count})
@@ -819,11 +819,11 @@ export default function AdminConsole({
 
           <div className="space-y-3">
             {filteredLibrary.length === 0 ? (
-              <div className="rounded-2xl bg-white border border-dashed border-[#DFD5C8] p-8 text-center">
-                <p className="text-sm font-semibold text-[#241F1C]">
+              <div className="rounded-2xl bg-white border border-dashed border-[#cbd5e1] p-8 text-center">
+                <p className="text-sm font-semibold text-[#0f172a]">
                   No questions in “{getPromptCategoryInfo(libraryFilter).label}” yet
                 </p>
-                <p className="text-xs text-[#7C7067] mt-1">
+                <p className="text-xs text-[#64748b] mt-1">
                   Use the form above to add your first question to this theme.
                 </p>
               </div>
@@ -835,14 +835,14 @@ export default function AdminConsole({
                 return (
                   <div
                     key={item.id}
-                    className="rounded-2xl bg-white border border-[#EAE1D5] p-5"
+                    className="rounded-2xl bg-white/90 backdrop-blur-sm border border-white/80 p-5"
                   >
                     {isEditing ? (
                       <div className="space-y-3">
                         <select
                           value={editPromptCat}
                           onChange={(e) => setEditPromptCat(e.target.value)}
-                          className="px-3 py-1.5 rounded-xl border border-[#DFD5C8] text-xs font-semibold"
+                          className="px-3 py-1.5 rounded-xl border border-[#cbd5e1] text-xs font-semibold"
                         >
                           {availableThemeKeys.map((key) => {
                             const info = getPromptCategoryInfo(key);
@@ -857,20 +857,20 @@ export default function AdminConsole({
                         rows={2}
                         value={editPromptQuestion}
                         onChange={(e) => setEditPromptQuestion(e.target.value)}
-                        className="w-full px-3.5 py-2 rounded-xl border border-[#DFD5C8] text-sm"
+                        className="w-full px-3.5 py-2 rounded-xl border border-[#cbd5e1] text-sm"
                       />
                       <input
                         type="text"
                         value={editPromptSubtitle}
                         onChange={(e) => setEditPromptSubtitle(e.target.value)}
                         placeholder="Subtitle..."
-                        className="w-full px-3.5 py-2 rounded-xl border border-[#DFD5C8] text-xs"
+                        className="w-full px-3.5 py-2 rounded-xl border border-[#cbd5e1] text-xs"
                       />
                       <div className="flex justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => setEditingPromptId(null)}
-                          className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#6E635A] hover:bg-[#F3ECE2] cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#64748b] hover:bg-[#e0f2fe] cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -878,7 +878,7 @@ export default function AdminConsole({
                           type="button"
                           onClick={() => handleSavePrompt(item.id)}
                           disabled={busyId === `prompt-${item.id}`}
-                          className="px-4 py-1.5 rounded-lg bg-[#241F1C] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          className="px-4 py-1.5 rounded-lg bg-[#0f172a] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Save className="w-3.5 h-3.5" />
                           <span>Save</span>
@@ -893,11 +893,11 @@ export default function AdminConsole({
                         >
                           {cat.emoji} {cat.label}
                         </span>
-                        <p className="text-sm font-semibold text-[#241F1C] mt-2">
+                        <p className="text-sm font-semibold text-[#0f172a] mt-2">
                           {item.question}
                         </p>
                         {item.subtitle && (
-                          <p className="text-xs text-[#7C7067] mt-1">
+                          <p className="text-xs text-[#64748b] mt-1">
                             {item.subtitle}
                           </p>
                         )}
@@ -907,7 +907,7 @@ export default function AdminConsole({
                           type="button"
                           aria-label="Edit prompt"
                           onClick={() => startEditPrompt(item)}
-                          className="p-2 rounded-lg text-[#7C7067] hover:text-[#241F1C] hover:bg-[#F5EFE6] cursor-pointer"
+                          className="p-2 rounded-lg text-[#64748b] hover:text-[#0f172a] hover:bg-[#f0f9ff] cursor-pointer"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -916,7 +916,7 @@ export default function AdminConsole({
                           aria-label="Delete prompt"
                           onClick={() => handleDeletePrompt(item.id)}
                           disabled={busyId === `del-prompt-${item.id}`}
-                          className="p-2 rounded-lg text-[#A89B8E] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
+                          className="p-2 rounded-lg text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -943,7 +943,7 @@ export default function AdminConsole({
             return (
               <div
                 key={circle.id}
-                className="rounded-3xl bg-white border border-[#EAE1D5] p-6 shadow-2xs"
+                className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-6 shadow-2xs"
               >
                 {isEditing ? (
                   <div className="space-y-3">
@@ -951,19 +951,19 @@ export default function AdminConsole({
                       type="text"
                       value={editCircleName}
                       onChange={(e) => setEditCircleName(e.target.value)}
-                      className="w-full px-4 py-2 rounded-xl border border-[#DFD5C8] text-sm font-semibold"
+                      className="w-full px-4 py-2 rounded-xl border border-[#cbd5e1] text-sm font-semibold"
                     />
                     <textarea
                       rows={2}
                       value={editCircleDesc}
                       onChange={(e) => setEditCircleDesc(e.target.value)}
-                      className="w-full px-4 py-2 rounded-xl border border-[#DFD5C8] text-sm"
+                      className="w-full px-4 py-2 rounded-xl border border-[#cbd5e1] text-sm"
                     />
                     <div className="flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => setEditingCircleId(null)}
-                        className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-[#6E635A] hover:bg-[#F3ECE2] cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-[#64748b] hover:bg-[#e0f2fe] cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -971,7 +971,7 @@ export default function AdminConsole({
                         type="button"
                         onClick={() => handleSaveCircle(circle.id)}
                         disabled={busyId === `circle-${circle.id}`}
-                        className="px-4 py-1.5 rounded-xl bg-[#241F1C] text-white text-xs font-semibold cursor-pointer"
+                        className="px-4 py-1.5 rounded-xl bg-[#0f172a] text-white text-xs font-semibold cursor-pointer"
                       >
                         Save Circle
                       </button>
@@ -987,20 +987,20 @@ export default function AdminConsole({
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center flex-wrap gap-2">
-                          <h3 className="font-serif-editorial text-xl text-[#241F1C]">
+                          <h3 className="font-serif-editorial text-xl text-[#0f172a]">
                             {circle.name}
                           </h3>
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#F5EFE6] text-[11px] font-semibold text-[#5E534B]">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#f0f9ff] text-[11px] font-semibold text-[#475569]">
                             {memberCountsByCircle[circle.id] || 0} members
                           </span>
                         </div>
                         {circle.description && (
-                          <p className="text-xs text-[#6E635A] mt-1">
+                          <p className="text-xs text-[#64748b] mt-1">
                             {circle.description}
                           </p>
                         )}
                         <div className="mt-2.5 flex items-center flex-wrap gap-2 text-xs">
-                          <span className="font-mono font-semibold px-2.5 py-1 rounded-lg bg-[#FAF6F0] border border-[#E5DACB] text-[#241F1C]">
+                          <span className="font-mono font-semibold px-2.5 py-1 rounded-lg bg-[#f0f9ff] border border-[#bfdbfe] text-[#0f172a]">
                             Code: {circle.invite_code}
                           </span>
                           <button
@@ -1012,7 +1012,7 @@ export default function AdminConsole({
                               setCopiedCode(circle.invite_code);
                               setTimeout(() => setCopiedCode(null), 2000);
                             }}
-                            className="inline-flex items-center gap-1 text-[#C85A32] font-semibold hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[#2563eb] font-semibold hover:underline cursor-pointer"
                           >
                             {copiedCode === circle.invite_code ? (
                               <>
@@ -1028,14 +1028,14 @@ export default function AdminConsole({
                             type="button"
                             onClick={() => handleRegenerateCode(circle.id)}
                             disabled={busyId === `code-${circle.id}`}
-                            className="inline-flex items-center gap-1 text-[#6E635A] hover:text-[#241F1C] cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[#64748b] hover:text-[#0f172a] cursor-pointer"
                           >
                             <RefreshCw className="w-3.5 h-3.5" /> Rotate code
                           </button>
                         </div>
                         {activePrompt && (
-                          <p className="mt-2.5 text-xs text-[#574E47]">
-                            <span className="font-semibold text-[#8E4B20]">
+                          <p className="mt-2.5 text-xs text-[#475569]">
+                            <span className="font-semibold text-[#1e40af]">
                               Active prompt:
                             </span>{" "}
                             “{activePrompt.question}”
@@ -1047,7 +1047,7 @@ export default function AdminConsole({
                     <div className="flex items-center gap-1.5 shrink-0">
                       <Link
                         href={`/circles/${circle.id}`}
-                        className="px-3 py-1.5 rounded-xl bg-[#F5EFE6] hover:bg-[#EAE0D3] text-xs font-semibold text-[#241F1C]"
+                        className="px-3 py-1.5 rounded-xl bg-[#f0f9ff] hover:bg-[#dbeafe] text-xs font-semibold text-[#0f172a]"
                       >
                         View
                       </Link>
@@ -1055,7 +1055,7 @@ export default function AdminConsole({
                         type="button"
                         aria-label="Edit circle"
                         onClick={() => startEditCircle(circle)}
-                        className="p-2 rounded-xl text-[#7C7067] hover:bg-[#F5EFE6] cursor-pointer"
+                        className="p-2 rounded-xl text-[#64748b] hover:bg-[#f0f9ff] cursor-pointer"
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
@@ -1064,7 +1064,7 @@ export default function AdminConsole({
                         aria-label="Delete circle"
                         onClick={() => handleDeleteCircle(circle)}
                         disabled={busyId === `del-circle-${circle.id}`}
-                        className="p-2 rounded-xl text-[#A89B8E] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
+                        className="p-2 rounded-xl text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1079,10 +1079,10 @@ export default function AdminConsole({
 
       {/* TAB: USERS */}
       {tab === "users" && (
-        <div className="mt-6 rounded-3xl bg-white border border-[#EAE1D5] overflow-hidden shadow-2xs">
+        <div className="mt-6 rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 overflow-hidden shadow-2xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[#FAF6F0] border-b border-[#EAE1D5] text-xs uppercase tracking-wider text-[#7C7067]">
+              <thead className="bg-[#f0f9ff] border-b border-[#dbeafe] text-xs uppercase tracking-wider text-[#64748b]">
                 <tr>
                   <th className="py-3.5 px-5 font-semibold">User</th>
                   <th className="py-3.5 px-4 font-semibold">Role</th>
@@ -1094,7 +1094,7 @@ export default function AdminConsole({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F0E8DD]">
+              <tbody className="divide-y divide-[#dbeafe]">
                 {users.map((u) => {
                   const color =
                     AVATAR_COLORS[u.avatar_color] || AVATAR_COLORS.amber;
@@ -1110,37 +1110,37 @@ export default function AdminConsole({
                             {getInitials(u.display_name)}
                           </div>
                           <div>
-                            <p className="font-semibold text-[#241F1C]">
+                            <p className="font-semibold text-[#0f172a]">
                               {u.display_name}
                               {u.id === currentUserId && (
-                                <span className="ml-1.5 text-[11px] font-normal text-[#8C7E72]">
+                                <span className="ml-1.5 text-[11px] font-normal text-[#64748b]">
                                   (you)
                                 </span>
                               )}
                             </p>
-                            <p className="text-xs text-[#7C7067]">{u.email}</p>
+                            <p className="text-xs text-[#64748b]">{u.email}</p>
                           </div>
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
                         {u.is_admin ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#241F1C] text-[#F3B391] text-[11px] font-semibold">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0f172a] text-[#93c5fd] text-[11px] font-semibold">
                             <ShieldCheck className="w-3 h-3" />
                             {isOwner ? "Owner" : "Admin"}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#F4EFE8] text-[#574E47] text-[11px] font-semibold">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#e0f2fe] text-[#475569] text-[11px] font-semibold">
                             Member
                           </span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 text-xs font-medium text-[#3D352F]">
+                      <td className="py-3.5 px-4 text-xs font-medium text-[#334155]">
                         {u.circle_count}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-[#574E47]">
+                      <td className="py-3.5 px-4 text-xs text-[#475569]">
                         {Number(u.response_count) + Number(u.moment_count)}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-[#7C7067]">
+                      <td className="py-3.5 px-4 text-xs text-[#64748b]">
                         {formatRelativeTime(u.created_at)}
                       </td>
                       <td className="py-3.5 px-5 text-right">
@@ -1152,13 +1152,13 @@ export default function AdminConsole({
                             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                               u.is_admin
                                 ? "bg-[#FDF0ED] text-[#A6351E] hover:bg-[#F9DDD6]"
-                                : "bg-[#F4EFE8] text-[#241F1C] hover:bg-[#E7DDD0]"
+                                : "bg-[#e0f2fe] text-[#0f172a] hover:bg-[#cbd5e1]"
                             }`}
                           >
                             {u.is_admin ? "Remove Admin" : "Make Admin"}
                           </button>
                         ) : (
-                          <span className="text-[11px] text-[#9A8E82]">
+                          <span className="text-[11px] text-[#94a3b8]">
                             Protected
                           </span>
                         )}
@@ -1175,13 +1175,13 @@ export default function AdminConsole({
       {/* TAB: INACTIVE MEMBERS & MODERATION */}
       {tab === "inactive" && (
         <div className="mt-6 space-y-5">
-          <div className="rounded-3xl bg-white border border-[#EAE1D5] p-5 sm:p-6 shadow-2xs">
+          <div className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-5 sm:p-6 shadow-2xs">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
-                <h2 className="font-serif-editorial text-xl sm:text-2xl text-[#241F1C]">
+                <h2 className="font-serif-editorial text-xl sm:text-2xl text-[#0f172a]">
                   Inactive Members & Moderation
                 </h2>
-                <p className="text-xs text-[#7C7067] mt-0.5">
+                <p className="text-xs text-[#64748b] mt-0.5">
                   Tracks each member’s latest post, weekly answer, song share,
                   poll vote, reaction, or comment. Removing a member preserves
                   all their past contributions.
@@ -1193,7 +1193,7 @@ export default function AdminConsole({
                   aria-label="Filter by circle"
                   value={inactiveCircleFilter}
                   onChange={(e) => setInactiveCircleFilter(e.target.value)}
-                  className="px-3.5 py-2 rounded-xl border border-[#DFD5C8] bg-[#FCF9F5] text-xs font-semibold text-[#241F1C]"
+                  className="px-3.5 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs font-semibold text-[#0f172a]"
                 >
                   <option value="all">All Circles</option>
                   {circles.map((c) => (
@@ -1209,7 +1209,7 @@ export default function AdminConsole({
                   onChange={(e) =>
                     setInactiveThresholdDays(Number(e.target.value))
                   }
-                  className="px-3.5 py-2 rounded-xl border border-[#DFD5C8] bg-[#FCF9F5] text-xs font-semibold text-[#241F1C]"
+                  className="px-3.5 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-xs font-semibold text-[#0f172a]"
                 >
                   <option value={7}>Inactive 7+ days</option>
                   <option value={14}>Inactive 14+ days</option>
@@ -1217,12 +1217,12 @@ export default function AdminConsole({
                   <option value={60}>Inactive 60+ days</option>
                 </select>
 
-                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FAF6F0] border border-[#E5DACB] text-xs font-semibold text-[#3D352F] cursor-pointer">
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#f0f9ff] border border-[#bfdbfe] text-xs font-semibold text-[#334155] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={onlyShowInactive}
                     onChange={(e) => setOnlyShowInactive(e.target.checked)}
-                    className="w-3.5 h-3.5 accent-[#C85A32]"
+                    className="w-3.5 h-3.5 accent-[#2563eb]"
                   />
                   <span>Flagged only ({inactiveCount})</span>
                 </label>
@@ -1230,10 +1230,10 @@ export default function AdminConsole({
             </div>
           </div>
 
-          <div className="rounded-3xl bg-white border border-[#EAE1D5] overflow-hidden shadow-2xs">
+          <div className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 overflow-hidden shadow-2xs">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#FAF6F0] border-b border-[#EAE1D5] text-xs uppercase tracking-wider text-[#7C7067]">
+                <thead className="bg-[#f0f9ff] border-b border-[#dbeafe] text-xs uppercase tracking-wider text-[#64748b]">
                   <tr>
                     <th className="py-3.5 px-5 font-semibold">Member</th>
                     <th className="py-3.5 px-4 font-semibold">Circle</th>
@@ -1245,7 +1245,7 @@ export default function AdminConsole({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F0E8DD]">
+                <tbody className="divide-y divide-[#dbeafe]">
                   {displayedActivity.map((row) => {
                     const isInactive =
                       row.days_inactive >= inactiveThresholdDays;
@@ -1276,28 +1276,28 @@ export default function AdminConsole({
                               {getInitials(row.display_name)}
                             </div>
                             <div>
-                              <p className="font-semibold text-[#241F1C]">
+                              <p className="font-semibold text-[#0f172a]">
                                 {row.display_name}
                                 {row.is_site_owner && (
-                                  <span className="ml-1.5 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-[#241F1C] text-[#F3B391]">
+                                  <span className="ml-1.5 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-[#0f172a] text-[#93c5fd]">
                                     Owner
                                   </span>
                                 )}
                               </p>
-                              <p className="text-xs text-[#7C7067]">
+                              <p className="text-xs text-[#64748b]">
                                 {row.email}
                               </p>
                             </div>
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 text-xs font-semibold text-[#3D352F]">
+                        <td className="py-3.5 px-4 text-xs font-semibold text-[#334155]">
                           {row.circle_emoji} {row.circle_name}
                         </td>
                         <td className="py-3.5 px-4">
-                          <p className="text-xs font-medium text-[#241F1C]">
+                          <p className="text-xs font-medium text-[#0f172a]">
                             {formatRelativeTime(row.last_active_at)}
                           </p>
-                          <p className="text-[11px] text-[#8C7E72]">
+                          <p className="text-[11px] text-[#64748b]">
                             {formattedDate}
                           </p>
                         </td>
@@ -1314,7 +1314,7 @@ export default function AdminConsole({
                               : `${row.days_inactive}d inactive`}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-[#574E47] tabular-nums">
+                        <td className="py-3.5 px-4 text-xs text-[#475569] tabular-nums">
                           {row.total_actions}{" "}
                           {Number(row.total_actions) === 1
                             ? "action"
@@ -1322,7 +1322,7 @@ export default function AdminConsole({
                         </td>
                         <td className="py-3.5 px-5 text-right">
                           {row.is_site_owner || row.user_id === currentUserId ? (
-                            <span className="text-[11px] text-[#9A8E82]">
+                            <span className="text-[11px] text-[#94a3b8]">
                               Protected
                             </span>
                           ) : (
@@ -1344,7 +1344,7 @@ export default function AdminConsole({
                     <tr>
                       <td
                         colSpan={6}
-                        className="py-10 px-5 text-center text-sm text-[#7C7067]"
+                        className="py-10 px-5 text-center text-sm text-[#64748b]"
                       >
                         {onlyShowInactive
                           ? `No members have been inactive for ${inactiveThresholdDays}+ days in this view.`
@@ -1365,7 +1365,7 @@ export default function AdminConsole({
           <div
             role="dialog"
             aria-modal="true"
-            className="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#EAE1D5]"
+            className="bg-[#ffffff] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#dbeafe]"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="w-11 h-11 rounded-2xl bg-[#FDF0ED] text-[#B4341C] flex items-center justify-center shrink-0">
@@ -1375,16 +1375,16 @@ export default function AdminConsole({
                 type="button"
                 aria-label="Close confirmation dialog"
                 onClick={() => setPendingRemoval(null)}
-                className="p-2 rounded-full hover:bg-[#F3ECE2] text-[#6E635A] cursor-pointer"
+                className="p-2 rounded-full hover:bg-[#e0f2fe] text-[#64748b] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <h3 className="font-serif-editorial text-2xl text-[#241F1C] mt-4">
+            <h3 className="font-serif-editorial text-2xl text-[#0f172a] mt-4">
               Remove {pendingRemoval.display_name}?
             </h3>
-            <p className="text-sm text-[#5E534B] mt-2 leading-relaxed">
+            <p className="text-sm text-[#475569] mt-2 leading-relaxed">
               Are you sure you want to remove{" "}
               <strong>{pendingRemoval.display_name}</strong> from{" "}
               <strong>
@@ -1399,7 +1399,7 @@ export default function AdminConsole({
                 type="button"
                 disabled={removingMember}
                 onClick={() => setPendingRemoval(null)}
-                className="px-4 py-2.5 rounded-xl text-sm font-medium text-[#6E635A] hover:bg-[#F3ECE2] cursor-pointer"
+                className="px-4 py-2.5 rounded-xl text-sm font-medium text-[#64748b] hover:bg-[#e0f2fe] cursor-pointer"
               >
                 Cancel
               </button>
@@ -1430,8 +1430,8 @@ export default function AdminConsole({
               onClick={() => setModTab("moments")}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                 modTab === "moments"
-                  ? "bg-[#241F1C] text-white"
-                  : "bg-white border border-[#E5DACB] text-[#574E47]"
+                  ? "bg-[#0f172a] text-white"
+                  : "bg-white border border-[#bfdbfe] text-[#475569]"
               }`}
             >
               <Camera className="w-3.5 h-3.5" />
@@ -1442,8 +1442,8 @@ export default function AdminConsole({
               onClick={() => setModTab("responses")}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                 modTab === "responses"
-                  ? "bg-[#241F1C] text-white"
-                  : "bg-white border border-[#E5DACB] text-[#574E47]"
+                  ? "bg-[#0f172a] text-white"
+                  : "bg-white border border-[#bfdbfe] text-[#475569]"
               }`}
             >
               <MessageSquareHeart className="w-3.5 h-3.5" />
@@ -1454,8 +1454,8 @@ export default function AdminConsole({
               onClick={() => setModTab("comments")}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                 modTab === "comments"
-                  ? "bg-[#241F1C] text-white"
-                  : "bg-white border border-[#E5DACB] text-[#574E47]"
+                  ? "bg-[#0f172a] text-white"
+                  : "bg-white border border-[#bfdbfe] text-[#475569]"
               }`}
             >
               <span>Replies ({recentComments.length})</span>
@@ -1467,11 +1467,11 @@ export default function AdminConsole({
               {recentMoments.map((m) => (
                 <div
                   key={m.id}
-                  className="rounded-2xl bg-white border border-[#EAE1D5] p-5 flex items-start justify-between gap-4"
+                  className="rounded-2xl bg-white/90 backdrop-blur-sm border border-white/80 p-5 flex items-start justify-between gap-4"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs text-[#7C7067]">
-                      <strong className="text-[#241F1C]">
+                    <p className="text-xs text-[#64748b]">
+                      <strong className="text-[#0f172a]">
                         {authorNamesById[m.user_id] || "Friend"}
                       </strong>{" "}
                       in{" "}
@@ -1482,7 +1482,7 @@ export default function AdminConsole({
                       {m.photo_paths.length > 0 &&
                         ` · ${m.photo_paths.length} photo(s)`}
                     </p>
-                    <p className="text-sm text-[#241F1C] mt-1.5">
+                    <p className="text-sm text-[#0f172a] mt-1.5">
                       {m.caption || "(Photo-only post)"}
                     </p>
                   </div>
@@ -1490,7 +1490,7 @@ export default function AdminConsole({
                     type="button"
                     onClick={() => handleDeleteContent("daily_moments", m.id)}
                     disabled={busyId === `daily_moments-${m.id}`}
-                    className="p-2 rounded-xl text-[#A89B8E] hover:text-[#B4341C] hover:bg-[#FDF0ED] shrink-0 cursor-pointer"
+                    className="p-2 rounded-xl text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] shrink-0 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1504,11 +1504,11 @@ export default function AdminConsole({
               {recentResponses.map((r) => (
                 <div
                   key={r.id}
-                  className="rounded-2xl bg-white border border-[#EAE1D5] p-5 flex items-start justify-between gap-4"
+                  className="rounded-2xl bg-white/90 backdrop-blur-sm border border-white/80 p-5 flex items-start justify-between gap-4"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs text-[#7C7067]">
-                      <strong className="text-[#241F1C]">
+                    <p className="text-xs text-[#64748b]">
+                      <strong className="text-[#0f172a]">
                         {authorNamesById[r.user_id] || "Friend"}
                       </strong>{" "}
                       in{" "}
@@ -1518,7 +1518,7 @@ export default function AdminConsole({
                       · {formatRelativeTime(r.created_at)}
                       {r.mood && ` · ${r.mood}`}
                     </p>
-                    <p className="text-sm text-[#241F1C] mt-1.5">
+                    <p className="text-sm text-[#0f172a] mt-1.5">
                       {r.content || "(Photo-only answer)"}
                     </p>
                   </div>
@@ -1526,7 +1526,7 @@ export default function AdminConsole({
                     type="button"
                     onClick={() => handleDeleteContent("prompt_responses", r.id)}
                     disabled={busyId === `prompt_responses-${r.id}`}
-                    className="p-2 rounded-xl text-[#A89B8E] hover:text-[#B4341C] hover:bg-[#FDF0ED] shrink-0 cursor-pointer"
+                    className="p-2 rounded-xl text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] shrink-0 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1540,11 +1540,11 @@ export default function AdminConsole({
               {recentComments.map((c) => (
                 <div
                   key={c.id}
-                  className="rounded-2xl bg-white border border-[#EAE1D5] p-5 flex items-start justify-between gap-4"
+                  className="rounded-2xl bg-white/90 backdrop-blur-sm border border-white/80 p-5 flex items-start justify-between gap-4"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs text-[#7C7067]">
-                      <strong className="text-[#241F1C]">
+                    <p className="text-xs text-[#64748b]">
+                      <strong className="text-[#0f172a]">
                         {authorNamesById[c.user_id] || "Friend"}
                       </strong>{" "}
                       in{" "}
@@ -1553,13 +1553,13 @@ export default function AdminConsole({
                       </span>{" "}
                       · {formatRelativeTime(c.created_at)}
                     </p>
-                    <p className="text-sm text-[#241F1C] mt-1.5">{c.content}</p>
+                    <p className="text-sm text-[#0f172a] mt-1.5">{c.content}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleDeleteContent("comments", c.id)}
                     disabled={busyId === `comments-${c.id}`}
-                    className="p-2 rounded-xl text-[#A89B8E] hover:text-[#B4341C] hover:bg-[#FDF0ED] shrink-0 cursor-pointer"
+                    className="p-2 rounded-xl text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] shrink-0 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1574,13 +1574,13 @@ export default function AdminConsole({
       {tab === "settings" && (
         <form
           onSubmit={handleSaveSettings}
-          className="mt-6 rounded-3xl bg-white border border-[#EAE1D5] p-6 sm:p-8 max-w-2xl space-y-5"
+          className="mt-6 rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-6 sm:p-8 max-w-2xl space-y-5"
         >
           <div>
-            <h2 className="font-serif-editorial text-2xl text-[#241F1C]">
+            <h2 className="font-serif-editorial text-2xl text-[#0f172a]">
               Global Site Settings
             </h2>
-            <p className="text-xs text-[#7C7067] mt-1">
+            <p className="text-xs text-[#64748b] mt-1">
               Changes save directly to Supabase and appear immediately across
               Gather.
             </p>
@@ -1588,7 +1588,7 @@ export default function AdminConsole({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1">
                 Site Name
               </label>
               <input
@@ -1597,11 +1597,11 @@ export default function AdminConsole({
                 maxLength={60}
                 value={siteName}
                 onChange={(e) => setSiteName(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-[#FCF9F5] text-sm"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1">
                 Tagline
               </label>
               <input
@@ -1609,16 +1609,16 @@ export default function AdminConsole({
                 maxLength={120}
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-[#FCF9F5] text-sm"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm"
               />
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#FAF6F0] border border-[#E5DACB] space-y-3">
+          <div className="p-4 rounded-2xl bg-[#f0f9ff] border border-[#bfdbfe] space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Megaphone className="w-4 h-4 text-[#C85A32]" />
-                <span className="text-sm font-semibold text-[#241F1C]">
+                <Megaphone className="w-4 h-4 text-[#2563eb]" />
+                <span className="text-sm font-semibold text-[#0f172a]">
                   Site-Wide Announcement Banner
                 </span>
               </div>
@@ -1627,7 +1627,7 @@ export default function AdminConsole({
                   type="checkbox"
                   checked={announcementActive}
                   onChange={(e) => setAnnouncementActive(e.target.checked)}
-                  className="w-4 h-4 accent-[#C85A32]"
+                  className="w-4 h-4 accent-[#2563eb]"
                 />
                 <span>Show banner</span>
               </label>
@@ -1638,16 +1638,16 @@ export default function AdminConsole({
               value={announcementBanner}
               onChange={(e) => setAnnouncementBanner(e.target.value)}
               placeholder="e.g. Sunday prompt is live! Drop a throwback photo from 2026 ✨"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DFD5C8] bg-white text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-sm"
             />
           </div>
 
-          <label className="flex items-center justify-between p-4 rounded-2xl bg-[#FAF6F0] border border-[#E5DACB] cursor-pointer">
+          <label className="flex items-center justify-between p-4 rounded-2xl bg-[#f0f9ff] border border-[#bfdbfe] cursor-pointer">
             <div>
-              <p className="text-sm font-semibold text-[#241F1C]">
+              <p className="text-sm font-semibold text-[#0f172a]">
                 Allow New Account Sign-Ups
               </p>
-              <p className="text-xs text-[#7C7067]">
+              <p className="text-xs text-[#64748b]">
                 Controls whether new visitors see public sign-up guidance.
               </p>
             </div>
@@ -1655,7 +1655,7 @@ export default function AdminConsole({
               type="checkbox"
               checked={allowPublicSignup}
               onChange={(e) => setAllowPublicSignup(e.target.checked)}
-              className="w-4 h-4 accent-[#C85A32]"
+              className="w-4 h-4 accent-[#2563eb]"
             />
           </label>
 
@@ -1663,7 +1663,7 @@ export default function AdminConsole({
             <button
               type="submit"
               disabled={savingSettings}
-              className="px-6 py-2.5 rounded-xl bg-[#241F1C] hover:bg-[#3A322D] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {savingSettings ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

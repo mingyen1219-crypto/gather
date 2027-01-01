@@ -116,13 +116,13 @@ export function CreateCircleModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div role="dialog" aria-modal="true" className="bg-[#FFFDF9] rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-[#EAE1D5] my-8">
+      <div role="dialog" aria-modal="true" className="bg-[#ffffff] rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-[#dbeafe] my-8">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#C85A32]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#2563eb]">
               New Friend Circle
             </p>
-            <h2 className="font-serif-editorial text-2xl text-[#241F1C] mt-0.5">
+            <h2 className="font-serif-editorial text-2xl text-[#0f172a] mt-0.5">
               Gather your people
             </h2>
           </div>
@@ -130,7 +130,7 @@ export function CreateCircleModal({
             type="button"
             aria-label="Close dialog"
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-[#F3ECE2] text-[#6E635A] cursor-pointer"
+            className="p-2 rounded-full hover:bg-[#e0f2fe] text-[#64748b] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -144,7 +144,7 @@ export function CreateCircleModal({
 
         <form onSubmit={handleCreate} className="mt-5 space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1.5">
               Circle Name
             </label>
             <input
@@ -154,12 +154,12 @@ export function CreateCircleModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. College Roommates, Cozy Book Club, Cousins"
-              className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C85A32]/30 focus:border-[#C85A32]"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:border-[#2563eb]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1.5">
               About This Circle (Optional)
             </label>
             <textarea
@@ -168,13 +168,13 @@ export function CreateCircleModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="A tiny Sunday ritual so distance never makes us strangers."
-              className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C85A32]/30 focus:border-[#C85A32]"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:border-[#2563eb]"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1.5">
                 Circle Icon
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -185,8 +185,8 @@ export function CreateCircleModal({
                     onClick={() => setEmoji(item)}
                     className={`w-9 h-9 rounded-xl text-lg flex items-center justify-center transition cursor-pointer ${
                       emoji === item
-                        ? "bg-[#241F1C] text-white shadow-xs scale-105"
-                        : "bg-[#F4EFE8] hover:bg-[#EAE1D5]"
+                        ? "bg-[#0f172a] text-white shadow-xs scale-105"
+                        : "bg-[#e0f2fe] hover:bg-[#dbeafe]"
                     }`}
                   >
                     {item}
@@ -196,7 +196,7 @@ export function CreateCircleModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1.5">
                 Color Vibe
               </label>
               <div className="flex flex-wrap gap-2 pt-1">
@@ -209,7 +209,7 @@ export function CreateCircleModal({
                     style={{ backgroundColor: theme.swatch }}
                     className={`w-8 h-8 rounded-full transition cursor-pointer flex items-center justify-center ${
                       coverTheme === key
-                        ? "ring-3 ring-offset-2 ring-[#241F1C] scale-105"
+                        ? "ring-3 ring-offset-2 ring-[#0f172a] scale-105"
                         : "opacity-80 hover:opacity-100"
                     }`}
                   >
@@ -228,7 +228,7 @@ export function CreateCircleModal({
               <button
                 type="button"
                 onClick={handleShufflePrompt}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C85A32] hover:text-[#9E3F1D] cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563eb] hover:text-[#9E3F1D] cursor-pointer"
               >
                 <Shuffle className="w-3.5 h-3.5" />
                 <span>Shuffle Idea</span>
@@ -242,7 +242,7 @@ export function CreateCircleModal({
                 setFirstQuestion(e.target.value);
                 setFirstCategory("custom");
               }}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DFD4C6] bg-white text-sm font-medium text-[#241F1C] focus:outline-none focus:border-[#C85A32]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DFD4C6] bg-white text-sm font-medium text-[#0f172a] focus:outline-none focus:border-[#2563eb]"
             />
           </div>
 
@@ -250,14 +250,14 @@ export function CreateCircleModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-sm font-medium text-[#6E635A] hover:bg-[#F3ECE2] cursor-pointer"
+              className="px-4 py-2.5 rounded-xl text-sm font-medium text-[#64748b] hover:bg-[#e0f2fe] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || !name.trim()}
-              className="px-5 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 transition cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 transition cursor-pointer"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -320,13 +320,13 @@ export function JoinByCodeModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div role="dialog" aria-modal="true" className="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#EAE1D5]">
+      <div role="dialog" aria-modal="true" className="bg-[#ffffff] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#dbeafe]">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#C85A32]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#2563eb]">
               Have an Invite Code?
             </p>
-            <h2 className="font-serif-editorial text-2xl text-[#241F1C] mt-0.5">
+            <h2 className="font-serif-editorial text-2xl text-[#0f172a] mt-0.5">
               Join a friend circle
             </h2>
           </div>
@@ -334,18 +334,18 @@ export function JoinByCodeModal({
             type="button"
             aria-label="Close dialog"
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-[#F3ECE2] text-[#6E635A] cursor-pointer"
+            className="p-2 rounded-full hover:bg-[#e0f2fe] text-[#64748b] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="text-sm text-[#6E635A] mt-2">
+        <p className="text-sm text-[#64748b] mt-2">
           Enter the code a friend shared with you (try{" "}
           <button
             type="button"
             onClick={() => setCode("GATHER26")}
-            className="font-mono font-semibold text-[#C85A32] underline cursor-pointer"
+            className="font-mono font-semibold text-[#2563eb] underline cursor-pointer"
           >
             GATHER26
           </button>{" "}
@@ -365,21 +365,21 @@ export function JoinByCodeModal({
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             placeholder="e.g. GATHER26"
-            className="w-full px-4 py-3 rounded-xl border border-[#DFD5C8] bg-white text-center font-mono text-lg tracking-widest uppercase focus:outline-none focus:ring-2 focus:ring-[#C85A32]/30 focus:border-[#C85A32]"
+            className="w-full px-4 py-3 rounded-xl border border-[#cbd5e1] bg-white text-center font-mono text-lg tracking-widest uppercase focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:border-[#2563eb]"
           />
 
           <div className="flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-sm font-medium text-[#6E635A] hover:bg-[#F3ECE2] cursor-pointer"
+              className="px-4 py-2.5 rounded-xl text-sm font-medium text-[#64748b] hover:bg-[#e0f2fe] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || !code.trim()}
-              className="px-5 py-2.5 rounded-xl bg-[#241F1C] hover:bg-[#3A322D] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 transition cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 transition cursor-pointer"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -422,15 +422,15 @@ export function InviteFriendsModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div role="dialog" aria-modal="true" className="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#EAE1D5]">
+      <div role="dialog" aria-modal="true" className="bg-[#ffffff] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#dbeafe]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <span className="text-2xl">{circle.emoji}</span>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#C85A32]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#2563eb]">
                 Invite Friends
               </p>
-              <h2 className="font-serif-editorial text-2xl text-[#241F1C]">
+              <h2 className="font-serif-editorial text-2xl text-[#0f172a]">
                 {circle.name}
               </h2>
             </div>
@@ -439,28 +439,28 @@ export function InviteFriendsModal({
             type="button"
             aria-label="Close dialog"
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-[#F3ECE2] text-[#6E635A] cursor-pointer"
+            className="p-2 rounded-full hover:bg-[#e0f2fe] text-[#64748b] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="text-sm text-[#6E635A] mt-3 leading-relaxed">
+        <p className="text-sm text-[#64748b] mt-3 leading-relaxed">
           Send this link or code into your group text. Anyone with it can join
           your private circle, answer weekly questions, and share daily photos.
         </p>
 
-        <div className="mt-5 p-4 rounded-2xl bg-[#F5EFE6] border border-[#E5DACB] text-center">
+        <div className="mt-5 p-4 rounded-2xl bg-[#f0f9ff] border border-[#bfdbfe] text-center">
           <p className="text-[11px] font-bold uppercase tracking-widest text-[#7C6F64]">
             Circle Invite Code
           </p>
-          <p className="font-mono text-2xl font-bold tracking-[0.22em] text-[#241F1C] mt-1">
+          <p className="font-mono text-2xl font-bold tracking-[0.22em] text-[#0f172a] mt-1">
             {circle.invite_code}
           </p>
           <button
             type="button"
             onClick={() => copyText(circle.invite_code, "code")}
-            className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#C85A32] hover:underline cursor-pointer"
+            className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563eb] hover:underline cursor-pointer"
           >
             {copiedType === "code" ? (
               <>
@@ -477,7 +477,7 @@ export function InviteFriendsModal({
         </div>
 
         <div className="mt-4">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1.5">
             Direct Invite Link
           </label>
           <div className="flex items-center gap-2">
@@ -485,12 +485,12 @@ export function InviteFriendsModal({
               type="text"
               readOnly
               value={inviteUrl}
-              className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#DFD5C8] bg-white text-xs text-[#4A413B] font-mono"
+              className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-xs text-[#334155] font-mono"
             />
             <button
               type="button"
               onClick={() => copyText(inviteUrl, "link")}
-              className="px-4 py-2.5 rounded-xl bg-[#241F1C] hover:bg-[#3A322D] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition cursor-pointer"
             >
               {copiedType === "link" ? (
                 <>
@@ -591,13 +591,13 @@ export function NewWeeklyPromptModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div role="dialog" aria-modal="true" className="bg-[#FFFDF9] rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl border border-[#EAE1D5] my-8">
+      <div role="dialog" aria-modal="true" className="bg-[#ffffff] rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl border border-[#dbeafe] my-8">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#C85A32]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#2563eb]">
               Start Week {nextWeekNumber}
             </p>
-            <h2 className="font-serif-editorial text-2xl text-[#241F1C] mt-0.5">
+            <h2 className="font-serif-editorial text-2xl text-[#0f172a] mt-0.5">
               Choose this week’s question
             </h2>
           </div>
@@ -605,13 +605,13 @@ export function NewWeeklyPromptModal({
             type="button"
             aria-label="Close dialog"
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-[#F3ECE2] text-[#6E635A] cursor-pointer"
+            className="p-2 rounded-full hover:bg-[#e0f2fe] text-[#64748b] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="text-xs text-[#6E635A] mt-1.5">
+        <p className="text-xs text-[#64748b] mt-1.5">
           Starting a new weekly question automatically saves the current thread
           into your circle’s Memory Archive.
         </p>
@@ -631,8 +631,8 @@ export function NewWeeklyPromptModal({
                 onClick={() => setSelectedCategory("all")}
                 className={`px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
                   selectedCategory === "all"
-                    ? "bg-[#241F1C] text-white"
-                    : "bg-[#F3ECE2] text-[#5E534B] hover:bg-[#E7DDD0]"
+                    ? "bg-[#0f172a] text-white"
+                    : "bg-[#e0f2fe] text-[#475569] hover:bg-[#cbd5e1]"
                 }`}
               >
                 All Ideas
@@ -657,8 +657,8 @@ export function NewWeeklyPromptModal({
                       onClick={() => setSelectedCategory(key)}
                       className={`px-2.5 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
                         selectedCategory === key
-                          ? "bg-[#241F1C] text-white"
-                          : "bg-[#F3ECE2] text-[#5E534B] hover:bg-[#E7DDD0]"
+                          ? "bg-[#0f172a] text-white"
+                          : "bg-[#e0f2fe] text-[#475569] hover:bg-[#cbd5e1]"
                       }`}
                     >
                       {info.emoji} {info.label}
@@ -669,7 +669,7 @@ export function NewWeeklyPromptModal({
             <button
               type="button"
               onClick={handleShuffle}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#C85A32] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563eb] hover:underline cursor-pointer"
             >
               <Shuffle className="w-3.5 h-3.5" />
               <span>Pick Random</span>
@@ -690,14 +690,14 @@ export function NewWeeklyPromptModal({
                   }}
                   className={`w-full text-left p-3 rounded-xl border text-xs transition cursor-pointer ${
                     isSelected
-                      ? "border-[#C85A32] bg-[#FBF1EC]"
-                      : "border-[#EAE1D5] bg-white hover:bg-[#FAF6F0]"
+                      ? "border-[#2563eb] bg-[#eff6ff]"
+                      : "border-[#dbeafe] bg-white hover:bg-[#f0f9ff]"
                   }`}
                 >
-                  <span className="font-semibold text-[#8E4B20] mr-1.5">
+                  <span className="font-semibold text-[#1e40af] mr-1.5">
                     {cat.emoji} {cat.label}:
                   </span>
-                  <span className="text-[#241F1C] font-medium">
+                  <span className="text-[#0f172a] font-medium">
                     {item.question}
                   </span>
                 </button>
@@ -708,7 +708,7 @@ export function NewWeeklyPromptModal({
 
         <form onSubmit={handlePublish} className="mt-4 space-y-3.5">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1">
               Or Write / Customize Your Question
             </label>
             <textarea
@@ -717,12 +717,12 @@ export function NewWeeklyPromptModal({
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Ask anything about daily life, favorite memories together, or plans ahead..."
-              className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#C85A32]/30 focus:border-[#C85A32]"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:border-[#2563eb]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1">
               Starter Note (Optional)
             </label>
             <input
@@ -731,7 +731,7 @@ export function NewWeeklyPromptModal({
               value={promptNote}
               onChange={(e) => setPromptNote(e.target.value)}
               placeholder="e.g. Bonus points if you attach an old camera-roll photo!"
-              className="w-full px-4 py-2 rounded-xl border border-[#DFD5C8] bg-white text-sm focus:outline-none focus:border-[#C85A32]"
+              className="w-full px-4 py-2 rounded-xl border border-[#cbd5e1] bg-white text-sm focus:outline-none focus:border-[#2563eb]"
             />
           </div>
 
@@ -739,14 +739,14 @@ export function NewWeeklyPromptModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-sm font-medium text-[#6E635A] hover:bg-[#F3ECE2] cursor-pointer"
+              className="px-4 py-2.5 rounded-xl text-sm font-medium text-[#64748b] hover:bg-[#e0f2fe] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || !question.trim()}
-              className="px-5 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 transition cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center gap-2 transition cursor-pointer"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -806,16 +806,16 @@ export function EditProfileModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div role="dialog" aria-modal="true" className="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#EAE1D5]">
+      <div role="dialog" aria-modal="true" className="bg-[#ffffff] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-[#dbeafe]">
         <div className="flex items-center justify-between">
-          <h2 className="font-serif-editorial text-2xl text-[#241F1C]">
+          <h2 className="font-serif-editorial text-2xl text-[#0f172a]">
             Your Profile & Little Status
           </h2>
           <button
             type="button"
             aria-label="Close dialog"
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-[#F3ECE2] text-[#6E635A] cursor-pointer"
+            className="p-2 rounded-full hover:bg-[#e0f2fe] text-[#64748b] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -838,7 +838,7 @@ export function EditProfileModal({
                   onClick={() => setAvatarColor(colorKey)}
                   className={`w-7 h-7 rounded-full ${AVATAR_COLORS[colorKey]} cursor-pointer ${
                     avatarColor === colorKey
-                      ? "ring-2 ring-offset-2 ring-[#241F1C]"
+                      ? "ring-2 ring-offset-2 ring-[#0f172a]"
                       : "opacity-75 hover:opacity-100"
                   }`}
                 />
@@ -847,7 +847,7 @@ export function EditProfileModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1">
               Display Name
             </label>
             <input
@@ -856,12 +856,12 @@ export function EditProfileModal({
               maxLength={80}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-white text-sm"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1">
               Right Now Status (Shown to your circles)
             </label>
             <input
@@ -870,12 +870,12 @@ export function EditProfileModal({
               value={currentStatus}
               onChange={(e) => setCurrentStatus(e.target.value)}
               placeholder="e.g. Making cinnamon tea ☕ or Listening to rain"
-              className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-white text-sm"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1">
               Short Bio
             </label>
             <textarea
@@ -884,7 +884,7 @@ export function EditProfileModal({
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder="A tiny note about you..."
-              className="w-full px-4 py-2.5 rounded-xl border border-[#DFD5C8] bg-white text-sm"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-sm"
             />
           </div>
 
@@ -892,14 +892,14 @@ export function EditProfileModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-sm font-medium text-[#6E635A] hover:bg-[#F3ECE2] cursor-pointer"
+              className="px-4 py-2 rounded-xl text-sm font-medium text-[#64748b] hover:bg-[#e0f2fe] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2 rounded-xl bg-[#241F1C] hover:bg-[#3A322D] text-white text-sm font-semibold cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] text-white text-sm font-semibold cursor-pointer"
             >
               {loading ? "Saving..." : "Save Profile"}
             </button>

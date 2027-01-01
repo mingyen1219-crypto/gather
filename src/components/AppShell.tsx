@@ -89,14 +89,14 @@ export default function AppShell({
             onClick={() => setMobileMenuOpen(false)}
             className="flex items-center gap-2.5 group"
           >
-            <span className="w-9 h-9 rounded-xl bg-[#241F1C] text-white flex items-center justify-center text-lg shadow-xs">
+            <span className="w-9 h-9 rounded-xl bg-[#0f172a] text-white flex items-center justify-center text-lg shadow-xs">
               🕯️
             </span>
             <div>
-              <span className="font-serif-editorial text-xl font-medium tracking-tight text-[#241F1C] block leading-none">
+              <span className="font-serif-editorial text-xl font-medium tracking-tight text-[#0f172a] block leading-none">
                 Gather
               </span>
-              <span className="text-[11px] text-[#7C7067]">
+              <span className="text-[11px] text-[#64748b]">
                 Weekly rituals & life lately
               </span>
             </div>
@@ -105,14 +105,14 @@ export default function AppShell({
             type="button"
             aria-label="Close navigation menu"
             onClick={() => setMobileMenuOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg hover:bg-[#EFE7DC] text-[#6E635A]"
+            className="lg:hidden p-1.5 rounded-lg hover:bg-[#e0f2fe] text-[#64748b]"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Signed-in User Card */}
-        <div className="mt-6 p-3.5 rounded-2xl bg-white border border-[#EAE1D5] shadow-2xs">
+        <div className="mt-6 p-3.5 rounded-2xl bg-white/90 backdrop-blur-sm border border-white/80 shadow-2xs">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <div
@@ -121,10 +121,10 @@ export default function AppShell({
                 {getInitials(profile.display_name)}
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#241F1C] truncate">
+                <p className="text-sm font-semibold text-[#0f172a] truncate">
                   {profile.display_name}
                 </p>
-                <p className="text-xs text-[#7C7067] truncate">
+                <p className="text-xs text-[#64748b] truncate">
                   {profile.current_status || "Set a little status..."}
                 </p>
               </div>
@@ -133,7 +133,7 @@ export default function AppShell({
               type="button"
               title="Edit your profile & status"
               onClick={() => setProfileOpen(true)}
-              className="p-1.5 rounded-lg hover:bg-[#F5EFE6] text-[#7C7067] hover:text-[#241F1C] shrink-0 cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-[#f0f9ff] text-[#64748b] hover:text-[#0f172a] shrink-0 cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" />
             </button>
@@ -147,8 +147,8 @@ export default function AppShell({
             onClick={() => setMobileMenuOpen(false)}
             className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
               pathname === "/"
-                ? "bg-[#241F1C] text-white"
-                : "text-[#574E47] hover:bg-[#EFE7DC]"
+                ? "bg-[#0f172a] text-white"
+                : "text-[#475569] hover:bg-[#e0f2fe]"
             }`}
           >
             <Home className="w-4 h-4" />
@@ -161,8 +161,8 @@ export default function AppShell({
               onClick={() => setMobileMenuOpen(false)}
               className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
                 pathname.startsWith("/admin")
-                  ? "bg-[#241F1C] text-[#F3B391]"
-                  : "text-[#574E47] hover:bg-[#EFE7DC]"
+                  ? "bg-[#0f172a] text-[#93c5fd]"
+                  : "text-[#475569] hover:bg-[#e0f2fe]"
               }`}
             >
               <ShieldCheck className="w-4 h-4" />
@@ -193,7 +193,7 @@ export default function AppShell({
                   className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition ${
                     active
                       ? "bg-[#F3E3D8] text-[#8E3818] font-semibold border border-[#E5C7B4]"
-                      : "text-[#3D352F] hover:bg-[#EFE7DC] font-medium"
+                      : "text-[#334155] hover:bg-[#e0f2fe] font-medium"
                   }`}
                 >
                   <span className="text-base shrink-0">{circle.emoji}</span>
@@ -203,7 +203,7 @@ export default function AppShell({
             })}
 
             {circles.length === 0 && (
-              <p className="px-3 py-3 text-xs text-[#7C7067] bg-[#F4EFE8] rounded-xl">
+              <p className="px-3 py-3 text-xs text-[#64748b] bg-[#e0f2fe] rounded-xl">
                 No circles yet! Start one below or enter an invite code.
               </p>
             )}
@@ -216,7 +216,7 @@ export default function AppShell({
                 setMobileMenuOpen(false);
                 setCreateOpen(true);
               }}
-              className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-xs font-semibold transition cursor-pointer"
+              className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs font-semibold transition cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Circle</span>
@@ -227,7 +227,7 @@ export default function AppShell({
                 setMobileMenuOpen(false);
                 setJoinOpen(true);
               }}
-              className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white hover:bg-[#F5EFE6] border border-[#DFD5C8] text-[#241F1C] text-xs font-semibold transition cursor-pointer"
+              className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white hover:bg-[#f0f9ff] border border-[#cbd5e1] text-[#0f172a] text-xs font-semibold transition cursor-pointer"
             >
               <Ticket className="w-3.5 h-3.5" />
               <span>Join Code</span>
@@ -237,7 +237,7 @@ export default function AppShell({
       </div>
 
       {/* Bottom Demo Switcher & Sign Out */}
-      <div className="pt-4 border-t border-[#E6DDD0] space-y-3">
+      <div className="pt-4 border-t border-[#cbd5e1] space-y-3">
         {isDemoUser && (
           <div className="p-3 rounded-2xl bg-[#F2EBE1] border border-[#E3D8C8]">
             <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8C4623]">
@@ -256,8 +256,8 @@ export default function AppShell({
                     onClick={() => handleQuickSwitch(friend.email)}
                     className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
                       isCurrent
-                        ? "bg-[#241F1C] text-white"
-                        : "bg-white text-[#574E47] hover:bg-[#FFFDF9]"
+                        ? "bg-[#0f172a] text-white"
+                        : "bg-white text-[#475569] hover:bg-[#ffffff]"
                     }`}
                   >
                     {isLoading ? "..." : friend.label}
@@ -271,7 +271,7 @@ export default function AppShell({
         <button
           type="button"
           onClick={handleSignOut}
-          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold text-[#6E635A] hover:text-[#A6351E] hover:bg-[#F6EBE7] transition cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold text-[#64748b] hover:text-[#A6351E] hover:bg-[#F6EBE7] transition cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Sign Out</span>
@@ -281,19 +281,19 @@ export default function AppShell({
   );
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#FAF6F0]">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-[#f0f9ff] via-[#e0f2fe] to-[#bae6fd] bg-fixed">
       {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:block w-72 shrink-0 border-r border-[#E8DFD3] bg-[#F7F2EA] sticky top-0 h-screen overflow-y-auto">
+      <aside className="hidden lg:block w-72 shrink-0 border-r border-white/70 bg-white/75 backdrop-blur-md sticky top-0 h-screen overflow-y-auto shadow-[1px_0_24px_rgba(37,99,235,0.05)]">
         {sidebarContent}
       </aside>
 
       {/* Mobile Top Bar */}
-      <header className="lg:hidden sticky top-0 z-30 bg-[#FAF6F0]/95 backdrop-blur-xs border-b border-[#E8DFD3] px-4 py-3 flex items-center justify-between">
+      <header className="lg:hidden sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-white/70 px-4 py-3 flex items-center justify-between shadow-2xs">
         <Link href="/" className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-[#241F1C] text-white flex items-center justify-center text-base">
+          <span className="w-8 h-8 rounded-xl bg-[#0f172a] text-white flex items-center justify-center text-base">
             🕯️
           </span>
-          <span className="font-serif-editorial text-lg font-medium text-[#241F1C]">
+          <span className="font-serif-editorial text-lg font-medium text-[#0f172a]">
             Gather
           </span>
         </Link>
@@ -302,7 +302,7 @@ export default function AppShell({
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="px-3 py-1.5 rounded-xl bg-[#C85A32] text-white text-xs font-semibold inline-flex items-center gap-1"
+            className="px-3 py-1.5 rounded-xl bg-[#2563eb] text-white text-xs font-semibold inline-flex items-center gap-1"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New</span>
@@ -311,7 +311,7 @@ export default function AppShell({
             type="button"
             aria-label="Open navigation menu"
             onClick={() => setMobileMenuOpen(true)}
-            className="p-2 rounded-xl bg-white border border-[#E5DACB] text-[#241F1C]"
+            className="p-2 rounded-xl bg-white border border-[#bfdbfe] text-[#0f172a]"
           >
             <Menu className="w-4 h-4" />
           </button>
@@ -325,7 +325,7 @@ export default function AppShell({
             className="fixed inset-0 bg-black/40"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-72 max-w-[85vw] bg-[#F7F2EA] h-full shadow-2xl z-50 overflow-y-auto">
+          <div className="relative w-72 max-w-[85vw] bg-[#f1f5f9] h-full shadow-2xl z-50 overflow-y-auto">
             {sidebarContent}
           </div>
         </div>
@@ -334,8 +334,8 @@ export default function AppShell({
       {/* Main Content Area */}
       <main className="flex-1 min-w-0">
         {announcementBanner && (
-          <div className="bg-gradient-to-r from-[#2B211D] via-[#4A2E20] to-[#C85A32] text-white px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 text-center">
-            <Megaphone className="w-4 h-4 shrink-0 text-[#F3B391]" />
+          <div className="bg-gradient-to-r from-[#0f172a] via-[#4A2E20] to-[#2563eb] text-white px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 text-center">
+            <Megaphone className="w-4 h-4 shrink-0 text-[#93c5fd]" />
             <span>{announcementBanner}</span>
           </div>
         )}

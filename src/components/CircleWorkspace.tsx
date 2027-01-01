@@ -444,7 +444,7 @@ export default function CircleWorkspace({
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-7 py-6 sm:py-9">
       {/* Circle Header Hero Card */}
-      <div className="rounded-3xl overflow-hidden bg-white border border-[#EAE1D5] shadow-xs">
+      <div className="rounded-3xl overflow-hidden bg-white/90 backdrop-blur-sm border border-white/80 shadow-xs">
         <div
           className={`bg-gradient-to-br ${theme.bannerBg} px-6 py-7 sm:px-8 sm:py-8 text-white relative overflow-hidden`}
         >
@@ -471,9 +471,9 @@ export default function CircleWorkspace({
               <button
                 type="button"
                 onClick={() => setInviteOpen(true)}
-                className="px-3.5 py-2 rounded-xl bg-white text-[#241F1C] hover:bg-[#FAF6F0] text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-white text-[#0f172a] hover:bg-[#f0f9ff] text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
               >
-                <UserPlus className="w-3.5 h-3.5 text-[#C85A32]" />
+                <UserPlus className="w-3.5 h-3.5 text-[#2563eb]" />
                 <span>Invite Friends</span>
               </button>
               <button
@@ -489,8 +489,8 @@ export default function CircleWorkspace({
         </div>
 
         {/* Circle Friends & Right-Now Status Strip */}
-        <div className="px-6 py-4 bg-[#FDFBF7] border-b border-[#EFE7DC] flex items-center gap-3 overflow-x-auto">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#8C7E72] shrink-0">
+        <div className="px-6 py-4 bg-[#f8fafc] border-b border-[#e0f2fe] flex items-center gap-3 overflow-x-auto">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748b] shrink-0">
             In This Circle ({members.length})
           </span>
           <div className="flex items-center gap-2.5">
@@ -505,7 +505,7 @@ export default function CircleWorkspace({
               return (
                 <div
                   key={m.user_id}
-                  className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white border border-[#EAE1D5] shrink-0"
+                  className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-white/80 shrink-0"
                 >
                   <div
                     className={`w-6 h-6 rounded-full ${color} text-[10px] font-bold flex items-center justify-center relative`}
@@ -518,11 +518,11 @@ export default function CircleWorkspace({
                       />
                     )}
                   </div>
-                  <span className="text-xs font-semibold text-[#241F1C]">
+                  <span className="text-xs font-semibold text-[#0f172a]">
                     {name.split(" ")[0]}
                   </span>
                   {p?.current_status && (
-                    <span className="text-[11px] text-[#7C7067] max-w-36 truncate hidden sm:inline">
+                    <span className="text-[11px] text-[#64748b] max-w-36 truncate hidden sm:inline">
                       · {p.current_status}
                     </span>
                   )}
@@ -539,13 +539,13 @@ export default function CircleWorkspace({
             onClick={() => setTab("weekly")}
             className={`py-3.5 px-3 sm:px-4 text-xs sm:text-sm font-semibold border-b-2 inline-flex items-center gap-2 transition shrink-0 cursor-pointer ${
               tab === "weekly"
-                ? "border-[#C85A32] text-[#241F1C]"
-                : "border-transparent text-[#7C7067] hover:text-[#241F1C]"
+                ? "border-[#2563eb] text-[#0f172a]"
+                : "border-transparent text-[#64748b] hover:text-[#0f172a]"
             }`}
           >
-            <MessageSquareHeart className="w-4 h-4 text-[#C85A32]" />
+            <MessageSquareHeart className="w-4 h-4 text-[#2563eb]" />
             <span>This Week’s Question</span>
-            <span className="px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#6E635A] text-[11px]">
+            <span className="px-2 py-0.5 rounded-full bg-[#f0f9ff] text-[#64748b] text-[11px]">
               {activeResponses.length}/{members.length}
             </span>
           </button>
@@ -555,13 +555,13 @@ export default function CircleWorkspace({
             onClick={() => setTab("daily")}
             className={`py-3.5 px-3 sm:px-4 text-xs sm:text-sm font-semibold border-b-2 inline-flex items-center gap-2 transition shrink-0 cursor-pointer ${
               tab === "daily"
-                ? "border-[#C85A32] text-[#241F1C]"
-                : "border-transparent text-[#7C7067] hover:text-[#241F1C]"
+                ? "border-[#2563eb] text-[#0f172a]"
+                : "border-transparent text-[#64748b] hover:text-[#0f172a]"
             }`}
           >
             <Camera className="w-4 h-4 text-[#4A7862]" />
             <span>Daily Life & Photos</span>
-            <span className="px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#6E635A] text-[11px]">
+            <span className="px-2 py-0.5 rounded-full bg-[#f0f9ff] text-[#64748b] text-[11px]">
               {dailyMoments.length}
             </span>
           </button>
@@ -571,13 +571,13 @@ export default function CircleWorkspace({
             onClick={() => setTab("music")}
             className={`py-3.5 px-3 sm:px-4 text-xs sm:text-sm font-semibold border-b-2 inline-flex items-center gap-2 transition shrink-0 cursor-pointer ${
               tab === "music"
-                ? "border-[#C85A32] text-[#241F1C]"
-                : "border-transparent text-[#7C7067] hover:text-[#241F1C]"
+                ? "border-[#2563eb] text-[#0f172a]"
+                : "border-transparent text-[#64748b] hover:text-[#0f172a]"
             }`}
           >
             <Music className="w-4 h-4 text-[#3D6B88]" />
             <span>Music Time</span>
-            <span className="px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#6E635A] text-[11px]">
+            <span className="px-2 py-0.5 rounded-full bg-[#f0f9ff] text-[#64748b] text-[11px]">
               {musicShares.length}
             </span>
           </button>
@@ -587,13 +587,13 @@ export default function CircleWorkspace({
             onClick={() => setTab("polls")}
             className={`py-3.5 px-3 sm:px-4 text-xs sm:text-sm font-semibold border-b-2 inline-flex items-center gap-2 transition shrink-0 cursor-pointer ${
               tab === "polls"
-                ? "border-[#C85A32] text-[#241F1C]"
-                : "border-transparent text-[#7C7067] hover:text-[#241F1C]"
+                ? "border-[#2563eb] text-[#0f172a]"
+                : "border-transparent text-[#64748b] hover:text-[#0f172a]"
             }`}
           >
             <BarChart3 className="w-4 h-4 text-[#7A496B]" />
             <span>Quick Polls</span>
-            <span className="px-2 py-0.5 rounded-full bg-[#F5EFE6] text-[#6E635A] text-[11px]">
+            <span className="px-2 py-0.5 rounded-full bg-[#f0f9ff] text-[#64748b] text-[11px]">
               {polls.length}
             </span>
           </button>
@@ -606,7 +606,7 @@ export default function CircleWorkspace({
           {activePrompt ? (
             <>
               {/* Featured Editorial Question Card */}
-              <div className="rounded-3xl bg-[#FFFDF9] border border-[#E7DDD0] p-6 sm:p-8 shadow-xs relative overflow-hidden">
+              <div className="rounded-3xl bg-[#ffffff] border border-[#cbd5e1] p-6 sm:p-8 shadow-xs relative overflow-hidden">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-2">
                     <span
@@ -621,7 +621,7 @@ export default function CircleWorkspace({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-xs text-[#6E635A]">
+                  <div className="flex items-center gap-1.5 text-xs text-[#64748b]">
                     <CheckCircle2 className="w-4 h-4 text-[#3E8E63]" />
                     <span>
                       <strong>{answeredUserIds.size}</strong> of{" "}
@@ -630,12 +630,12 @@ export default function CircleWorkspace({
                   </div>
                 </div>
 
-                <h2 className="font-serif-editorial text-2xl sm:text-[1.95rem] leading-[1.25] text-[#241F1C] mt-4">
+                <h2 className="font-serif-editorial text-2xl sm:text-[1.95rem] leading-[1.25] text-[#0f172a] mt-4">
                   “{activePrompt.question}”
                 </h2>
 
                 {activePrompt.prompt_note && (
-                  <p className="mt-3 text-sm text-[#6E635A] italic">
+                  <p className="mt-3 text-sm text-[#64748b] italic">
                     Note from{" "}
                     {activePrompt.created_by
                       ? profilesById[activePrompt.created_by]?.display_name?.split(
@@ -650,15 +650,15 @@ export default function CircleWorkspace({
               {/* Answer Composer */}
               <form
                 onSubmit={handlePostWeeklyAnswer}
-                className="rounded-3xl bg-white border border-[#EAE1D5] p-5 sm:p-6 shadow-xs"
+                className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-5 sm:p-6 shadow-xs"
               >
                 <div className="flex items-center justify-between mb-3">
-                  <p className="text-sm font-semibold text-[#241F1C]">
+                  <p className="text-sm font-semibold text-[#0f172a]">
                     {hasCurrentUserAnswered
                       ? "Add another reflection or photo to this week’s thread"
                       : "Share your answer with the circle"}
                   </p>
-                  <span className="text-xs text-[#8C7E72]">Open thread</span>
+                  <span className="text-xs text-[#64748b]">Open thread</span>
                 </div>
 
                 {answerError && (
@@ -672,7 +672,7 @@ export default function CircleWorkspace({
                   value={answerText}
                   onChange={(e) => setAnswerText(e.target.value)}
                   placeholder="Write freely — a story from your week, a memory it sparked, or what life feels like right now..."
-                  className="w-full px-4 py-3 rounded-2xl border border-[#E3D9CC] bg-[#FCF9F5] text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#C85A32]/25 focus:border-[#C85A32]"
+                  className="w-full px-4 py-3 rounded-2xl border border-[#cbd5e1] bg-[#f8fafc] text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#2563eb]/25 focus:border-[#2563eb]"
                 />
 
                 {/* Queued Photo Previews */}
@@ -681,7 +681,7 @@ export default function CircleWorkspace({
                     {answerPreviews.map((src, idx) => (
                       <div
                         key={src}
-                        className="relative w-20 h-20 rounded-xl overflow-hidden border border-[#DFD5C8]"
+                        className="relative w-20 h-20 rounded-xl overflow-hidden border border-[#cbd5e1]"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -714,9 +714,9 @@ export default function CircleWorkspace({
                     <button
                       type="button"
                       onClick={() => answerFileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F5EFE6] hover:bg-[#EAE0D3] text-xs font-semibold text-[#4A413B] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#f0f9ff] hover:bg-[#dbeafe] text-xs font-semibold text-[#334155] transition cursor-pointer"
                     >
-                      <ImagePlus className="w-3.5 h-3.5 text-[#C85A32]" />
+                      <ImagePlus className="w-3.5 h-3.5 text-[#2563eb]" />
                       <span>Add Photos</span>
                     </button>
 
@@ -724,7 +724,7 @@ export default function CircleWorkspace({
                       value={answerMood}
                       onChange={(e) => setAnswerMood(e.target.value)}
                       aria-label="Select mood"
-                      className="px-3 py-1.5 rounded-xl bg-[#F5EFE6] text-xs font-semibold text-[#4A413B] border-none focus:outline-none cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-[#f0f9ff] text-xs font-semibold text-[#334155] border-none focus:outline-none cursor-pointer"
                     >
                       <option value="">No mood tag</option>
                       {MOOD_OPTIONS.map((m) => (
@@ -776,7 +776,7 @@ export default function CircleWorkspace({
                   return (
                     <article
                       key={resp.id}
-                      className="rounded-3xl bg-white border border-[#EAE1D5] p-6 shadow-2xs"
+                      className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-6 shadow-2xs"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3">
@@ -787,7 +787,7 @@ export default function CircleWorkspace({
                           </div>
                           <div>
                             <div className="flex items-center flex-wrap gap-2">
-                              <h3 className="text-sm font-bold text-[#241F1C]">
+                              <h3 className="text-sm font-bold text-[#0f172a]">
                                 {authorName}
                               </h3>
                               {resp.mood && (
@@ -796,7 +796,7 @@ export default function CircleWorkspace({
                                 </span>
                               )}
                             </div>
-                            <p className="text-xs text-[#8C7E72]">
+                            <p className="text-xs text-[#64748b]">
                               {formatRelativeTime(resp.created_at)}
                             </p>
                           </div>
@@ -807,7 +807,7 @@ export default function CircleWorkspace({
                             type="button"
                             title="Delete your response"
                             onClick={() => handleDeleteResponse(resp.id)}
-                            className="p-1.5 rounded-lg text-[#B0A396] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
+                            className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -815,7 +815,7 @@ export default function CircleWorkspace({
                       </div>
 
                       {resp.content && (
-                        <p className="mt-4 text-[15px] text-[#2F2925] leading-relaxed whitespace-pre-line">
+                        <p className="mt-4 text-[15px] text-[#1e293b] leading-relaxed whitespace-pre-line">
                           {resp.content}
                         </p>
                       )}
@@ -839,11 +839,11 @@ export default function CircleWorkspace({
                 })}
 
                 {activeResponses.length === 0 && (
-                  <div className="rounded-3xl bg-[#F7F2EA] border border-dashed border-[#DDD1C2] p-10 text-center">
-                    <p className="font-serif-editorial text-xl text-[#241F1C]">
+                  <div className="rounded-3xl bg-[#f1f5f9] border border-dashed border-[#cbd5e1] p-10 text-center">
+                    <p className="font-serif-editorial text-xl text-[#0f172a]">
                       You get to break the ice this week!
                     </p>
-                    <p className="text-sm text-[#786D64] mt-1">
+                    <p className="text-sm text-[#64748b] mt-1">
                       Share the first story or snapshot above so your friends
                       can chime in.
                     </p>
@@ -852,18 +852,18 @@ export default function CircleWorkspace({
               </div>
             </>
           ) : (
-            <div className="rounded-3xl bg-white border border-[#EAE1D5] p-10 text-center">
-              <p className="font-serif-editorial text-2xl text-[#241F1C]">
+            <div className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-10 text-center">
+              <p className="font-serif-editorial text-2xl text-[#0f172a]">
                 Ready for a fresh weekly question?
               </p>
-              <p className="text-sm text-[#6E635A] mt-2 max-w-md mx-auto">
+              <p className="text-sm text-[#64748b] mt-2 max-w-md mx-auto">
                 Pick one from Gather’s curated library of daily-life & memory
                 prompts, or write your own for the group.
               </p>
               <button
                 type="button"
                 onClick={() => setNewPromptOpen(true)}
-                className="mt-5 px-5 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                className="mt-5 px-5 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>Choose This Week’s Question</span>
@@ -879,14 +879,14 @@ export default function CircleWorkspace({
           {/* Daily Moment & Photo Composer */}
           <form
             onSubmit={handlePostDailyMoment}
-            className="rounded-3xl bg-white border border-[#EAE1D5] p-5 sm:p-6 shadow-xs"
+            className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-5 sm:p-6 shadow-xs"
           >
             <div className="flex items-center justify-between mb-3">
               <div>
-                <h2 className="font-serif-editorial text-xl text-[#241F1C]">
+                <h2 className="font-serif-editorial text-xl text-[#0f172a]">
                   Share a slice of your day
                 </h2>
-                <p className="text-xs text-[#7C7067]">
+                <p className="text-xs text-[#64748b]">
                   Candid camera-roll photos, little life updates, old memories,
                   or hangout ideas.
                 </p>
@@ -908,8 +908,8 @@ export default function CircleWorkspace({
                   onClick={() => setMomentTag(key)}
                   className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
                     momentTag === key
-                      ? "bg-[#241F1C] text-white"
-                      : "bg-[#F5EFE6] text-[#5E534B] hover:bg-[#EAE0D3]"
+                      ? "bg-[#0f172a] text-white"
+                      : "bg-[#f0f9ff] text-[#475569] hover:bg-[#dbeafe]"
                   }`}
                 >
                   {tag.emoji} {tag.label}
@@ -922,7 +922,7 @@ export default function CircleWorkspace({
               value={momentCaption}
               onChange={(e) => setMomentCaption(e.target.value)}
               placeholder="What are you up to today? Drop a photo or quick message for everyone..."
-              className="w-full px-4 py-3 rounded-2xl border border-[#E3D9CC] bg-[#FCF9F5] text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#C85A32]/25 focus:border-[#C85A32]"
+              className="w-full px-4 py-3 rounded-2xl border border-[#cbd5e1] bg-[#f8fafc] text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#2563eb]/25 focus:border-[#2563eb]"
             />
 
             {momentPreviews.length > 0 && (
@@ -930,7 +930,7 @@ export default function CircleWorkspace({
                 {momentPreviews.map((src, idx) => (
                   <div
                     key={src}
-                    className="relative w-24 h-24 rounded-2xl overflow-hidden border border-[#DFD5C8]"
+                    className="relative w-24 h-24 rounded-2xl overflow-hidden border border-[#cbd5e1]"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -970,14 +970,14 @@ export default function CircleWorkspace({
                 </button>
 
                 <div className="relative flex items-center">
-                  <MapPin className="w-3.5 h-3.5 text-[#8C7E72] absolute left-3 pointer-events-none" />
+                  <MapPin className="w-3.5 h-3.5 text-[#64748b] absolute left-3 pointer-events-none" />
                   <input
                     type="text"
                     maxLength={80}
                     value={momentLocation}
                     onChange={(e) => setMomentLocation(e.target.value)}
                     placeholder="Add place (optional)"
-                    className="pl-8 pr-3 py-1.5 rounded-xl bg-[#F5EFE6] text-xs text-[#3D352F] placeholder:text-[#8C7E72] focus:outline-none"
+                    className="pl-8 pr-3 py-1.5 rounded-xl bg-[#f0f9ff] text-xs text-[#334155] placeholder:text-[#64748b] focus:outline-none"
                   />
                 </div>
               </div>
@@ -988,7 +988,7 @@ export default function CircleWorkspace({
                   postingMoment ||
                   (!momentCaption.trim() && momentFiles.length === 0)
                 }
-                className="px-5 py-2.5 rounded-xl bg-[#241F1C] hover:bg-[#3A322D] disabled:opacity-50 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] disabled:opacity-50 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 {postingMoment ? (
                   <>
@@ -1025,7 +1025,7 @@ export default function CircleWorkspace({
               return (
                 <article
                   key={moment.id}
-                  className="rounded-3xl bg-white border border-[#EAE1D5] p-6 shadow-2xs"
+                  className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-6 shadow-2xs"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -1036,7 +1036,7 @@ export default function CircleWorkspace({
                       </div>
                       <div>
                         <div className="flex items-center flex-wrap gap-2">
-                          <h3 className="text-sm font-bold text-[#241F1C]">
+                          <h3 className="text-sm font-bold text-[#0f172a]">
                             {authorName}
                           </h3>
                           <span
@@ -1045,10 +1045,10 @@ export default function CircleWorkspace({
                             {tagInfo.emoji} {tagInfo.label}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 text-xs text-[#8C7E72] mt-0.5">
+                        <div className="flex items-center gap-2 text-xs text-[#64748b] mt-0.5">
                           <span>{formatRelativeTime(moment.created_at)}</span>
                           {moment.location_label && (
-                            <span className="inline-flex items-center gap-1 text-[#6E635A]">
+                            <span className="inline-flex items-center gap-1 text-[#64748b]">
                               · <MapPin className="w-3 h-3" />
                               {moment.location_label}
                             </span>
@@ -1062,7 +1062,7 @@ export default function CircleWorkspace({
                         type="button"
                         title="Delete moment"
                         onClick={() => handleDeleteMoment(moment.id)}
-                        className="p-1.5 rounded-lg text-[#B0A396] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
+                        className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1070,7 +1070,7 @@ export default function CircleWorkspace({
                   </div>
 
                   {moment.caption && (
-                    <p className="mt-3.5 text-[15px] text-[#2F2925] leading-relaxed whitespace-pre-line">
+                    <p className="mt-3.5 text-[15px] text-[#1e293b] leading-relaxed whitespace-pre-line">
                       {moment.caption}
                     </p>
                   )}
@@ -1094,11 +1094,11 @@ export default function CircleWorkspace({
             })}
 
             {dailyMoments.length === 0 && (
-              <div className="rounded-3xl bg-[#F7F2EA] border border-dashed border-[#DDD1C2] p-10 text-center">
-                <p className="font-serif-editorial text-xl text-[#241F1C]">
+              <div className="rounded-3xl bg-[#f1f5f9] border border-dashed border-[#cbd5e1] p-10 text-center">
+                <p className="font-serif-editorial text-xl text-[#0f172a]">
                   Your circle’s daily scrapbook starts here
                 </p>
-                <p className="text-sm text-[#786D64] mt-1">
+                <p className="text-sm text-[#64748b] mt-1">
                   Post a photo from your walk, your desk coffee, or a memory you
                   stumbled across today.
                 </p>
@@ -1113,7 +1113,7 @@ export default function CircleWorkspace({
         <div className="mt-6 space-y-6">
           <form
             onSubmit={handlePostSong}
-            className="rounded-3xl bg-white border border-[#EAE1D5] p-5 sm:p-6 shadow-xs"
+            className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-5 sm:p-6 shadow-xs"
           >
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
@@ -1121,10 +1121,10 @@ export default function CircleWorkspace({
                   <Disc3 className="w-3.5 h-3.5" />
                   <span>Circle Listening Room</span>
                 </div>
-                <h2 className="font-serif-editorial text-xl sm:text-2xl text-[#241F1C] mt-0.5">
+                <h2 className="font-serif-editorial text-xl sm:text-2xl text-[#0f172a] mt-0.5">
                   Share a song with your friends
                 </h2>
-                <p className="text-xs text-[#7C7067] mt-0.5">
+                <p className="text-xs text-[#64748b] mt-0.5">
                   Paste a Spotify or YouTube link for an inline player, or any
                   Apple Music / SoundCloud link.
                 </p>
@@ -1145,8 +1145,8 @@ export default function CircleWorkspace({
                   onClick={() => setSongVibe(key)}
                   className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
                     songVibe === key
-                      ? "bg-[#241F1C] text-white"
-                      : "bg-[#F5EFE6] text-[#5E534B] hover:bg-[#EAE0D3]"
+                      ? "bg-[#0f172a] text-white"
+                      : "bg-[#f0f9ff] text-[#475569] hover:bg-[#dbeafe]"
                   }`}
                 >
                   {tag.emoji} {tag.label}
@@ -1162,7 +1162,7 @@ export default function CircleWorkspace({
                 value={songTitle}
                 onChange={(e) => setSongTitle(e.target.value)}
                 placeholder="Song title (e.g. Put Your Records On)"
-                className="w-full px-4 py-2.5 rounded-xl border border-[#E3D9CC] bg-[#FCF9F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3D6B88]/25 focus:border-[#3D6B88]"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm focus:outline-none focus:ring-2 focus:ring-[#3D6B88]/25 focus:border-[#3D6B88]"
               />
               <input
                 type="text"
@@ -1171,19 +1171,19 @@ export default function CircleWorkspace({
                 value={songArtist}
                 onChange={(e) => setSongArtist(e.target.value)}
                 placeholder="Artist (e.g. Corinne Bailey Rae)"
-                className="w-full px-4 py-2.5 rounded-xl border border-[#E3D9CC] bg-[#FCF9F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3D6B88]/25 focus:border-[#3D6B88]"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm focus:outline-none focus:ring-2 focus:ring-[#3D6B88]/25 focus:border-[#3D6B88]"
               />
             </div>
 
             <div className="mt-3 relative flex items-center">
-              <Link2 className="w-4 h-4 text-[#8C7E72] absolute left-3.5 pointer-events-none" />
+              <Link2 className="w-4 h-4 text-[#64748b] absolute left-3.5 pointer-events-none" />
               <input
                 type="url"
                 maxLength={500}
                 value={songUrl}
                 onChange={(e) => setSongUrl(e.target.value)}
                 placeholder="Optional link: Spotify, YouTube, Apple Music..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3D9CC] bg-[#FCF9F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3D6B88]/25 focus:border-[#3D6B88]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm focus:outline-none focus:ring-2 focus:ring-[#3D6B88]/25 focus:border-[#3D6B88]"
               />
             </div>
 
@@ -1193,14 +1193,14 @@ export default function CircleWorkspace({
               value={songNote}
               onChange={(e) => setSongNote(e.target.value)}
               placeholder="Why are you sharing this song? When should everyone listen?"
-              className="mt-3 w-full px-4 py-2.5 rounded-xl border border-[#E3D9CC] bg-[#FCF9F5] text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#3D6B88]/25 focus:border-[#3D6B88]"
+              className="mt-3 w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#3D6B88]/25 focus:border-[#3D6B88]"
             />
 
             <div className="mt-3.5 flex justify-end">
               <button
                 type="submit"
                 disabled={postingSong || !songTitle.trim() || !songArtist.trim()}
-                className="px-5 py-2.5 rounded-xl bg-[#241F1C] hover:bg-[#3A322D] disabled:opacity-50 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] disabled:opacity-50 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 {postingSong ? (
                   <>
@@ -1238,7 +1238,7 @@ export default function CircleWorkspace({
               return (
                 <article
                   key={song.id}
-                  className="rounded-3xl bg-white border border-[#EAE1D5] p-6 shadow-2xs"
+                  className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-6 shadow-2xs"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -1249,7 +1249,7 @@ export default function CircleWorkspace({
                       </div>
                       <div>
                         <div className="flex items-center flex-wrap gap-2">
-                          <h3 className="text-sm font-bold text-[#241F1C]">
+                          <h3 className="text-sm font-bold text-[#0f172a]">
                             {authorName}
                           </h3>
                           <span
@@ -1258,7 +1258,7 @@ export default function CircleWorkspace({
                             {vibeInfo.emoji} {vibeInfo.label}
                           </span>
                         </div>
-                        <p className="text-xs text-[#8C7E72] mt-0.5">
+                        <p className="text-xs text-[#64748b] mt-0.5">
                           shared a song · {formatRelativeTime(song.created_at)}
                         </p>
                       </div>
@@ -1270,7 +1270,7 @@ export default function CircleWorkspace({
                         title="Delete song"
                         aria-label="Delete shared song"
                         onClick={() => handleDeleteSong(song.id)}
-                        className="p-1.5 rounded-lg text-[#B0A396] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
+                        className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1278,10 +1278,10 @@ export default function CircleWorkspace({
                   </div>
 
                   {/* Vinyl-inspired Track Header Card */}
-                  <div className="mt-4 p-4 rounded-2xl bg-gradient-to-br from-[#2B211D] via-[#352B27] to-[#283B47] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="mt-4 p-4 rounded-2xl bg-gradient-to-br from-[#0f172a] via-[#352B27] to-[#283B47] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div className="w-12 h-12 rounded-full bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-                        <Disc3 className="w-6 h-6 text-[#F3B391]" />
+                        <Disc3 className="w-6 h-6 text-[#93c5fd]" />
                       </div>
                       <div className="min-w-0">
                         <p className="font-serif-editorial text-lg leading-tight truncate">
@@ -1298,7 +1298,7 @@ export default function CircleWorkspace({
                         href={safeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3.5 py-2 rounded-xl bg-white text-[#241F1C] hover:bg-[#FAF6F0] text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition"
+                        className="px-3.5 py-2 rounded-xl bg-white text-[#0f172a] hover:bg-[#f0f9ff] text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition"
                       >
                         <span>Listen</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -1307,7 +1307,7 @@ export default function CircleWorkspace({
                   </div>
 
                   {embedInfo?.provider === "spotify" && (
-                    <div className="mt-3 rounded-2xl overflow-hidden border border-[#EAE1D5]">
+                    <div className="mt-3 rounded-2xl overflow-hidden border border-[#dbeafe]">
                       <iframe
                         src={embedInfo.embedUrl}
                         width="100%"
@@ -1321,7 +1321,7 @@ export default function CircleWorkspace({
                   )}
 
                   {embedInfo?.provider === "youtube" && (
-                    <div className="mt-3 rounded-2xl overflow-hidden border border-[#EAE1D5] aspect-video max-w-xl bg-black">
+                    <div className="mt-3 rounded-2xl overflow-hidden border border-[#dbeafe] aspect-video max-w-xl bg-black">
                       <iframe
                         src={embedInfo.embedUrl}
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -1334,7 +1334,7 @@ export default function CircleWorkspace({
                   )}
 
                   {song.note && (
-                    <p className="mt-3.5 text-[15px] text-[#2F2925] leading-relaxed whitespace-pre-line">
+                    <p className="mt-3.5 text-[15px] text-[#1e293b] leading-relaxed whitespace-pre-line">
                       {song.note}
                     </p>
                   )}
@@ -1353,11 +1353,11 @@ export default function CircleWorkspace({
             })}
 
             {musicShares.length === 0 && (
-              <div className="rounded-3xl bg-[#F7F2EA] border border-dashed border-[#DDD1C2] p-10 text-center">
-                <p className="font-serif-editorial text-xl text-[#241F1C]">
+              <div className="rounded-3xl bg-[#f1f5f9] border border-dashed border-[#cbd5e1] p-10 text-center">
+                <p className="font-serif-editorial text-xl text-[#0f172a]">
                   Queue up the first track for your circle 🎵
                 </p>
-                <p className="text-sm text-[#786D64] mt-1">
+                <p className="text-sm text-[#64748b] mt-1">
                   Share a song stuck in your head, a throwback classic, or
                   something cozy for tonight.
                 </p>
@@ -1377,10 +1377,10 @@ export default function CircleWorkspace({
                 <BarChart3 className="w-3.5 h-3.5" />
                 <span>Live Circle Voting</span>
               </div>
-              <h2 className="font-serif-editorial text-2xl text-[#241F1C] mt-0.5">
+              <h2 className="font-serif-editorial text-2xl text-[#0f172a] mt-0.5">
                 Quick Polls
               </h2>
-              <p className="text-xs text-[#7C7067]">
+              <p className="text-xs text-[#64748b]">
                 Results and voters are always visible in real time. Tap any
                 option to vote or change your pick.
               </p>
@@ -1390,7 +1390,7 @@ export default function CircleWorkspace({
               <button
                 type="button"
                 onClick={() => setPollComposerOpen((prev) => !prev)}
-                className="px-4 py-2.5 rounded-xl bg-[#241F1C] hover:bg-[#3A322D] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0"
+                className="px-4 py-2.5 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer shrink-0"
               >
                 {pollComposerOpen ? (
                   <>
@@ -1411,13 +1411,13 @@ export default function CircleWorkspace({
           {canManagePolls && pollComposerOpen && (
             <form
               onSubmit={handleCreatePoll}
-              className="rounded-3xl bg-white border border-[#EAE1D5] p-5 sm:p-6 shadow-xs space-y-4"
+              className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-5 sm:p-6 shadow-xs space-y-4"
             >
               <div>
-                <h3 className="font-serif-editorial text-xl text-[#241F1C]">
+                <h3 className="font-serif-editorial text-xl text-[#0f172a]">
                   Start a new poll
                 </h3>
-                <p className="text-xs text-[#7C7067] mt-0.5">
+                <p className="text-xs text-[#64748b] mt-0.5">
                   Ask a quick question for the group — use your circle members
                   as options or type custom choices.
                 </p>
@@ -1430,7 +1430,7 @@ export default function CircleWorkspace({
               )}
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1">
                   Poll Question
                 </label>
                 <input
@@ -1440,12 +1440,12 @@ export default function CircleWorkspace({
                   value={pollQuestion}
                   onChange={(e) => setPollQuestion(e.target.value)}
                   placeholder="e.g. Who gets the aux cord for our next road trip?"
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#E3D9CC] bg-[#FCF9F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#7A496B]/25 focus:border-[#7A496B]"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm focus:outline-none focus:ring-2 focus:ring-[#7A496B]/25 focus:border-[#7A496B]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6A5F56] mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569] mb-1">
                   Description / Note (Optional)
                 </label>
                 <input
@@ -1454,13 +1454,13 @@ export default function CircleWorkspace({
                   value={pollDescription}
                   onChange={(e) => setPollDescription(e.target.value)}
                   placeholder="Add a little context or friendly rule..."
-                  className="w-full px-4 py-2 rounded-xl border border-[#E3D9CC] bg-[#FCF9F5] text-sm focus:outline-none focus:border-[#7A496B]"
+                  className="w-full px-4 py-2 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm focus:outline-none focus:border-[#7A496B]"
                 />
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#FAF6F0] border border-[#EAE1D5] space-y-3">
+              <div className="p-4 rounded-2xl bg-[#f0f9ff] border border-[#dbeafe] space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#6A5F56]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#475569]">
                     Voting Options
                   </span>
                   <button
@@ -1469,7 +1469,7 @@ export default function CircleWorkspace({
                     className={`px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${
                       useCircleMembers
                         ? "bg-[#7A496B] text-white"
-                        : "bg-white border border-[#DFD5C8] text-[#241F1C] hover:bg-[#F3ECE2]"
+                        : "bg-white border border-[#cbd5e1] text-[#0f172a] hover:bg-[#e0f2fe]"
                     }`}
                   >
                     <Users className="w-3.5 h-3.5" />
@@ -1494,7 +1494,7 @@ export default function CircleWorkspace({
                           setCustomPollOptions(next);
                         }}
                         placeholder={`Option ${idx + 1}`}
-                        className="flex-1 px-3.5 py-2 rounded-xl border border-[#DFD5C8] bg-white text-sm focus:outline-none focus:border-[#7A496B]"
+                        className="flex-1 px-3.5 py-2 rounded-xl border border-[#cbd5e1] bg-white text-sm focus:outline-none focus:border-[#7A496B]"
                       />
                       {customPollOptions.length > 2 && (
                         <button
@@ -1505,7 +1505,7 @@ export default function CircleWorkspace({
                               prev.filter((_, i) => i !== idx)
                             )
                           }
-                          className="p-2 rounded-xl text-[#9A8E82] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
+                          className="p-2 rounded-xl text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -1532,7 +1532,7 @@ export default function CircleWorkspace({
                 <button
                   type="button"
                   onClick={() => setPollComposerOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#6E635A] hover:bg-[#F3ECE2] cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#64748b] hover:bg-[#e0f2fe] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1587,7 +1587,7 @@ export default function CircleWorkspace({
               return (
                 <article
                   key={poll.id}
-                  className="rounded-3xl bg-white border border-[#EAE1D5] p-6 shadow-2xs"
+                  className="rounded-3xl bg-white/90 backdrop-blur-sm border border-white/80 p-6 shadow-2xs"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -1598,14 +1598,14 @@ export default function CircleWorkspace({
                       </div>
                       <div>
                         <div className="flex items-center flex-wrap gap-2">
-                          <h3 className="text-sm font-bold text-[#241F1C]">
+                          <h3 className="text-sm font-bold text-[#0f172a]">
                             {creatorName}
                           </h3>
                           <span className="px-2.5 py-0.5 rounded-full bg-[#F3EBF0] text-[#693B5B] text-[11px] font-semibold">
                             📊 Live Poll
                           </span>
                         </div>
-                        <p className="text-xs text-[#8C7E72] mt-0.5">
+                        <p className="text-xs text-[#64748b] mt-0.5">
                           {formatRelativeTime(poll.created_at)} · {totalVotes}{" "}
                           {totalVotes === 1 ? "vote" : "votes"}
                         </p>
@@ -1618,18 +1618,18 @@ export default function CircleWorkspace({
                         title="Delete poll"
                         aria-label="Delete poll"
                         onClick={() => handleDeletePoll(poll.id)}
-                        className="p-1.5 rounded-lg text-[#B0A396] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
+                        className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     )}
                   </div>
 
-                  <h4 className="font-serif-editorial text-xl sm:text-2xl text-[#241F1C] mt-4 leading-snug">
+                  <h4 className="font-serif-editorial text-xl sm:text-2xl text-[#0f172a] mt-4 leading-snug">
                     {poll.question}
                   </h4>
                   {poll.description && (
-                    <p className="text-sm text-[#6E635A] mt-1.5 leading-relaxed">
+                    <p className="text-sm text-[#64748b] mt-1.5 leading-relaxed">
                       {poll.description}
                     </p>
                   )}
@@ -1657,13 +1657,13 @@ export default function CircleWorkspace({
                           className={`relative w-full text-left rounded-2xl border p-3.5 overflow-hidden transition cursor-pointer disabled:opacity-70 ${
                             isMine
                               ? "border-[#7A496B] bg-[#FCF8FA] ring-1 ring-[#7A496B]/20"
-                              : "border-[#E6DDD0] bg-[#FCF9F5] hover:border-[#C8B8A6]"
+                              : "border-[#cbd5e1] bg-[#f8fafc] hover:border-[#C8B8A6]"
                           }`}
                         >
                           {/* Always-visible progress bar fill */}
                           <div
                             className={`absolute inset-y-0 left-0 transition-all duration-500 ${
-                              isMine ? "bg-[#EAD7E4]/75" : "bg-[#EFE7DC]/75"
+                              isMine ? "bg-[#EAD7E4]/75" : "bg-[#e0f2fe]/75"
                             }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -1680,11 +1680,11 @@ export default function CircleWorkspace({
                                 >
                                   {isMine && <Check className="w-3 h-3" />}
                                 </span>
-                                <span className="text-sm font-semibold text-[#241F1C] truncate">
+                                <span className="text-sm font-semibold text-[#0f172a] truncate">
                                   {opt.label}
                                 </span>
                               </div>
-                              <span className="text-xs font-bold text-[#3D352F] shrink-0 tabular-nums">
+                              <span className="text-xs font-bold text-[#334155] shrink-0 tabular-nums">
                                 {pct}% · {count}{" "}
                                 {count === 1 ? "vote" : "votes"}
                               </span>
@@ -1704,7 +1704,7 @@ export default function CircleWorkspace({
                                   return (
                                     <span
                                       key={v.id}
-                                      className="inline-flex items-center gap-1.5 pl-0.5 pr-2 py-0.5 rounded-full bg-white/90 border border-[#E5DACB] text-[11px] font-medium text-[#4A413B]"
+                                      className="inline-flex items-center gap-1.5 pl-0.5 pr-2 py-0.5 rounded-full bg-white/90 border border-[#bfdbfe] text-[11px] font-medium text-[#334155]"
                                     >
                                       <span
                                         className={`w-4 h-4 rounded-full ${voterColor} text-[8px] font-bold flex items-center justify-center`}
@@ -1728,7 +1728,7 @@ export default function CircleWorkspace({
                       <button
                         type="button"
                         onClick={() => handleClearVote(myVote.id)}
-                        className="text-[11px] font-medium text-[#8C7E72] hover:text-[#241F1C] hover:underline cursor-pointer"
+                        className="text-[11px] font-medium text-[#64748b] hover:text-[#0f172a] hover:underline cursor-pointer"
                       >
                         Clear my vote
                       </button>
@@ -1749,11 +1749,11 @@ export default function CircleWorkspace({
             })}
 
             {polls.length === 0 && (
-              <div className="rounded-3xl bg-[#F7F2EA] border border-dashed border-[#DDD1C2] p-10 text-center">
-                <p className="font-serif-editorial text-xl text-[#241F1C]">
+              <div className="rounded-3xl bg-[#f1f5f9] border border-dashed border-[#cbd5e1] p-10 text-center">
+                <p className="font-serif-editorial text-xl text-[#0f172a]">
                   No polls yet in {circle.name}
                 </p>
-                <p className="text-sm text-[#786D64] mt-1">
+                <p className="text-sm text-[#64748b] mt-1">
                   {canManagePolls
                     ? "Click Create Poll above to start a fun vote with your friends."
                     : "The circle host will post quick polls here for everyone to vote on."}

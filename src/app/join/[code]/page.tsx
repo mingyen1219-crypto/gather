@@ -19,20 +19,20 @@ export default async function JoinInvitePage({
 
   if (!userId) {
     return (
-      <div className="min-h-screen bg-[#FAF6F0] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-white rounded-3xl p-8 shadow-sm border border-[#EAE1D5] text-center">
-          <div className="w-14 h-14 rounded-2xl bg-[#F5E0D6] text-2xl flex items-center justify-center mx-auto">
+      <div className="min-h-screen bg-gradient-to-br from-[#f0f9ff] via-[#e0f2fe] to-[#bae6fd] bg-fixed flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white/90 backdrop-blur-md rounded-3xl p-8 shadow-sm border border-white/80 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-[#dbeafe] text-2xl flex items-center justify-center mx-auto">
             🕯️
           </div>
-          <p className="mt-4 text-xs font-bold uppercase tracking-wider text-[#C85A32]">
+          <p className="mt-4 text-xs font-bold uppercase tracking-wider text-[#2563eb]">
             Circle Invitation
           </p>
-          <h1 className="font-serif-editorial text-3xl text-[#241F1C] mt-1">
+          <h1 className="font-serif-editorial text-3xl text-[#0f172a] mt-1">
             You’re invited to Gather
           </h1>
-          <p className="text-sm text-[#6E635A] mt-3 leading-relaxed">
+          <p className="text-sm text-[#64748b] mt-3 leading-relaxed">
             A friend shared invite code{" "}
-            <span className="font-mono font-semibold px-2 py-0.5 rounded-md bg-[#F4EFE8] text-[#241F1C]">
+            <span className="font-mono font-semibold px-2 py-0.5 rounded-md bg-[#e0f2fe] text-[#0f172a]">
               {cleanCode}
             </span>{" "}
             with you. Sign in or create an account to preview and join the
@@ -40,7 +40,7 @@ export default async function JoinInvitePage({
           </p>
           <Link
             href={`/login?next=${encodeURIComponent(`/join/${cleanCode}`)}`}
-            className="mt-6 w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-[#C85A32] hover:bg-[#B24C27] text-white font-semibold text-sm transition"
+            className="mt-6 w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-semibold text-sm transition"
           >
             <Sparkles className="w-4 h-4" />
             <span>Sign in to Join Circle</span>
@@ -61,22 +61,22 @@ export default async function JoinInvitePage({
 
   if (error || !preview) {
     return (
-      <div className="min-h-screen bg-[#FAF6F0] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-white rounded-3xl p-8 shadow-sm border border-[#EAE1D5] text-center">
+      <div className="min-h-screen bg-gradient-to-br from-[#f0f9ff] via-[#e0f2fe] to-[#bae6fd] bg-fixed flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-white/90 backdrop-blur-md rounded-3xl p-8 shadow-sm border border-white/80 text-center">
           <div className="w-14 h-14 rounded-2xl bg-[#FDF0ED] text-2xl flex items-center justify-center mx-auto">
             🧭
           </div>
-          <h1 className="font-serif-editorial text-2xl text-[#241F1C] mt-4">
+          <h1 className="font-serif-editorial text-2xl text-[#0f172a] mt-4">
             Invite code not found
           </h1>
-          <p className="text-sm text-[#6E635A] mt-2">
+          <p className="text-sm text-[#64748b] mt-2">
             We couldn’t find a friend circle matching{" "}
             <span className="font-mono font-semibold">{cleanCode}</span>. Double
             check the link or ask your friend for a fresh invite code.
           </p>
           <Link
             href="/"
-            className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#C85A32] hover:underline"
+            className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#2563eb] hover:underline"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to your circles</span>
@@ -93,8 +93,8 @@ export default async function JoinInvitePage({
   const theme = CIRCLE_THEMES[preview.cover_theme] || CIRCLE_THEMES.terracotta;
 
   return (
-    <div className="min-h-screen bg-[#FAF6F0] flex items-center justify-center p-6">
-      <div className="max-w-md w-full bg-white rounded-3xl overflow-hidden shadow-md border border-[#EAE1D5]">
+    <div className="min-h-screen bg-gradient-to-br from-[#f0f9ff] via-[#e0f2fe] to-[#bae6fd] bg-fixed flex items-center justify-center p-6">
+      <div className="max-w-md w-full bg-white/90 backdrop-blur-md rounded-3xl overflow-hidden shadow-md border border-white/80">
         <div
           className={`bg-gradient-to-br ${theme.bannerBg} p-8 text-white text-center`}
         >
@@ -116,11 +116,11 @@ export default async function JoinInvitePage({
 
         <div className="p-7 text-center">
           {preview.description ? (
-            <p className="text-sm text-[#574E47] leading-relaxed">
+            <p className="text-sm text-[#475569] leading-relaxed">
               “{preview.description}”
             </p>
           ) : (
-            <p className="text-sm text-[#574E47]">
+            <p className="text-sm text-[#475569]">
               Join this circle to answer weekly questions and share everyday
               photos & memories together.
             </p>
@@ -132,7 +132,7 @@ export default async function JoinInvitePage({
 
           <Link
             href="/"
-            className="mt-4 inline-block text-xs font-medium text-[#7C7067] hover:text-[#241F1C]"
+            className="mt-4 inline-block text-xs font-medium text-[#64748b] hover:text-[#0f172a]"
           >
             Return home instead
           </Link>
