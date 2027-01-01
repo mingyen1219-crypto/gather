@@ -108,6 +108,7 @@ export type Database = {
           music_share_id: number | null
           poll_id: number | null
           prompt_response_id: number | null
+          updated_at?: string | null
           user_id: string
         }
         Insert: {
@@ -119,6 +120,7 @@ export type Database = {
           music_share_id?: number | null
           poll_id?: number | null
           prompt_response_id?: number | null
+          updated_at?: string | null
           user_id: string
         }
         Update: {
@@ -130,6 +132,7 @@ export type Database = {
           music_share_id?: number | null
           poll_id?: number | null
           prompt_response_id?: number | null
+          updated_at?: string | null
           user_id?: string
         }
         Relationships: [
@@ -172,6 +175,7 @@ export type Database = {
           location_label: string | null
           moment_tag: string
           photo_paths: string[]
+          updated_at?: string | null
           user_id: string
         }
         Insert: {
@@ -182,6 +186,7 @@ export type Database = {
           location_label?: string | null
           moment_tag?: string
           photo_paths?: string[]
+          updated_at?: string | null
           user_id: string
         }
         Update: {
@@ -192,6 +197,7 @@ export type Database = {
           location_label?: string | null
           moment_tag?: string
           photo_paths?: string[]
+          updated_at?: string | null
           user_id?: string
         }
         Relationships: [
@@ -220,6 +226,7 @@ export type Database = {
           note: string
           song_url: string | null
           title: string
+          updated_at?: string | null
           user_id: string
           vibe_tag: string
         }
@@ -231,6 +238,7 @@ export type Database = {
           note?: string
           song_url?: string | null
           title: string
+          updated_at?: string | null
           user_id: string
           vibe_tag?: string
         }
@@ -242,6 +250,7 @@ export type Database = {
           note?: string
           song_url?: string | null
           title?: string
+          updated_at?: string | null
           user_id?: string
           vibe_tag?: string
         }

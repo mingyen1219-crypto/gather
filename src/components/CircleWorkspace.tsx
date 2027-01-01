@@ -55,6 +55,7 @@ import {
   MapPin,
   MessageSquareHeart,
   Music,
+  Pencil,
   Plus,
   Send,
   Sparkles,
@@ -153,6 +154,83 @@ export default function CircleWorkspace({
 
   const [localResponses, setLocalResponses] = useState<PromptResponse[]>([]);
   const [deletedResponseIds, setDeletedResponseIds] = useState<number[]>([]);
+
+  // Inline edit state (strictly own posts only)
+  const [editingTarget, setEditingTarget] = useState<{
+    type: "response" | "moment" | "song";
+    id: number;
+  } | null>(null);
+  const [editText, setEditText] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [responseOverrides, setResponseOverrides] = useState<
+    Record<number, { content: string; updated_at: string }>
+  >({});
+  const [momentOverrides, setMomentOverrides] = useState<
+    Record<number, { caption: string; updated_at: string }>
+  >({});
+  const [songOverrides, setSongOverrides] = useState<
+    Record<number, { note: string; updated_at: string }>
+  >({});
+
+  function wasEdited(createdAt: string, updatedAt?: string | null): boolean {
+    if (!updatedAt) return false;
+    return new Date(updatedAt).getTime() - new Date(createdAt).getTime() > 1500;
+  }
+
+  async function handleSavePostEdit() {
+    if (!editingTarget || savingEdit) return;
+    const trimmed = editText.trim();
+    if (!trimmed && editingTarget.type === "response") return;
+    setSavingEdit(true);
+    setEditError(null);
+    const nowIso = new Date().toISOString();
+    try {
+      if (editingTarget.type === "response") {
+        const { error } = await supabase
+          .from("prompt_responses")
+          .update({ content: trimmed })
+          .eq("id", editingTarget.id)
+          .eq("user_id", currentUserId);
+        if (error) throw error;
+        setResponseOverrides((prev) => ({
+          ...prev,
+          [editingTarget.id]: { content: trimmed, updated_at: nowIso },
+        }));
+      } else if (editingTarget.type === "moment") {
+        const { error } = await supabase
+          .from("daily_moments")
+          .update({ caption: trimmed })
+          .eq("id", editingTarget.id)
+          .eq("user_id", currentUserId);
+        if (error) throw error;
+        setMomentOverrides((prev) => ({
+          ...prev,
+          [editingTarget.id]: { caption: trimmed, updated_at: nowIso },
+        }));
+      } else {
+        const { error } = await supabase
+          .from("music_shares")
+          .update({ note: trimmed })
+          .eq("id", editingTarget.id)
+          .eq("user_id", currentUserId);
+        if (error) throw error;
+        setSongOverrides((prev) => ({
+          ...prev,
+          [editingTarget.id]: { note: trimmed, updated_at: nowIso },
+        }));
+      }
+      setEditingTarget(null);
+      setEditText("");
+      router.refresh();
+    } catch (err) {
+      setEditError(
+        err instanceof Error ? err.message : "Could not save your changes"
+      );
+    } finally {
+      setSavingEdit(false);
+    }
+  }
 
   const mergedResponses = (() => {
     const byId = new Map<number, PromptResponse>();
@@ -865,26 +943,90 @@ export default function CircleWorkspace({
                             </div>
                             <p className="text-xs text-[#64748b]">
                               {formatRelativeTime(resp.created_at)}
+                              {wasEdited(
+                                resp.created_at,
+                                responseOverrides[resp.id]?.updated_at ??
+                                  resp.updated_at
+                              ) && (
+                                <span className="italic ml-1.5">(edited)</span>
+                              )}
                             </p>
                           </div>
                         </div>
 
                         {resp.user_id === currentUserId && (
-                          <button
-                            type="button"
-                            title="Delete your response"
-                            onClick={() => handleDeleteResponse(resp.id)}
-                            className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              title="Edit your response"
+                              aria-label="Edit your response"
+                              onClick={() => {
+                                setEditingTarget({
+                                  type: "response",
+                                  id: resp.id,
+                                });
+                                setEditText(
+                                  responseOverrides[resp.id]?.content ??
+                                    resp.content
+                                );
+                                setEditError(null);
+                              }}
+                              className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#2563eb] hover:bg-[#eff6ff] cursor-pointer"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              title="Delete your response"
+                              aria-label="Delete your response"
+                              onClick={() => handleDeleteResponse(resp.id)}
+                              className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         )}
                       </div>
 
-                      {resp.content && (
-                        <p className="mt-4 text-[15px] text-[#1e293b] leading-relaxed whitespace-pre-line">
-                          {resp.content}
-                        </p>
+                      {editingTarget?.type === "response" &&
+                      editingTarget.id === resp.id ? (
+                        <div className="mt-4 space-y-2.5">
+                          <textarea
+                            rows={3}
+                            value={editText}
+                            onChange={(e) => setEditText(e.target.value)}
+                            className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:border-[#2563eb]"
+                          />
+                          {editError && (
+                            <p className="text-xs text-[#A6351E]">{editError}</p>
+                          )}
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={!editText.trim() || savingEdit}
+                              onClick={handleSavePostEdit}
+                              className="px-4 py-1.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                            >
+                              {savingEdit ? "Saving..." : "Save"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingTarget(null);
+                                setEditError(null);
+                              }}
+                              className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-[#64748b] hover:bg-[#e0f2fe] cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        (responseOverrides[resp.id]?.content ?? resp.content) && (
+                          <p className="mt-4 text-[15px] text-[#1e293b] leading-relaxed whitespace-pre-line">
+                            {responseOverrides[resp.id]?.content ?? resp.content}
+                          </p>
+                        )
                       )}
 
                       <PhotoGridWithLightbox
@@ -1113,7 +1255,16 @@ export default function CircleWorkspace({
                           </span>
                         </div>
                         <div className="flex items-center gap-2 text-xs text-[#64748b] mt-0.5">
-                          <span>{formatRelativeTime(moment.created_at)}</span>
+                          <span>
+                            {formatRelativeTime(moment.created_at)}
+                            {wasEdited(
+                              moment.created_at,
+                              momentOverrides[moment.id]?.updated_at ??
+                                moment.updated_at
+                            ) && (
+                              <span className="italic ml-1.5">(edited)</span>
+                            )}
+                          </span>
                           {moment.location_label && (
                             <span className="inline-flex items-center gap-1 text-[#64748b]">
                               · <MapPin className="w-3 h-3" />
@@ -1125,21 +1276,78 @@ export default function CircleWorkspace({
                     </div>
 
                     {moment.user_id === currentUserId && (
-                      <button
-                        type="button"
-                        title="Delete moment"
-                        onClick={() => handleDeleteMoment(moment.id)}
-                        className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          title="Edit moment"
+                          aria-label="Edit moment"
+                          onClick={() => {
+                            setEditingTarget({
+                              type: "moment",
+                              id: moment.id,
+                            });
+                            setEditText(
+                              momentOverrides[moment.id]?.caption ??
+                                moment.caption
+                            );
+                            setEditError(null);
+                          }}
+                          className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#2563eb] hover:bg-[#eff6ff] cursor-pointer"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          title="Delete moment"
+                          aria-label="Delete moment"
+                          onClick={() => handleDeleteMoment(moment.id)}
+                          className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     )}
                   </div>
 
-                  {moment.caption && (
-                    <p className="mt-3.5 text-[15px] text-[#1e293b] leading-relaxed whitespace-pre-line">
-                      {moment.caption}
-                    </p>
+                  {editingTarget?.type === "moment" &&
+                  editingTarget.id === moment.id ? (
+                    <div className="mt-3.5 space-y-2.5">
+                      <textarea
+                        rows={3}
+                        value={editText}
+                        onChange={(e) => setEditText(e.target.value)}
+                        className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:border-[#2563eb]"
+                      />
+                      {editError && (
+                        <p className="text-xs text-[#A6351E]">{editError}</p>
+                      )}
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={savingEdit}
+                          onClick={handleSavePostEdit}
+                          className="px-4 py-1.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          {savingEdit ? "Saving..." : "Save"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingTarget(null);
+                            setEditError(null);
+                          }}
+                          className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-[#64748b] hover:bg-[#e0f2fe] cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    (momentOverrides[moment.id]?.caption ?? moment.caption) && (
+                      <p className="mt-3.5 text-[15px] text-[#1e293b] leading-relaxed whitespace-pre-line">
+                        {momentOverrides[moment.id]?.caption ?? moment.caption}
+                      </p>
+                    )
                   )}
 
                   <PhotoGridWithLightbox
@@ -1327,20 +1535,44 @@ export default function CircleWorkspace({
                         </div>
                         <p className="text-xs text-[#64748b] mt-0.5">
                           shared a song · {formatRelativeTime(song.created_at)}
+                          {wasEdited(
+                            song.created_at,
+                            songOverrides[song.id]?.updated_at ??
+                              song.updated_at
+                          ) && (
+                            <span className="italic ml-1.5">(edited)</span>
+                          )}
                         </p>
                       </div>
                     </div>
 
                     {song.user_id === currentUserId && (
-                      <button
-                        type="button"
-                        title="Delete song"
-                        aria-label="Delete shared song"
-                        onClick={() => handleDeleteSong(song.id)}
-                        className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          title="Edit song note"
+                          aria-label="Edit song note"
+                          onClick={() => {
+                            setEditingTarget({ type: "song", id: song.id });
+                            setEditText(
+                              songOverrides[song.id]?.note ?? song.note
+                            );
+                            setEditError(null);
+                          }}
+                          className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#2563eb] hover:bg-[#eff6ff] cursor-pointer"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          title="Delete song"
+                          aria-label="Delete shared song"
+                          onClick={() => handleDeleteSong(song.id)}
+                          className="p-1.5 rounded-lg text-[#94a3b8] hover:text-[#B4341C] hover:bg-[#FDF0ED] cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     )}
                   </div>
 
@@ -1400,10 +1632,46 @@ export default function CircleWorkspace({
                     </div>
                   )}
 
-                  {song.note && (
-                    <p className="mt-3.5 text-[15px] text-[#1e293b] leading-relaxed whitespace-pre-line">
-                      {song.note}
-                    </p>
+                  {editingTarget?.type === "song" &&
+                  editingTarget.id === song.id ? (
+                    <div className="mt-3.5 space-y-2.5">
+                      <textarea
+                        rows={2}
+                        value={editText}
+                        onChange={(e) => setEditText(e.target.value)}
+                        placeholder="Add a note about why you love this song..."
+                        className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] text-sm text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:border-[#2563eb]"
+                      />
+                      {editError && (
+                        <p className="text-xs text-[#A6351E]">{editError}</p>
+                      )}
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={savingEdit}
+                          onClick={handleSavePostEdit}
+                          className="px-4 py-1.5 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          {savingEdit ? "Saving..." : "Save"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingTarget(null);
+                            setEditError(null);
+                          }}
+                          className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-[#64748b] hover:bg-[#e0f2fe] cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    (songOverrides[song.id]?.note ?? song.note) && (
+                      <p className="mt-3.5 text-[15px] text-[#1e293b] leading-relaxed whitespace-pre-line">
+                        {songOverrides[song.id]?.note ?? song.note}
+                      </p>
+                    )
                   )}
 
                   <FeedItemInteractions

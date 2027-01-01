@@ -10,7 +10,12 @@ import {
   formatRelativeTime,
   getInitials,
 } from "@/lib/themes";
-import { MessageCircle, Send, SmilePlus, Trash2, X } from "lucide-react";
+import { MessageCircle, Pencil, Send, SmilePlus, Trash2, X } from "lucide-react";
+
+function wasEdited(createdAt: string, updatedAt?: string | null): boolean {
+  if (!updatedAt) return false;
+  return new Date(updatedAt).getTime() - new Date(createdAt).getTime() > 1500;
+}
 
 export function PhotoGridWithLightbox({
   photoPaths,
@@ -104,6 +109,13 @@ export function FeedItemInteractions({
   const [commentText, setCommentText] = useState("");
   const [submittingComment, setSubmittingComment] = useState(false);
   const [busyEmoji, setBusyEmoji] = useState<string | null>(null);
+  const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
+  const [editCommentText, setEditCommentText] = useState("");
+  const [savingCommentEdit, setSavingCommentEdit] = useState(false);
+  const [editCommentError, setEditCommentError] = useState<string | null>(null);
+  const [editedCommentOverrides, setEditedCommentOverrides] = useState<
+    Record<number, { content: string; updated_at: string }>
+  >({});
 
   // Group reactions by emoji
   const groupedReactions = reactions.reduce<
@@ -172,8 +184,49 @@ export function FeedItemInteractions({
   }
 
   async function handleDeleteComment(commentId: number) {
-    await supabase.from("comments").delete().eq("id", commentId);
+    await supabase
+      .from("comments")
+      .delete()
+      .eq("id", commentId)
+      .eq("user_id", currentUserId);
     router.refresh();
+  }
+
+  function startEditComment(comment: CommentRow) {
+    if (comment.user_id !== currentUserId) return;
+    const override = editedCommentOverrides[comment.id];
+    setEditingCommentId(comment.id);
+    setEditCommentText(override?.content ?? comment.content);
+    setEditCommentError(null);
+  }
+
+  async function handleSaveCommentEdit(commentId: number) {
+    const trimmed = editCommentText.trim();
+    if (!trimmed || savingCommentEdit) return;
+    setSavingCommentEdit(true);
+    setEditCommentError(null);
+    try {
+      const { error } = await supabase
+        .from("comments")
+        .update({ content: trimmed })
+        .eq("id", commentId)
+        .eq("user_id", currentUserId);
+      if (error) throw error;
+
+      setEditedCommentOverrides((prev) => ({
+        ...prev,
+        [commentId]: { content: trimmed, updated_at: new Date().toISOString() },
+      }));
+      setEditingCommentId(null);
+      setEditCommentText("");
+      router.refresh();
+    } catch (err) {
+      setEditCommentError(
+        err instanceof Error ? err.message : "Could not save reply edit"
+      );
+    } finally {
+      setSavingCommentEdit(false);
+    }
   }
 
   return (
@@ -250,37 +303,97 @@ export function FeedItemInteractions({
             const colorClass =
               AVATAR_COLORS[author?.avatar_color || "amber"] ||
               AVATAR_COLORS.amber;
+            const override = editedCommentOverrides[comment.id];
+            const displayContent = override?.content ?? comment.content;
+            const displayUpdatedAt = override?.updated_at ?? comment.updated_at;
+            const isEditing = editingCommentId === comment.id;
+            const isOwn = comment.user_id === currentUserId;
 
             return (
               <div
                 key={comment.id}
                 className="flex items-start justify-between gap-2 bg-[#f0f9ff] rounded-2xl px-3.5 py-2.5"
               >
-                <div className="flex items-start gap-2.5 min-w-0">
+                <div className="flex items-start gap-2.5 min-w-0 flex-1">
                   <div
                     className={`w-6 h-6 rounded-full ${colorClass} text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5`}
                   >
                     {getInitials(authorName)}
                   </div>
-                  <div className="text-xs leading-relaxed min-w-0">
-                    <span className="font-semibold text-[#0f172a] mr-1.5">
-                      {authorName}
-                    </span>
-                    <span className="text-[#334155]">{comment.content}</span>
-                    <span className="text-[11px] text-[#94a3b8] ml-2">
-                      {formatRelativeTime(comment.created_at)}
-                    </span>
+                  <div className="text-xs leading-relaxed min-w-0 flex-1">
+                    {isEditing ? (
+                      <div className="space-y-2">
+                        <textarea
+                          rows={2}
+                          value={editCommentText}
+                          onChange={(e) => setEditCommentText(e.target.value)}
+                          className="w-full px-3 py-1.5 rounded-xl border border-[#cbd5e1] bg-white text-xs text-[#0f172a] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:border-[#2563eb]"
+                        />
+                        {editCommentError && (
+                          <p className="text-[11px] text-[#A6351E]">
+                            {editCommentError}
+                          </p>
+                        )}
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={!editCommentText.trim() || savingCommentEdit}
+                            onClick={() => handleSaveCommentEdit(comment.id)}
+                            className="px-3 py-1 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] disabled:opacity-50 text-white text-[11px] font-semibold cursor-pointer"
+                          >
+                            {savingCommentEdit ? "Saving..." : "Save"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingCommentId(null);
+                              setEditCommentError(null);
+                            }}
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-[#64748b] hover:bg-[#dbeafe] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <span className="font-semibold text-[#0f172a] mr-1.5">
+                          {authorName}
+                        </span>
+                        <span className="text-[#334155] whitespace-pre-line">
+                          {displayContent}
+                        </span>
+                        <span className="text-[11px] text-[#94a3b8] ml-2">
+                          {formatRelativeTime(comment.created_at)}
+                          {wasEdited(comment.created_at, displayUpdatedAt) && (
+                            <span className="italic ml-1">(edited)</span>
+                          )}
+                        </span>
+                      </>
+                    )}
                   </div>
                 </div>
-                {comment.user_id === currentUserId && (
-                  <button
-                    type="button"
-                    title="Delete reply"
-                    onClick={() => handleDeleteComment(comment.id)}
-                    className="text-[#94a3b8] hover:text-[#B4341C] p-1 shrink-0 cursor-pointer"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </button>
+                {isOwn && !isEditing && (
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <button
+                      type="button"
+                      title="Edit reply"
+                      aria-label="Edit reply"
+                      onClick={() => startEditComment(comment)}
+                      className="text-[#94a3b8] hover:text-[#2563eb] p-1 cursor-pointer"
+                    >
+                      <Pencil className="w-3 h-3" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Delete reply"
+                      aria-label="Delete reply"
+                      onClick={() => handleDeleteComment(comment.id)}
+                      className="text-[#94a3b8] hover:text-[#B4341C] p-1 cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
                 )}
               </div>
             );
