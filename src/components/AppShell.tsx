@@ -11,6 +11,7 @@ import {
   EditProfileModal,
   JoinByCodeModal,
 } from "@/components/CircleModals";
+import { SeasonSwitcher } from "@/components/SeasonalBackground";
 import {
   Home,
   LogOut,
@@ -192,7 +193,7 @@ export default function AppShell({
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm transition ${
                     active
-                      ? "bg-[#F3E3D8] text-[#8E3818] font-semibold border border-[#E5C7B4]"
+                      ? "bg-[#dbeafe] text-[#1e40af] font-semibold border border-[#93c5fd]"
                       : "text-[#334155] hover:bg-[#e0f2fe] font-medium"
                   }`}
                 >
@@ -236,11 +237,13 @@ export default function AppShell({
         </div>
       </div>
 
-      {/* Bottom Demo Switcher & Sign Out */}
-      <div className="pt-4 border-t border-[#cbd5e1] space-y-3">
+      {/* Bottom Season Switcher, Demo Switcher & Sign Out */}
+      <div className="pt-4 border-t border-[#cbd5e1] space-y-2.5">
+        <SeasonSwitcher />
+
         {isDemoUser && (
-          <div className="p-3 rounded-2xl bg-[#F2EBE1] border border-[#E3D8C8]">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8C4623]">
+          <div className="p-3 rounded-2xl bg-[#eff6ff] border border-[#bfdbfe]">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1e40af]">
               <Users className="w-3.5 h-3.5" />
               <span>Demo Perspective</span>
             </div>

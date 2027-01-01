@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { SeasonalProvider } from "@/components/SeasonalBackground";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -31,8 +32,8 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${fraunces.variable} ${jakarta.variable} h-full antialiased`}
     >
-      <body className="min-h-full gather-animated-bg text-[#0f172a] selection:bg-[#bfdbfe] selection:text-[#0f172a]">
-        {children}
+      <body className="min-h-full text-[#0f172a] selection:bg-[#bfdbfe] selection:text-[#0f172a]">
+        <SeasonalProvider>{children}</SeasonalProvider>
       </body>
     </html>
   );
