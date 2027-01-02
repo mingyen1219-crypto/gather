@@ -102,21 +102,49 @@ export default async function ProfilePage({
     );
   }
 
-  // Strictly restrict to circles shared with the logged-in viewer
+  // Strictly restrict to circles shared with the logged-in viewer,
+  // and respect each user's show_on_profile toggle
   let sharedCircles = myCircles;
-  if (!isOwnProfile && myCircles.length > 0) {
+  let visibleProfileCircles = myCircles;
+  const hiddenCircleIds: number[] = [];
+
+  if (myCircles.length > 0) {
+    const myCircleIds = myCircles.map((c) => c.id);
     const { data: targetMemberships } = await supabase
       .from("circle_members")
       .select("circle_id")
       .eq("user_id", targetProfile.id)
-      .in(
-        "circle_id",
-        myCircles.map((c) => c.id)
+      .in("circle_id", myCircleIds);
+
+    if (!isOwnProfile) {
+      const sharedIdSet = new Set(
+        (targetMemberships || []).map((m) => m.circle_id)
       );
-    const sharedIdSet = new Set(
-      (targetMemberships || []).map((m) => m.circle_id)
-    );
-    sharedCircles = myCircles.filter((c) => sharedIdSet.has(c.id));
+      sharedCircles = myCircles.filter((c) => sharedIdSet.has(c.id));
+    }
+
+    // Load show_on_profile independently so missing column falls back cleanly to visible
+    const { data: visRows, error: visErr } = await supabase
+      .from("circle_members")
+      .select("circle_id, show_on_profile")
+      .eq("user_id", targetProfile.id)
+      .in("circle_id", sharedCircles.map((c) => c.id));
+
+    if (!visErr && visRows) {
+      for (const row of visRows as {
+        circle_id: number;
+        show_on_profile?: boolean | null;
+      }[]) {
+        if (row.show_on_profile === false) {
+          hiddenCircleIds.push(row.circle_id);
+        }
+      }
+    }
+
+    const hiddenSet = new Set(hiddenCircleIds);
+    visibleProfileCircles = isOwnProfile
+      ? sharedCircles
+      : sharedCircles.filter((c) => !hiddenSet.has(c.id));
   }
 
   const sharedCircleIds = sharedCircles.map((c) => c.id);
@@ -236,7 +264,8 @@ export default async function ProfilePage({
       <ProfileViewClient
         profile={targetProfile}
         isOwnProfile={isOwnProfile}
-        sharedCircles={sharedCircles}
+        sharedCircles={visibleProfileCircles}
+        hiddenCircleIds={hiddenCircleIds}
         streak={streak}
         feedItems={feedItems}
         signedUrls={signedUrls}

@@ -794,11 +794,28 @@ export function EditProfileModal({
   const [avatarUrl, setAvatarUrl] = useState<string | null>(
     profile.avatar_url || null
   );
+  const [hashtags, setHashtags] = useState<string[]>(
+    Array.isArray(profile.hashtags) ? profile.hashtags : []
+  );
+  const [tagInput, setTagInput] = useState("");
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   if (!open) return null;
+
+  function handleAddTag() {
+    const cleaned = tagInput
+      .trim()
+      .replace(/^#+/, "")
+      .replace(/\s+/g, "-")
+      .toLowerCase();
+    if (!cleaned || hashtags.length >= 5) return;
+    if (!hashtags.includes(cleaned)) {
+      setHashtags((prev) => [...prev, cleaned]);
+    }
+    setTagInput("");
+  }
 
   async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -843,9 +860,23 @@ export function EditProfileModal({
           bio: bio.trim(),
           avatar_color: avatarColor,
           avatar_url: avatarUrl,
+          hashtags,
         })
         .eq("id", profile.id);
-      if (error) throw error;
+      if (error) {
+        // Fallback if hashtags column migration hasn't been run yet
+        const { error: fallbackErr } = await supabase
+          .from("profiles")
+          .update({
+            display_name: displayName.trim(),
+            current_status: currentStatus.trim(),
+            bio: bio.trim(),
+            avatar_color: avatarColor,
+            avatar_url: avatarUrl,
+          })
+          .eq("id", profile.id);
+        if (fallbackErr) throw fallbackErr;
+      }
       onClose();
       router.refresh();
     } catch (err) {
@@ -987,6 +1018,64 @@ export function EditProfileModal({
               placeholder="A tiny note about you..."
               className="w-full px-4 py-2.5 rounded-xl border border-[#cbd5e1] bg-white text-sm"
             />
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#475569]">
+                {t("profile.dailyTags")}
+              </label>
+              <span className="text-[11px] text-[#64748b]">
+                {hashtags.length}/5 · {t("profile.tagLimit")}
+              </span>
+            </div>
+            {hashtags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mb-2">
+                {hashtags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#eff6ff] border border-[#bfdbfe] text-[#1e40af] text-xs font-semibold"
+                  >
+                    <span>#{tag}</span>
+                    <button
+                      type="button"
+                      aria-label={`Remove tag ${tag}`}
+                      onClick={() =>
+                        setHashtags((prev) => prev.filter((t) => t !== tag))
+                      }
+                      className="hover:text-[#B4341C] cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                maxLength={24}
+                disabled={hashtags.length >= 5}
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleAddTag();
+                  }
+                }}
+                placeholder={t("profile.addTagPlaceholder")}
+                className="flex-1 px-3.5 py-2 rounded-xl border border-[#cbd5e1] bg-white text-sm disabled:opacity-50"
+              />
+              <button
+                type="button"
+                disabled={hashtags.length >= 5 || !tagInput.trim()}
+                onClick={handleAddTag}
+                className="px-3.5 py-2 rounded-xl bg-[#e0f2fe] hover:bg-[#dbeafe] disabled:opacity-45 text-[#1e40af] text-xs font-semibold cursor-pointer shrink-0"
+              >
+                {t("profile.addTag")}
+              </button>
+            </div>
           </div>
 
           <div>

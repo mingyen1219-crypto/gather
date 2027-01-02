@@ -19,6 +19,7 @@ export type Database = {
           is_pinned?: boolean | null
           joined_at: string
           role: string
+          show_on_profile?: boolean | null
           sort_order?: number | null
           user_id: string
         }
@@ -28,6 +29,7 @@ export type Database = {
           is_pinned?: boolean | null
           joined_at?: string
           role?: string
+          show_on_profile?: boolean | null
           sort_order?: number | null
           user_id: string
         }
@@ -37,6 +39,7 @@ export type Database = {
           is_pinned?: boolean | null
           joined_at?: string
           role?: string
+          show_on_profile?: boolean | null
           sort_order?: number | null
           user_id?: string
         }
@@ -367,6 +370,7 @@ export type Database = {
           created_at: string
           current_status: string
           display_name: string
+          hashtags?: string[] | null
           id: string
           preferred_language?: string | null
           updated_at: string
@@ -379,6 +383,7 @@ export type Database = {
           created_at?: string
           current_status?: string
           display_name: string
+          hashtags?: string[] | null
           id: string
           preferred_language?: string | null
           updated_at?: string
@@ -391,6 +396,7 @@ export type Database = {
           created_at?: string
           current_status?: string
           display_name?: string
+          hashtags?: string[] | null
           id?: string
           preferred_language?: string | null
           updated_at?: string
@@ -708,6 +714,10 @@ export type Database = {
       }
       set_circle_pinned: {
         Args: { p_circle_id: number; p_is_pinned: boolean }
+        Returns: undefined
+      }
+      set_circle_show_on_profile: {
+        Args: { p_circle_id: number; p_show: boolean }
         Returns: undefined
       }
       set_circle_cover_image: {

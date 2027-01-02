@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 import type { Circle, Profile } from "@/lib/database.types";
 import { formatRelativeTime, getSafeSongUrl } from "@/lib/themes";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -14,6 +16,8 @@ import {
   Camera,
   Disc3,
   ExternalLink,
+  Eye,
+  EyeOff,
   MessageSquareHeart,
   Music,
   Pencil,
@@ -60,6 +64,7 @@ export default function ProfileViewClient({
   profile,
   isOwnProfile,
   sharedCircles,
+  hiddenCircleIds = [],
   streak,
   feedItems,
   signedUrls,
@@ -67,15 +72,49 @@ export default function ProfileViewClient({
   profile: Profile;
   isOwnProfile: boolean;
   sharedCircles: Circle[];
+  hiddenCircleIds?: number[];
   streak: number;
   feedItems: ProfileFeedItem[];
   signedUrls: Record<string, string>;
 }) {
+  const router = useRouter();
+  const supabase = createClient();
   const { t } = useLanguage();
   const [filter, setFilter] = useState<"all" | "answer" | "moment" | "music">(
     "all"
   );
   const [editOpen, setEditOpen] = useState(false);
+  const [localHiddenIds, setLocalHiddenIds] = useState<number[]>(hiddenCircleIds);
+
+  const hashtags = Array.isArray(profile.hashtags) ? profile.hashtags : [];
+
+  async function handleToggleCircleVisibility(circleId: number) {
+    const currentlyHidden = localHiddenIds.includes(circleId);
+    const nextShow = currentlyHidden;
+    setLocalHiddenIds((prev) =>
+      nextShow ? prev.filter((id) => id !== circleId) : [...prev, circleId]
+    );
+    try {
+      const { error } = await supabase.rpc("set_circle_show_on_profile", {
+        p_circle_id: circleId,
+        p_show: nextShow,
+      });
+      if (error) {
+        const { error: directErr } = await supabase
+          .from("circle_members")
+          .update({ show_on_profile: nextShow })
+          .eq("circle_id", circleId)
+          .eq("user_id", profile.id);
+        if (directErr) {
+          console.error("Could not update circle visibility:", directErr.message);
+          return;
+        }
+      }
+      router.refresh();
+    } catch (err) {
+      console.error("Error updating circle visibility:", err);
+    }
+  }
 
   const memberSince = new Date(profile.created_at).toLocaleDateString("en-US", {
     month: "short",
@@ -129,6 +168,18 @@ export default function ProfileViewClient({
                   {profile.bio}
                 </p>
               )}
+              {hashtags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-3">
+                  {hashtags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#e0f2fe] border border-[#bae6fd] text-[#0369a1] text-xs font-semibold"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -149,7 +200,7 @@ export default function ProfileViewClient({
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f8fafc] border border-[#e2e8f0] text-xs font-medium text-[#475569]">
             <Calendar className="w-3.5 h-3.5 text-[#2563eb]" />
             <span>
-              {t("profile.memberSince")} {memberSince}
+              {t("profile.joined")} {memberSince}
             </span>
           </span>
 
@@ -171,19 +222,60 @@ export default function ProfileViewClient({
           )}
         </div>
 
-        {/* Shared Circles Pills */}
+        {/* Shared Circles Pills (with self-managed show/hide toggle) */}
         {sharedCircles.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {sharedCircles.map((c) => (
-              <Link
-                key={c.id}
-                href={`/circles/${c.id}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-[#eff6ff] border border-[#dbeafe] text-xs font-semibold text-[#0f172a] transition"
-              >
-                <span>{c.emoji}</span>
-                <span>{c.name}</span>
-              </Link>
-            ))}
+          <div className="mt-4 space-y-2">
+            {isOwnProfile && (
+              <p className="text-[11px] text-[#64748b]">
+                {t("profile.toggleVisibilityHint")}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {sharedCircles.map((c) => {
+                const isHidden = localHiddenIds.includes(c.id);
+                return (
+                  <div
+                    key={c.id}
+                    className={`inline-flex items-center rounded-full border text-xs font-semibold transition ${
+                      isHidden
+                        ? "bg-[#f8fafc] border-dashed border-[#cbd5e1] text-[#94a3b8]"
+                        : "bg-white border-[#dbeafe] text-[#0f172a]"
+                    }`}
+                  >
+                    <Link
+                      href={`/circles/${c.id}`}
+                      className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 hover:text-[#2563eb]"
+                    >
+                      <span>{c.emoji}</span>
+                      <span>{c.name}</span>
+                    </Link>
+                    {isOwnProfile && (
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleCircleVisibility(c.id)}
+                        title={
+                          isHidden
+                            ? t("profile.hiddenOnProfile")
+                            : t("profile.showOnProfile")
+                        }
+                        aria-label={
+                          isHidden
+                            ? t("profile.hiddenOnProfile")
+                            : t("profile.showOnProfile")
+                        }
+                        className="pr-2.5 pl-1 py-1.5 text-[#64748b] hover:text-[#2563eb] cursor-pointer"
+                      >
+                        {isHidden ? (
+                          <EyeOff className="w-3.5 h-3.5" />
+                        ) : (
+                          <Eye className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
       </section>
