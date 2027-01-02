@@ -24,6 +24,7 @@ import {
   MOOD_OPTIONS,
   MUSIC_VIBE_TAGS,
   PROMPT_CATEGORIES,
+  computeWeeklyStreak,
   getPromptCategoryInfo,
   formatRelativeTime,
   getInitials,
@@ -630,6 +631,18 @@ export default function CircleWorkspace({
     archivedPrompts.length + (activePrompt ? 1 : 0) + 1;
   const coverUrl = getSafeCoverUrl(circle.cover_image_url);
 
+  const allPromptsNewestFirst = [
+    ...(activePrompt ? [activePrompt] : []),
+    ...archivedPrompts,
+  ].sort(
+    (a, b) =>
+      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
+  const weeklyStreak = computeWeeklyStreak(
+    allPromptsNewestFirst,
+    new Set(mergedResponses.map((r) => r.prompt_id))
+  );
+
   return (
     <div className="w-full max-w-4xl mx-auto px-3 sm:px-7 py-5 sm:py-9 overflow-x-hidden">
       {/* Circle Header Hero Card */}
@@ -711,6 +724,16 @@ export default function CircleWorkspace({
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748b] shrink-0">
             In This Circle ({members.length})
           </span>
+          {weeklyStreak >= 1 && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#fef3c7] border border-[#fde68a] text-[#92400e] text-[11px] font-bold shrink-0">
+              <span>🔥</span>
+              <span>
+                {weeklyStreak === 1
+                  ? t("streak.single")
+                  : t("streak.plural").replace("{n}", String(weeklyStreak))}
+              </span>
+            </span>
+          )}
           <div className="flex items-center gap-2.5">
             {members.map((m) => {
               const p = profilesById[m.user_id];

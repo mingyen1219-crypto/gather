@@ -478,3 +478,33 @@ export async function uploadUserAvatar(
   const { data } = supabase.storage.from("avatars").getPublicUrl(path);
   return data.publicUrl;
 }
+
+/**
+ * Counts consecutive weekly prompts (newest first) with at least 1 answer.
+ * If the newest active prompt hasn't been answered yet, checks from the previous
+ * prompt so a freshly posted question doesn't prematurely hide the streak.
+ */
+export function computeWeeklyStreak(
+  promptsNewestFirst: { id: number }[],
+  answeredPromptIds: Set<number>
+): number {
+  if (promptsNewestFirst.length === 0) return 0;
+
+  let startIndex = 0;
+  if (
+    !answeredPromptIds.has(promptsNewestFirst[0].id) &&
+    promptsNewestFirst.length > 1
+  ) {
+    startIndex = 1;
+  }
+
+  let streak = 0;
+  for (let i = startIndex; i < promptsNewestFirst.length; i++) {
+    if (answeredPromptIds.has(promptsNewestFirst[i].id)) {
+      streak += 1;
+    } else {
+      break;
+    }
+  }
+  return streak;
+}

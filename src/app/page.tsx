@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, WeeklyPrompt } from "@/lib/database.types";
+import { computeWeeklyStreak } from "@/lib/themes";
 import AppShell from "@/components/AppShell";
 import HomeOverviewClient from "@/components/HomeOverviewClient";
 
@@ -113,6 +114,7 @@ export default async function HomePage() {
 
   const activePromptsByCircle: Record<number, WeeklyPrompt | undefined> = {};
   const memberCountsByCircle: Record<number, number> = {};
+  const streaksByCircle: Record<number, number> = {};
   const profilesById: Record<string, Profile> = { [profile.id]: profile };
   let recentMoments: {
     id: number;
@@ -129,7 +131,8 @@ export default async function HomePage() {
 
   if (circleIds.length > 0) {
     const [
-      { data: activePrompts },
+      { data: allPrompts },
+      { data: allResponseRefs },
       { data: allMembers },
       { data: momentsData },
       { data: visibleProfiles },
@@ -138,8 +141,11 @@ export default async function HomePage() {
         .from("weekly_prompts")
         .select("*")
         .in("circle_id", circleIds)
-        .eq("is_active", true)
         .order("created_at", { ascending: false }),
+      supabase
+        .from("prompt_responses")
+        .select("prompt_id, circle_id")
+        .in("circle_id", circleIds),
       supabase
         .from("circle_members")
         .select("circle_id, user_id")
@@ -157,10 +163,23 @@ export default async function HomePage() {
       profilesById[p.id] = p;
     }
 
-    for (const wp of activePrompts || []) {
-      if (!activePromptsByCircle[wp.circle_id]) {
+    const promptsByCircle: Record<number, WeeklyPrompt[]> = {};
+    for (const wp of allPrompts || []) {
+      if (!promptsByCircle[wp.circle_id]) promptsByCircle[wp.circle_id] = [];
+      promptsByCircle[wp.circle_id].push(wp);
+      if (wp.is_active && !activePromptsByCircle[wp.circle_id]) {
         activePromptsByCircle[wp.circle_id] = wp;
       }
+    }
+
+    const answeredPromptIds = new Set(
+      (allResponseRefs || []).map((r) => r.prompt_id)
+    );
+    for (const cid of circleIds) {
+      streaksByCircle[cid] = computeWeeklyStreak(
+        promptsByCircle[cid] || [],
+        answeredPromptIds
+      );
     }
 
     for (const m of allMembers || []) {
@@ -194,6 +213,7 @@ export default async function HomePage() {
         pinnedCircleIds={pinnedCircleIds}
         activePromptsByCircle={activePromptsByCircle}
         memberCountsByCircle={memberCountsByCircle}
+        streaksByCircle={streaksByCircle}
         recentMoments={recentMoments}
         profilesById={profilesById}
         promptLibrary={promptLibrary}

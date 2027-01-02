@@ -44,6 +44,7 @@ export default function HomeOverviewClient({
   pinnedCircleIds = [],
   activePromptsByCircle,
   memberCountsByCircle,
+  streaksByCircle = {},
   recentMoments,
   profilesById,
   promptLibrary,
@@ -53,6 +54,7 @@ export default function HomeOverviewClient({
   pinnedCircleIds?: number[];
   activePromptsByCircle: Record<number, WeeklyPrompt | undefined>;
   memberCountsByCircle: Record<number, number>;
+  streaksByCircle?: Record<number, number>;
   recentMoments: (DailyMoment & { circleName: string; circleEmoji: string })[];
   profilesById: Record<string, Profile>;
   promptLibrary: PromptLibraryItem[];
@@ -241,6 +243,7 @@ export default function HomeOverviewClient({
               CIRCLE_THEMES[circle.cover_theme] || CIRCLE_THEMES.terracotta;
             const prompt = activePromptsByCircle[circle.id];
             const memberCount = memberCountsByCircle[circle.id] || 1;
+            const streak = streaksByCircle[circle.id] || 0;
             const coverUrl = getSafeCoverUrl(circle.cover_image_url);
             const isPinned = pinnedIds.includes(circle.id);
             const isDragging = draggedId === circle.id;
@@ -444,6 +447,19 @@ export default function HomeOverviewClient({
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#dbeafe] text-[#1e40af] text-[10px] font-bold uppercase tracking-wider">
                           <Pin className="w-2.5 h-2.5 fill-[#1e40af]" />
                           <span>{t("home.pinned")}</span>
+                        </span>
+                      )}
+                      {streak >= 1 && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fef3c7] border border-[#fde68a] text-[#92400e] text-[10px] font-bold">
+                          <span>🔥</span>
+                          <span>
+                            {streak === 1
+                              ? t("streak.single")
+                              : t("streak.plural").replace(
+                                  "{n}",
+                                  String(streak)
+                                )}
+                          </span>
                         </span>
                       )}
                     </span>
