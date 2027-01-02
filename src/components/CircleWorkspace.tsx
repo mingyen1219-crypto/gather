@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type {
@@ -765,9 +766,10 @@ export default function CircleWorkspace({
                   : t("streak.plural").replace("{n}", String(memberStreak));
 
               return (
-                <div
+                <Link
                   key={m.user_id}
-                  className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-white/80 shrink-0"
+                  href={`/profile/${m.user_id}`}
+                  className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/90 hover:bg-[#eff6ff] hover:border-[#93c5fd] backdrop-blur-sm border border-white/80 shrink-0 transition"
                 >
                   <UserAvatar
                     name={name}
@@ -801,7 +803,7 @@ export default function CircleWorkspace({
                       · {p.current_status}
                     </span>
                   )}
-                </div>
+                </Link>
               );
             })}
           </div>

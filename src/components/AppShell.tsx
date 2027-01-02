@@ -125,7 +125,11 @@ export default function AppShell({
         {/* Signed-in User Card */}
         <div className="mt-6 p-3.5 rounded-2xl bg-white/90 backdrop-blur-sm border border-white/80 shadow-2xs">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
+            <Link
+              href={`/profile/${profile.id}`}
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2.5 min-w-0 flex-1 group"
+            >
               <UserAvatar
                 name={profile.display_name}
                 avatarColor={profile.avatar_color}
@@ -134,14 +138,14 @@ export default function AppShell({
                 textClass="text-xs"
               />
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#0f172a] truncate">
+                <p className="text-sm font-semibold text-[#0f172a] group-hover:text-[#2563eb] transition truncate">
                   {profile.display_name}
                 </p>
                 <p className="text-xs text-[#64748b] truncate">
                   {profile.current_status || t("nav.setStatus")}
                 </p>
               </div>
-            </div>
+            </Link>
             <button
               type="button"
               title="Edit your profile & status"
