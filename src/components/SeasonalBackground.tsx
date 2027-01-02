@@ -14,6 +14,7 @@ export type SeasonPref =
   | "golden_hour"
   | "candlelight"
   | "fireflies"
+  | "nature"
   | "off";
 
 export type ActiveSeason = Exclude<SeasonPref, "auto">;
@@ -47,6 +48,7 @@ const VALID_PREFS: SeasonPref[] = [
   "golden_hour",
   "candlelight",
   "fireflies",
+  "nature",
   "off",
 ];
 
@@ -61,6 +63,7 @@ const THEME_OPTIONS: { value: SeasonPref; labelKey: string; emoji: string }[] = 
   { value: "golden_hour", labelKey: "theme.golden_hour", emoji: "🌇" },
   { value: "candlelight", labelKey: "theme.candlelight", emoji: "🕯️" },
   { value: "fireflies", labelKey: "theme.fireflies", emoji: "✨" },
+  { value: "nature", labelKey: "theme.nature", emoji: "🌿" },
   { value: "off", labelKey: "season.off", emoji: "⏸️" },
 ];
 
@@ -101,22 +104,26 @@ const SNOWFLAKES = [
 ];
 
 const RAINDROPS = [
-  { left: "4%", height: 22, duration: "1.6s", delay: "-0.2s", opacity: 0.4 },
-  { left: "11%", height: 16, duration: "1.9s", delay: "-1.1s", opacity: 0.3 },
-  { left: "18%", height: 26, duration: "1.5s", delay: "-0.6s", opacity: 0.38 },
-  { left: "26%", height: 18, duration: "2.1s", delay: "-1.4s", opacity: 0.32 },
-  { left: "34%", height: 24, duration: "1.7s", delay: "-0.8s", opacity: 0.36 },
-  { left: "42%", height: 18, duration: "2.0s", delay: "-1.7s", opacity: 0.28 },
-  { left: "50%", height: 28, duration: "1.45s", delay: "-0.3s", opacity: 0.42 },
-  { left: "57%", height: 20, duration: "1.85s", delay: "-1.2s", opacity: 0.32 },
-  { left: "65%", height: 24, duration: "1.65s", delay: "-0.9s", opacity: 0.36 },
-  { left: "73%", height: 17, duration: "2.2s", delay: "-1.5s", opacity: 0.28 },
-  { left: "80%", height: 26, duration: "1.55s", delay: "-0.5s", opacity: 0.4 },
-  { left: "88%", height: 19, duration: "1.95s", delay: "-1.3s", opacity: 0.3 },
-  { left: "95%", height: 23, duration: "1.75s", delay: "-0.7s", opacity: 0.35 },
-  { left: "22%", height: 15, duration: "2.3s", delay: "-1.9s", opacity: 0.25 },
-  { left: "61%", height: 20, duration: "2.05s", delay: "-0.4s", opacity: 0.3 },
-  { left: "84%", height: 16, duration: "2.25s", delay: "-1.8s", opacity: 0.26 },
+  { left: "4%", height: 34, duration: "1.35s", delay: "-0.2s", opacity: 0.72 },
+  { left: "10%", height: 26, duration: "1.65s", delay: "-1.1s", opacity: 0.58 },
+  { left: "16%", height: 40, duration: "1.25s", delay: "-0.6s", opacity: 0.68 },
+  { left: "22%", height: 28, duration: "1.8s", delay: "-1.4s", opacity: 0.55 },
+  { left: "28%", height: 36, duration: "1.45s", delay: "-0.8s", opacity: 0.66 },
+  { left: "34%", height: 26, duration: "1.7s", delay: "-1.7s", opacity: 0.54 },
+  { left: "40%", height: 42, duration: "1.2s", delay: "-0.3s", opacity: 0.74 },
+  { left: "46%", height: 30, duration: "1.55s", delay: "-1.2s", opacity: 0.6 },
+  { left: "52%", height: 38, duration: "1.4s", delay: "-0.9s", opacity: 0.68 },
+  { left: "58%", height: 26, duration: "1.85s", delay: "-1.5s", opacity: 0.52 },
+  { left: "64%", height: 40, duration: "1.3s", delay: "-0.5s", opacity: 0.7 },
+  { left: "70%", height: 30, duration: "1.6s", delay: "-1.3s", opacity: 0.58 },
+  { left: "76%", height: 36, duration: "1.5s", delay: "-0.7s", opacity: 0.64 },
+  { left: "82%", height: 28, duration: "1.9s", delay: "-1.9s", opacity: 0.52 },
+  { left: "88%", height: 34, duration: "1.42s", delay: "-0.4s", opacity: 0.66 },
+  { left: "94%", height: 26, duration: "1.75s", delay: "-1.8s", opacity: 0.54 },
+  { left: "13%", height: 32, duration: "1.6s", delay: "-0.9s", opacity: 0.6 },
+  { left: "37%", height: 30, duration: "1.5s", delay: "-1.1s", opacity: 0.56 },
+  { left: "61%", height: 34, duration: "1.48s", delay: "-0.6s", opacity: 0.62 },
+  { left: "85%", height: 30, duration: "1.62s", delay: "-1.3s", opacity: 0.58 },
 ];
 
 const SUN_MOTES = [
@@ -131,29 +138,43 @@ const SUN_MOTES = [
 ];
 
 const PETALS = [
-  { left: "8%", width: 9, height: 6, duration: "20s", delay: "-3s", drift: "65px", color: "rgba(251, 207, 232, 0.78)" },
-  { left: "19%", width: 8, height: 5, duration: "24s", delay: "-12s", drift: "80px", color: "rgba(254, 215, 170, 0.7)" },
-  { left: "31%", width: 10, height: 6, duration: "22s", delay: "-6s", drift: "70px", color: "rgba(252, 231, 243, 0.85)" },
-  { left: "44%", width: 8, height: 5, duration: "26s", delay: "-18s", drift: "90px", color: "rgba(253, 186, 116, 0.55)" },
-  { left: "56%", width: 9, height: 6, duration: "21s", delay: "-9s", drift: "60px", color: "rgba(249, 168, 212, 0.62)" },
-  { left: "67%", width: 7, height: 5, duration: "25s", delay: "-15s", drift: "75px", color: "rgba(254, 215, 170, 0.68)" },
-  { left: "78%", width: 9, height: 6, duration: "23s", delay: "-4s", drift: "55px", color: "rgba(251, 207, 232, 0.74)" },
-  { left: "89%", width: 8, height: 5, duration: "27s", delay: "-20s", drift: "45px", color: "rgba(252, 231, 243, 0.8)" },
-  { left: "12%", width: 7, height: 5, duration: "28s", delay: "-22s", drift: "85px", color: "rgba(251, 207, 232, 0.62)" },
-  { left: "62%", width: 8, height: 5, duration: "29s", delay: "-11s", drift: "68px", color: "rgba(254, 215, 170, 0.58)" },
+  { left: "6%", width: 13, height: 9, duration: "17s", delay: "-3s", drift: "65px", color: "rgba(244, 114, 182, 0.72)" },
+  { left: "15%", width: 11, height: 8, duration: "21s", delay: "-12s", drift: "80px", color: "rgba(251, 207, 232, 0.9)" },
+  { left: "25%", width: 14, height: 9, duration: "19s", delay: "-6s", drift: "70px", color: "rgba(249, 168, 212, 0.85)" },
+  { left: "36%", width: 12, height: 8, duration: "23s", delay: "-18s", drift: "90px", color: "rgba(255, 255, 255, 0.9)" },
+  { left: "48%", width: 13, height: 9, duration: "18s", delay: "-9s", drift: "60px", color: "rgba(244, 114, 182, 0.68)" },
+  { left: "58%", width: 11, height: 8, duration: "22s", delay: "-15s", drift: "75px", color: "rgba(251, 207, 232, 0.88)" },
+  { left: "69%", width: 14, height: 9, duration: "20s", delay: "-4s", drift: "55px", color: "rgba(249, 168, 212, 0.82)" },
+  { left: "80%", width: 12, height: 8, duration: "24s", delay: "-20s", drift: "45px", color: "rgba(255, 255, 255, 0.88)" },
+  { left: "90%", width: 13, height: 9, duration: "21s", delay: "-10s", drift: "-50px", color: "rgba(244, 114, 182, 0.65)" },
+  { left: "12%", width: 11, height: 8, duration: "25s", delay: "-22s", drift: "85px", color: "rgba(251, 207, 232, 0.82)" },
+  { left: "42%", width: 12, height: 8, duration: "22s", delay: "-7s", drift: "-60px", color: "rgba(249, 168, 212, 0.78)" },
+  { left: "74%", width: 12, height: 8, duration: "24s", delay: "-14s", drift: "68px", color: "rgba(254, 215, 170, 0.76)" },
 ];
 
 const LEAVES = [
-  { left: "7%", size: 13, duration: "21s", delay: "-2s", drift: "50px", color: "#d97706", opacity: 0.48 },
-  { left: "18%", size: 11, duration: "25s", delay: "-11s", drift: "-40px", color: "#c2410c", opacity: 0.42 },
-  { left: "29%", size: 12, duration: "23s", delay: "-7s", drift: "45px", color: "#b45309", opacity: 0.45 },
-  { left: "42%", size: 14, duration: "26s", delay: "-17s", drift: "-35px", color: "#ea580c", opacity: 0.38 },
-  { left: "54%", size: 11, duration: "22s", delay: "-5s", drift: "55px", color: "#a16207", opacity: 0.42 },
-  { left: "66%", size: 13, duration: "27s", delay: "-14s", drift: "-48px", color: "#c2410c", opacity: 0.4 },
-  { left: "77%", size: 12, duration: "24s", delay: "-9s", drift: "38px", color: "#d97706", opacity: 0.46 },
-  { left: "88%", size: 13, duration: "28s", delay: "-20s", drift: "-42px", color: "#b45309", opacity: 0.4 },
-  { left: "36%", size: 10, duration: "30s", delay: "-23s", drift: "40px", color: "#9a3412", opacity: 0.34 },
-  { left: "72%", size: 11, duration: "29s", delay: "-18s", drift: "-30px", color: "#ca8a04", opacity: 0.38 },
+  { left: "6%", size: 20, duration: "18s", delay: "-2s", drift: "55px", color: "#d97706", opacity: 0.78 },
+  { left: "16%", size: 17, duration: "22s", delay: "-11s", drift: "-45px", color: "#c2410c", opacity: 0.72 },
+  { left: "26%", size: 19, duration: "20s", delay: "-7s", drift: "50px", color: "#b45309", opacity: 0.74 },
+  { left: "38%", size: 22, duration: "23s", delay: "-17s", drift: "-40px", color: "#ea580c", opacity: 0.68 },
+  { left: "50%", size: 18, duration: "19s", delay: "-5s", drift: "60px", color: "#a16207", opacity: 0.72 },
+  { left: "62%", size: 20, duration: "24s", delay: "-14s", drift: "-52px", color: "#c2410c", opacity: 0.7 },
+  { left: "74%", size: 19, duration: "21s", delay: "-9s", drift: "42px", color: "#d97706", opacity: 0.76 },
+  { left: "86%", size: 21, duration: "25s", delay: "-20s", drift: "-46px", color: "#b45309", opacity: 0.7 },
+  { left: "32%", size: 16, duration: "26s", delay: "-23s", drift: "45px", color: "#9a3412", opacity: 0.62 },
+  { left: "68%", size: 18, duration: "24s", delay: "-18s", drift: "-35px", color: "#ca8a04", opacity: 0.68 },
+  { left: "92%", size: 17, duration: "22s", delay: "-6s", drift: "-55px", color: "#ea580c", opacity: 0.65 },
+];
+
+const NATURE_MOTES = [
+  { left: "12%", top: "28%", size: 7, duration: "10s", delay: "-1s" },
+  { left: "24%", top: "64%", size: 6, duration: "12s", delay: "-5s" },
+  { left: "38%", top: "36%", size: 8, duration: "11s", delay: "-3s" },
+  { left: "52%", top: "70%", size: 6, duration: "13s", delay: "-7s" },
+  { left: "66%", top: "24%", size: 7, duration: "9.5s", delay: "-2s" },
+  { left: "78%", top: "54%", size: 6, duration: "12.5s", delay: "-6s" },
+  { left: "88%", top: "34%", size: 7, duration: "11.5s", delay: "-4s" },
+  { left: "44%", top: "82%", size: 5.5, duration: "14s", delay: "-8s" },
 ];
 
 const FIREFLIES = [
@@ -290,6 +311,14 @@ function getMeshPalette(season: ActiveSeason) {
         blob2: "bg-[#312e81]/48",
         blob3: "bg-[#1e3a5f]/50",
         grain: "opacity-[0.12] mix-blend-overlay",
+      };
+    case "nature":
+      return {
+        base: "bg-[#f0fdf4]",
+        blob1: "bg-[#bbf7d0]/72", // pale mint
+        blob2: "bg-[#86efac]/55", // fresh emerald
+        blob3: "bg-[#d9f99d]/55", // soft moss
+        grain: "opacity-[0.09] mix-blend-overlay",
       };
     case "off":
     default:
@@ -498,6 +527,26 @@ function SeasonalBackgroundLayer({ season }: { season: ActiveSeason }) {
                 height: `${f.size}px`,
                 animationDuration: f.duration,
                 animationDelay: f.delay,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* NATURE: Fresh green floating pollen/light motes */}
+      {season === "nature" && (
+        <div className="gather-particles-layer absolute inset-0">
+          {NATURE_MOTES.map((m, i) => (
+            <span
+              key={i}
+              className="gather-nature-mote"
+              style={{
+                left: m.left,
+                top: m.top,
+                width: `${m.size}px`,
+                height: `${m.size}px`,
+                animationDuration: m.duration,
+                animationDelay: m.delay,
               }}
             />
           ))}

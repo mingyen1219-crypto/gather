@@ -50,6 +50,7 @@ const en: Dict = {
   "theme.golden_hour": "Golden Hour",
   "theme.candlelight": "Candlelight",
   "theme.fireflies": "Fireflies",
+  "theme.nature": "Nature",
 
   // Navigation & Sidebar
   "nav.tagline": "Weekly rituals & life lately",
@@ -271,6 +272,7 @@ const zhTW: Dict = {
   "theme.golden_hour": "日落晚霞",
   "theme.candlelight": "燭光暖意",
   "theme.fireflies": "夏夜螢火蟲",
+  "theme.nature": "自然綠意",
 
   "nav.tagline": "每週小話題・日常分享",
   "nav.home": "所有圈子首頁",
@@ -486,6 +488,7 @@ const zhCN: Dict = {
   "theme.golden_hour": "日落晚霞",
   "theme.candlelight": "烛光暖意",
   "theme.fireflies": "夏夜萤火虫",
+  "theme.nature": "自然绿意",
 
   "nav.tagline": "每周小话题・日常分享",
   "nav.home": "所有圈子首页",
@@ -701,6 +704,7 @@ const es: Dict = {
   "theme.golden_hour": "Atardecer",
   "theme.candlelight": "Luz de vela",
   "theme.fireflies": "Luciérnagas",
+  "theme.nature": "Naturaleza",
 
   "nav.tagline": "Rituales semanales y día a día",
   "nav.home": "Inicio de círculos",
