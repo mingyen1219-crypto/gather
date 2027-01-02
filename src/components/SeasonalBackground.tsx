@@ -185,7 +185,7 @@ function SeasonalBackgroundLayer({ season }: { season: ActiveSeason }) {
       {/* Subtle Film Grain Overlay (inline SVG feTurbulence) */}
       <svg
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full opacity-[0.04] mix-blend-multiply pointer-events-none"
+        className="absolute inset-0 w-full h-full opacity-[0.10] mix-blend-overlay pointer-events-none"
       >
         <filter id="gather-film-grain">
           <feTurbulence
