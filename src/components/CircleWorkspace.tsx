@@ -24,6 +24,7 @@ import {
   MOOD_OPTIONS,
   MUSIC_VIBE_TAGS,
   PROMPT_CATEGORIES,
+  computeMemberWeeklyStreaks,
   computeWeeklyStreak,
   getPromptCategoryInfo,
   formatRelativeTime,
@@ -643,6 +644,21 @@ export default function CircleWorkspace({
     new Set(mergedResponses.map((r) => r.prompt_id))
   );
 
+  const memberStreaks = computeMemberWeeklyStreaks([
+    ...mergedResponses.map((r) => ({
+      user_id: r.user_id,
+      created_at: r.created_at,
+    })),
+    ...dailyMoments.map((m) => ({
+      user_id: m.user_id,
+      created_at: m.created_at,
+    })),
+    ...musicShares.map((s) => ({
+      user_id: s.user_id,
+      created_at: s.created_at,
+    })),
+  ]);
+
   return (
     <div className="w-full max-w-4xl mx-auto px-3 sm:px-7 py-5 sm:py-9 overflow-x-hidden">
       {/* Circle Header Hero Card */}
@@ -742,6 +758,11 @@ export default function CircleWorkspace({
                 AVATAR_COLORS[p?.avatar_color || "terracotta"] ||
                 AVATAR_COLORS.terracotta;
               const answered = answeredUserIds.has(m.user_id);
+              const memberStreak = memberStreaks[m.user_id] || 0;
+              const memberStreakLabel =
+                memberStreak === 1
+                  ? t("streak.single")
+                  : t("streak.plural").replace("{n}", String(memberStreak));
 
               return (
                 <div
@@ -765,6 +786,16 @@ export default function CircleWorkspace({
                   <span className="text-xs font-semibold text-[#0f172a]">
                     {name.split(" ")[0]}
                   </span>
+                  {memberStreak >= 1 && (
+                    <span
+                      title={memberStreakLabel}
+                      aria-label={memberStreakLabel}
+                      className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#fef3c7] border border-[#fde68a] text-[#92400e] text-[10px] font-bold leading-none"
+                    >
+                      <span>🔥</span>
+                      <span>{memberStreak}</span>
+                    </span>
+                  )}
                   {p?.current_status && (
                     <span className="text-[11px] text-[#64748b] max-w-36 truncate hidden sm:inline">
                       · {p.current_status}

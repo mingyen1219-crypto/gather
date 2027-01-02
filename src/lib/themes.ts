@@ -508,3 +508,58 @@ export function computeWeeklyStreak(
   }
   return streak;
 }
+
+const MS_PER_DAY = 86400000;
+const MS_PER_WEEK = 7 * MS_PER_DAY;
+// Jan 1, 1970 was a Thursday; +3 days aligns week boundaries cleanly to Monday 00:00 UTC
+function getMondayWeekIndex(timestampMs: number): number {
+  return Math.floor((timestampMs + 3 * MS_PER_DAY) / MS_PER_WEEK);
+}
+
+/**
+ * Computes each member's consecutive active weekly streak inside a circle.
+ * Multiple posts in the same week count once. Starts from previous week if the
+ * current week has no activity yet so streaks don't drop prematurely.
+ */
+export function computeMemberWeeklyStreaks(
+  activities: { user_id: string; created_at: string }[],
+  nowMs: number = Date.now()
+): Record<string, number> {
+  const weeksByUser = new Map<string, Set<number>>();
+  for (const item of activities) {
+    const ms = new Date(item.created_at).getTime();
+    if (!Number.isFinite(ms)) continue;
+    const wk = getMondayWeekIndex(ms);
+    let set = weeksByUser.get(item.user_id);
+    if (!set) {
+      set = new Set<number>();
+      weeksByUser.set(item.user_id, set);
+    }
+    set.add(wk);
+  }
+
+  const currentWeek = getMondayWeekIndex(nowMs);
+  const result: Record<string, number> = {};
+
+  for (const [userId, weeks] of weeksByUser.entries()) {
+    let cursor = weeks.has(currentWeek)
+      ? currentWeek
+      : weeks.has(currentWeek - 1)
+        ? currentWeek - 1
+        : null;
+
+    if (cursor === null) {
+      result[userId] = 0;
+      continue;
+    }
+
+    let streak = 0;
+    while (weeks.has(cursor)) {
+      streak += 1;
+      cursor -= 1;
+    }
+    result[userId] = streak;
+  }
+
+  return result;
+}
