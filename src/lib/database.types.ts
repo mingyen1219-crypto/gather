@@ -681,6 +681,10 @@ export type Database = {
         Args: { p_is_admin: boolean; p_user_id: string }
         Returns: undefined
       }
+      get_invite_host_name: {
+        Args: { p_invite_code: string }
+        Returns: string | null
+      }
       get_public_invite_teaser: {
         Args: { p_code: string }
         Returns: {

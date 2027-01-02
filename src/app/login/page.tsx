@@ -20,14 +20,26 @@ export default async function LoginPage({
   const inviteCode = extractInviteCode(nextPath);
 
   let inviteTeaser: InviteTeaser | null = null;
+  let hostName: string | null = null;
+
   if (inviteCode) {
     try {
       const supabase = await createClient();
-      const { data, error } = await supabase.rpc("get_public_invite_teaser", {
-        p_code: inviteCode,
-      });
-      if (!error && data && data[0]) {
-        inviteTeaser = data[0];
+      const [{ data: hostData, error: hostErr }, { data: teaserData, error: teaserErr }] =
+        await Promise.all([
+          supabase.rpc("get_invite_host_name", {
+            p_invite_code: inviteCode,
+          }),
+          supabase.rpc("get_public_invite_teaser", {
+            p_code: inviteCode,
+          }),
+        ]);
+
+      if (!hostErr && typeof hostData === "string" && hostData.trim()) {
+        hostName = hostData.trim();
+      }
+      if (!teaserErr && teaserData && teaserData[0]) {
+        inviteTeaser = teaserData[0];
       }
     } catch {
       // Gracefully render the VIP ticket shell even before the SQL migration is run
@@ -40,6 +52,7 @@ export default async function LoginPage({
       initialError={initialError}
       inviteCode={inviteCode}
       inviteTeaser={inviteTeaser}
+      hostName={hostName}
     />
   );
 }

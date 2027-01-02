@@ -47,11 +47,13 @@ export default function LoginClient({
   initialError,
   inviteCode,
   inviteTeaser,
+  hostName = null,
 }: {
   nextPath: string;
   initialError: string | null;
   inviteCode: string | null;
   inviteTeaser: InviteTeaser | null;
+  hostName?: string | null;
 }) {
   const router = useRouter();
   const { t } = useLanguage();
@@ -205,12 +207,23 @@ export default function LoginClient({
                     {inviteTeaser?.emoji || "🕯️"}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-white/85 drop-shadow-xs">
-                      {t("auth.youreInvited")}
-                    </p>
+                    {!hostName && (
+                      <p className="text-xs font-semibold uppercase tracking-widest text-white/85 drop-shadow-xs">
+                        {t("auth.youreInvited")}
+                      </p>
+                    )}
                     <h1 className="font-serif-editorial text-2xl sm:text-4xl text-white leading-tight truncate drop-shadow-xs mt-0.5">
-                      {inviteTeaser ? inviteTeaser.name : t("auth.yourFriendCircle")}
+                      {hostName
+                        ? t("auth.hostInvitedYou").replace("{name}", hostName)
+                        : inviteTeaser
+                          ? inviteTeaser.name
+                          : t("auth.yourFriendCircle")}
                     </h1>
+                    {hostName && inviteTeaser?.name && (
+                      <p className="text-xs sm:text-sm text-white/85 truncate drop-shadow-xs mt-0.5">
+                        {inviteTeaser.name}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
