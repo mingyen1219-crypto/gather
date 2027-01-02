@@ -24,6 +24,7 @@ import {
   JoinByCodeModal,
 } from "@/components/CircleModals";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSeason } from "@/components/SeasonalBackground";
 import UserAvatar from "@/components/UserAvatar";
 import {
   ArrowRight,
@@ -62,6 +63,7 @@ export default function HomeOverviewClient({
   const router = useRouter();
   const supabase = createClient();
   const { t } = useLanguage();
+  const { isDarkTheme } = useSeason();
 
   const [createOpen, setCreateOpen] = useState(false);
   const [joinOpen, setJoinOpen] = useState(false);
@@ -187,14 +189,26 @@ export default function HomeOverviewClient({
     <div className="w-full max-w-4xl mx-auto px-3 sm:px-7 py-5 sm:py-10 overflow-x-hidden">
       {/* Warm Greeting Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="gather-on-bg">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#2563eb]">
+        <div>
+          <p
+            className={`text-xs font-bold uppercase tracking-widest ${
+              isDarkTheme ? "text-[#93c5fd]" : "text-[#2563eb]"
+            }`}
+          >
             {t("home.welcome")}
           </p>
-          <h1 className="font-serif-editorial text-3xl sm:text-4xl text-[#0f172a] mt-1">
+          <h1
+            className={`font-serif-editorial text-3xl sm:text-4xl mt-1 ${
+              isDarkTheme ? "text-slate-50" : "text-[#0f172a]"
+            }`}
+          >
             {t("home.greeting")} {firstName}
           </h1>
-          <p className="text-sm text-[#64748b] mt-1">
+          <p
+            className={`text-sm mt-1 ${
+              isDarkTheme ? "text-slate-200/90" : "text-[#64748b]"
+            }`}
+          >
             {t("home.subtitle")}
           </p>
         </div>
@@ -221,9 +235,17 @@ export default function HomeOverviewClient({
 
       {/* Order saved indicator */}
       {orderedCircles.length > 1 && (
-        <div className="mt-6 flex items-center justify-between gap-2 text-xs text-[#64748b]">
+        <div
+          className={`mt-6 flex items-center justify-between gap-2 text-xs ${
+            isDarkTheme ? "text-slate-200/90" : "text-[#64748b]"
+          }`}
+        >
           <span className="inline-flex items-center gap-1.5">
-            <GripVertical className="w-3.5 h-3.5 text-[#94a3b8]" />
+            <GripVertical
+              className={`w-3.5 h-3.5 ${
+                isDarkTheme ? "text-slate-300" : "text-[#94a3b8]"
+              }`}
+            />
             <span>{t("home.dragHint")}</span>
           </span>
           {orderNotice && (
@@ -511,8 +533,16 @@ export default function HomeOverviewClient({
       {recentMoments.length > 0 && (
         <section className="mt-10">
           <div className="flex items-center gap-2 mb-4">
-            <Camera className="w-4 h-4 text-[#4A7862]" />
-            <h2 className="font-serif-editorial text-2xl text-[#0f172a]">
+            <Camera
+              className={`w-4 h-4 ${
+                isDarkTheme ? "text-[#93c5fd]" : "text-[#4A7862]"
+              }`}
+            />
+            <h2
+              className={`font-serif-editorial text-2xl ${
+                isDarkTheme ? "text-slate-50" : "text-[#0f172a]"
+              }`}
+            >
               {t("home.lifeLately")}
             </h2>
           </div>
