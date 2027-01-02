@@ -631,11 +631,11 @@ export default function CircleWorkspace({
   const coverUrl = getSafeCoverUrl(circle.cover_image_url);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-7 py-6 sm:py-9">
+    <div className="w-full max-w-4xl mx-auto px-3 sm:px-7 py-5 sm:py-9 overflow-x-hidden">
       {/* Circle Header Hero Card */}
-      <div className="rounded-3xl overflow-hidden bg-white/90 backdrop-blur-sm border border-white/80 shadow-xs">
+      <div className="w-full max-w-full rounded-3xl overflow-hidden bg-white/90 backdrop-blur-sm border border-white/80 shadow-xs">
         <div
-          className={`bg-gradient-to-br ${theme.bannerBg} px-6 py-7 sm:px-8 sm:py-8 text-white relative overflow-hidden`}
+          className={`bg-gradient-to-br ${theme.bannerBg} px-4 py-5 sm:px-8 sm:py-8 text-white relative overflow-hidden`}
         >
           {coverUrl ? (
             <>
@@ -707,7 +707,7 @@ export default function CircleWorkspace({
         </div>
 
         {/* Circle Friends & Right-Now Status Strip */}
-        <div className="px-6 py-4 bg-[#f8fafc] border-b border-[#e0f2fe] flex items-center gap-3 overflow-x-auto">
+        <div className="w-full max-w-full px-4 sm:px-6 py-3.5 sm:py-4 bg-[#f8fafc] border-b border-[#e0f2fe] flex items-center gap-2.5 sm:gap-3 overflow-x-auto">
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748b] shrink-0">
             In This Circle ({members.length})
           </span>
@@ -754,7 +754,7 @@ export default function CircleWorkspace({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="px-4 sm:px-6 bg-white flex items-center gap-1 sm:gap-2 overflow-x-auto">
+        <div className="w-full max-w-full px-2 sm:px-6 bg-white flex items-center gap-1 sm:gap-2 overflow-x-auto">
           <button
             type="button"
             onClick={() => setTab("weekly")}

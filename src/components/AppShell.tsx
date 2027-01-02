@@ -306,28 +306,28 @@ export default function AppShell({
   );
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col lg:flex-row">
       {/* Desktop Left Sidebar */}
       <aside className="hidden lg:block w-72 shrink-0 border-r border-white/70 bg-white/75 backdrop-blur-md sticky top-0 h-screen overflow-y-auto shadow-[1px_0_24px_rgba(37,99,235,0.05)]">
         {sidebarContent}
       </aside>
 
       {/* Mobile Top Bar */}
-      <header className="lg:hidden sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-white/70 px-4 py-3 flex items-center justify-between shadow-2xs">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-xl bg-[#0f172a] text-white flex items-center justify-center text-base">
+      <header className="lg:hidden sticky top-0 z-30 w-full max-w-full bg-white/85 backdrop-blur-md border-b border-white/70 px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 shadow-2xs">
+        <Link href="/" className="flex items-center gap-2 min-w-0">
+          <span className="w-8 h-8 rounded-xl bg-[#0f172a] text-white flex items-center justify-center text-base shrink-0">
             🕯️
           </span>
-          <span className="font-serif-editorial text-lg font-medium text-[#0f172a]">
+          <span className="font-serif-editorial text-lg font-medium text-[#0f172a] truncate">
             Gather
           </span>
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="px-3 py-1.5 rounded-xl bg-[#2563eb] text-white text-xs font-semibold inline-flex items-center gap-1"
+            className="px-2.5 py-1.5 rounded-xl bg-[#2563eb] text-white text-xs font-semibold inline-flex items-center gap-1 shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New</span>
@@ -336,7 +336,7 @@ export default function AppShell({
             type="button"
             aria-label="Open navigation menu"
             onClick={() => setMobileMenuOpen(true)}
-            className="p-2 rounded-xl bg-white border border-[#bfdbfe] text-[#0f172a]"
+            className="p-2 rounded-xl bg-white border border-[#bfdbfe] text-[#0f172a] shrink-0"
           >
             <Menu className="w-4 h-4" />
           </button>
@@ -357,7 +357,7 @@ export default function AppShell({
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0">
+      <main className="flex-1 w-full max-w-full min-w-0 overflow-x-hidden">
         {announcementBanner && (
           <div className="bg-gradient-to-r from-[#0f172a] via-[#4A2E20] to-[#2563eb] text-white px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 text-center">
             <Megaphone className="w-4 h-4 shrink-0 text-[#93c5fd]" />

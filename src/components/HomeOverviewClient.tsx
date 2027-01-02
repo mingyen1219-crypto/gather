@@ -182,7 +182,7 @@ export default function HomeOverviewClient({
   const firstName = profile.display_name.split(" ")[0] || "Friend";
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-7 py-7 sm:py-10">
+    <div className="w-full max-w-4xl mx-auto px-3 sm:px-7 py-5 sm:py-10 overflow-x-hidden">
       {/* Warm Greeting Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
