@@ -3,36 +3,78 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 
-export type SeasonPref = "auto" | "spring" | "summer" | "fall" | "winter" | "off";
-export type ActiveSeason = "spring" | "summer" | "fall" | "winter" | "off";
+export type SeasonPref =
+  | "auto"
+  | "sunny"
+  | "rain"
+  | "snow"
+  | "leaves"
+  | "blossom"
+  | "aurora"
+  | "golden_hour"
+  | "candlelight"
+  | "fireflies"
+  | "off";
+
+export type ActiveSeason = Exclude<SeasonPref, "auto">;
 
 const STORAGE_KEY = "gather-season-pref";
 
-function detectSeasonFromMonth(monthIndex: number): Exclude<ActiveSeason, "off"> {
-  if (monthIndex === 11 || monthIndex === 0 || monthIndex === 1) return "winter";
-  if (monthIndex >= 2 && monthIndex <= 4) return "spring";
-  if (monthIndex >= 5 && monthIndex <= 7) return "summer";
-  return "fall";
+const DARK_THEMES = new Set<ActiveSeason>(["aurora", "candlelight", "fireflies"]);
+
+const LEGACY_MAP: Record<string, SeasonPref> = {
+  spring: "blossom",
+  summer: "sunny",
+  fall: "leaves",
+  winter: "snow",
+};
+
+function detectSeasonFromMonth(monthIndex: number): ActiveSeason {
+  if (monthIndex === 11 || monthIndex === 0 || monthIndex === 1) return "snow";
+  if (monthIndex >= 2 && monthIndex <= 4) return "blossom";
+  if (monthIndex >= 5 && monthIndex <= 7) return "sunny";
+  return "leaves";
 }
 
-const SEASON_OPTIONS: { value: SeasonPref; label: string; emoji: string }[] = [
-  { value: "auto", label: "Auto", emoji: "🗓️" },
-  { value: "spring", label: "Spring", emoji: "🌸" },
-  { value: "summer", label: "Summer", emoji: "☀️" },
-  { value: "fall", label: "Fall", emoji: "🍂" },
-  { value: "winter", label: "Winter", emoji: "❄️" },
-  { value: "off", label: "Off", emoji: "⏸️" },
+const VALID_PREFS: SeasonPref[] = [
+  "auto",
+  "sunny",
+  "rain",
+  "snow",
+  "leaves",
+  "blossom",
+  "aurora",
+  "golden_hour",
+  "candlelight",
+  "fireflies",
+  "off",
+];
+
+const THEME_OPTIONS: { value: SeasonPref; labelKey: string; emoji: string }[] = [
+  { value: "auto", labelKey: "season.auto", emoji: "🗓️" },
+  { value: "sunny", labelKey: "theme.sunny", emoji: "☀️" },
+  { value: "rain", labelKey: "theme.rain", emoji: "🌧️" },
+  { value: "snow", labelKey: "theme.snow", emoji: "❄️" },
+  { value: "leaves", labelKey: "theme.leaves", emoji: "🍂" },
+  { value: "blossom", labelKey: "theme.blossom", emoji: "🌸" },
+  { value: "aurora", labelKey: "theme.aurora", emoji: "🌌" },
+  { value: "golden_hour", labelKey: "theme.golden_hour", emoji: "🌇" },
+  { value: "candlelight", labelKey: "theme.candlelight", emoji: "🕯️" },
+  { value: "fireflies", labelKey: "theme.fireflies", emoji: "✨" },
+  { value: "off", labelKey: "season.off", emoji: "⏸️" },
 ];
 
 type SeasonalContextValue = {
   pref: SeasonPref;
   activeSeason: ActiveSeason;
+  isDarkTheme: boolean;
   setPref: (next: SeasonPref) => void;
 };
 
 const SeasonalContext = createContext<SeasonalContextValue>({
   pref: "auto",
-  activeSeason: "winter",
+  activeSeason: "snow",
+  isDarkTheme: false,
   setPref: () => {},
 });
 
@@ -40,7 +82,7 @@ export function useSeason() {
   return useContext(SeasonalContext);
 }
 
-// Fixed deterministic particle positions to avoid hydration mismatches & layout shifts
+// Deterministic particle arrays (zero hydration mismatch, GPU-only transform/opacity)
 const SNOWFLAKES = [
   { left: "6%", size: 8, duration: "19s", delay: "-2s", drift: "18px", opacity: 0.88 },
   { left: "14%", size: 6, duration: "24s", delay: "-11s", drift: "-14px", opacity: 0.72 },
@@ -58,52 +100,105 @@ const SNOWFLAKES = [
   { left: "72%", size: 5.5, duration: "30s", delay: "-24s", drift: "14px", opacity: 0.65 },
 ];
 
+const RAINDROPS = [
+  { left: "4%", height: 22, duration: "1.6s", delay: "-0.2s", opacity: 0.4 },
+  { left: "11%", height: 16, duration: "1.9s", delay: "-1.1s", opacity: 0.3 },
+  { left: "18%", height: 26, duration: "1.5s", delay: "-0.6s", opacity: 0.38 },
+  { left: "26%", height: 18, duration: "2.1s", delay: "-1.4s", opacity: 0.32 },
+  { left: "34%", height: 24, duration: "1.7s", delay: "-0.8s", opacity: 0.36 },
+  { left: "42%", height: 18, duration: "2.0s", delay: "-1.7s", opacity: 0.28 },
+  { left: "50%", height: 28, duration: "1.45s", delay: "-0.3s", opacity: 0.42 },
+  { left: "57%", height: 20, duration: "1.85s", delay: "-1.2s", opacity: 0.32 },
+  { left: "65%", height: 24, duration: "1.65s", delay: "-0.9s", opacity: 0.36 },
+  { left: "73%", height: 17, duration: "2.2s", delay: "-1.5s", opacity: 0.28 },
+  { left: "80%", height: 26, duration: "1.55s", delay: "-0.5s", opacity: 0.4 },
+  { left: "88%", height: 19, duration: "1.95s", delay: "-1.3s", opacity: 0.3 },
+  { left: "95%", height: 23, duration: "1.75s", delay: "-0.7s", opacity: 0.35 },
+  { left: "22%", height: 15, duration: "2.3s", delay: "-1.9s", opacity: 0.25 },
+  { left: "61%", height: 20, duration: "2.05s", delay: "-0.4s", opacity: 0.3 },
+  { left: "84%", height: 16, duration: "2.25s", delay: "-1.8s", opacity: 0.26 },
+];
+
+const SUN_MOTES = [
+  { left: "16%", top: "24%", size: 5, duration: "9s", delay: "-1s" },
+  { left: "28%", top: "58%", size: 4, duration: "11s", delay: "-5s" },
+  { left: "44%", top: "32%", size: 6, duration: "10s", delay: "-3s" },
+  { left: "58%", top: "64%", size: 4.5, duration: "12s", delay: "-7s" },
+  { left: "70%", top: "26%", size: 5.5, duration: "8.5s", delay: "-2s" },
+  { left: "82%", top: "48%", size: 4, duration: "11.5s", delay: "-6s" },
+  { left: "36%", top: "76%", size: 5, duration: "10.5s", delay: "-4s" },
+  { left: "64%", top: "42%", size: 3.5, duration: "13s", delay: "-8s" },
+];
+
 const PETALS = [
-  { left: "8%", width: 9, height: 6, duration: "20s", delay: "-3s", drift: "65px", color: "rgba(251, 207, 232, 0.72)" },
-  { left: "19%", width: 8, height: 5, duration: "24s", delay: "-12s", drift: "80px", color: "rgba(254, 215, 170, 0.65)" },
-  { left: "31%", width: 10, height: 6, duration: "22s", delay: "-6s", drift: "70px", color: "rgba(252, 231, 243, 0.8)" },
-  { left: "44%", width: 8, height: 5, duration: "26s", delay: "-18s", drift: "90px", color: "rgba(253, 186, 116, 0.48)" },
-  { left: "56%", width: 9, height: 6, duration: "21s", delay: "-9s", drift: "60px", color: "rgba(249, 168, 212, 0.55)" },
-  { left: "67%", width: 7, height: 5, duration: "25s", delay: "-15s", drift: "75px", color: "rgba(254, 215, 170, 0.62)" },
-  { left: "78%", width: 9, height: 6, duration: "23s", delay: "-4s", drift: "55px", color: "rgba(251, 207, 232, 0.68)" },
-  { left: "89%", width: 8, height: 5, duration: "27s", delay: "-20s", drift: "45px", color: "rgba(252, 231, 243, 0.75)" },
-  { left: "12%", width: 7, height: 5, duration: "28s", delay: "-22s", drift: "85px", color: "rgba(251, 207, 232, 0.55)" },
-  { left: "62%", width: 8, height: 5, duration: "29s", delay: "-11s", drift: "68px", color: "rgba(254, 215, 170, 0.5)" },
+  { left: "8%", width: 9, height: 6, duration: "20s", delay: "-3s", drift: "65px", color: "rgba(251, 207, 232, 0.78)" },
+  { left: "19%", width: 8, height: 5, duration: "24s", delay: "-12s", drift: "80px", color: "rgba(254, 215, 170, 0.7)" },
+  { left: "31%", width: 10, height: 6, duration: "22s", delay: "-6s", drift: "70px", color: "rgba(252, 231, 243, 0.85)" },
+  { left: "44%", width: 8, height: 5, duration: "26s", delay: "-18s", drift: "90px", color: "rgba(253, 186, 116, 0.55)" },
+  { left: "56%", width: 9, height: 6, duration: "21s", delay: "-9s", drift: "60px", color: "rgba(249, 168, 212, 0.62)" },
+  { left: "67%", width: 7, height: 5, duration: "25s", delay: "-15s", drift: "75px", color: "rgba(254, 215, 170, 0.68)" },
+  { left: "78%", width: 9, height: 6, duration: "23s", delay: "-4s", drift: "55px", color: "rgba(251, 207, 232, 0.74)" },
+  { left: "89%", width: 8, height: 5, duration: "27s", delay: "-20s", drift: "45px", color: "rgba(252, 231, 243, 0.8)" },
+  { left: "12%", width: 7, height: 5, duration: "28s", delay: "-22s", drift: "85px", color: "rgba(251, 207, 232, 0.62)" },
+  { left: "62%", width: 8, height: 5, duration: "29s", delay: "-11s", drift: "68px", color: "rgba(254, 215, 170, 0.58)" },
 ];
 
 const LEAVES = [
-  { left: "7%", size: 13, duration: "21s", delay: "-2s", drift: "50px", color: "#d97706", opacity: 0.42 },
-  { left: "18%", size: 11, duration: "25s", delay: "-11s", drift: "-40px", color: "#c2410c", opacity: 0.36 },
-  { left: "29%", size: 12, duration: "23s", delay: "-7s", drift: "45px", color: "#b45309", opacity: 0.38 },
-  { left: "42%", size: 14, duration: "26s", delay: "-17s", drift: "-35px", color: "#ea580c", opacity: 0.32 },
-  { left: "54%", size: 11, duration: "22s", delay: "-5s", drift: "55px", color: "#a16207", opacity: 0.36 },
-  { left: "66%", size: 13, duration: "27s", delay: "-14s", drift: "-48px", color: "#c2410c", opacity: 0.34 },
-  { left: "77%", size: 12, duration: "24s", delay: "-9s", drift: "38px", color: "#d97706", opacity: 0.4 },
-  { left: "88%", size: 13, duration: "28s", delay: "-20s", drift: "-42px", color: "#b45309", opacity: 0.35 },
-  { left: "36%", size: 10, duration: "30s", delay: "-23s", drift: "40px", color: "#9a3412", opacity: 0.28 },
-  { left: "72%", size: 11, duration: "29s", delay: "-18s", drift: "-30px", color: "#ca8a04", opacity: 0.32 },
+  { left: "7%", size: 13, duration: "21s", delay: "-2s", drift: "50px", color: "#d97706", opacity: 0.48 },
+  { left: "18%", size: 11, duration: "25s", delay: "-11s", drift: "-40px", color: "#c2410c", opacity: 0.42 },
+  { left: "29%", size: 12, duration: "23s", delay: "-7s", drift: "45px", color: "#b45309", opacity: 0.45 },
+  { left: "42%", size: 14, duration: "26s", delay: "-17s", drift: "-35px", color: "#ea580c", opacity: 0.38 },
+  { left: "54%", size: 11, duration: "22s", delay: "-5s", drift: "55px", color: "#a16207", opacity: 0.42 },
+  { left: "66%", size: 13, duration: "27s", delay: "-14s", drift: "-48px", color: "#c2410c", opacity: 0.4 },
+  { left: "77%", size: 12, duration: "24s", delay: "-9s", drift: "38px", color: "#d97706", opacity: 0.46 },
+  { left: "88%", size: 13, duration: "28s", delay: "-20s", drift: "-42px", color: "#b45309", opacity: 0.4 },
+  { left: "36%", size: 10, duration: "30s", delay: "-23s", drift: "40px", color: "#9a3412", opacity: 0.34 },
+  { left: "72%", size: 11, duration: "29s", delay: "-18s", drift: "-30px", color: "#ca8a04", opacity: 0.38 },
+];
+
+const FIREFLIES = [
+  { left: "9%", top: "72%", size: 5, duration: "7s", delay: "-1s" },
+  { left: "18%", top: "38%", size: 4, duration: "9s", delay: "-4s" },
+  { left: "27%", top: "64%", size: 6, duration: "8s", delay: "-2.5s" },
+  { left: "37%", top: "24%", size: 4.5, duration: "10s", delay: "-6s" },
+  { left: "48%", top: "58%", size: 5, duration: "7.5s", delay: "-3s" },
+  { left: "59%", top: "32%", size: 4, duration: "9.5s", delay: "-5.5s" },
+  { left: "68%", top: "74%", size: 5.5, duration: "8.2s", delay: "-1.8s" },
+  { left: "77%", top: "46%", size: 4.5, duration: "10.5s", delay: "-7s" },
+  { left: "86%", top: "66%", size: 5, duration: "7.8s", delay: "-3.6s" },
+  { left: "92%", top: "28%", size: 4, duration: "9.2s", delay: "-4.8s" },
+  { left: "22%", top: "82%", size: 4.5, duration: "11s", delay: "-8s" },
+  { left: "63%", top: "18%", size: 4, duration: "8.8s", delay: "-2s" },
 ];
 
 export function SeasonalProvider({ children }: { children: React.ReactNode }) {
   const [pref, setPrefState] = useState<SeasonPref>("auto");
-  const [autoSeason, setAutoSeason] = useState<Exclude<ActiveSeason, "off">>(() =>
+  const [autoSeason, setAutoSeason] = useState<ActiveSeason>(() =>
     detectSeasonFromMonth(new Date().getMonth())
   );
 
   useEffect(() => {
     setAutoSeason(detectSeasonFromMonth(new Date().getMonth()));
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY) as SeasonPref | null;
-      if (
-        saved &&
-        ["auto", "spring", "summer", "fall", "winter", "off"].includes(saved)
-      ) {
-        setPrefState(saved);
+      const savedRaw = window.localStorage.getItem(STORAGE_KEY);
+      const mapped = savedRaw ? LEGACY_MAP[savedRaw] || savedRaw : null;
+      if (mapped && VALID_PREFS.includes(mapped as SeasonPref)) {
+        setPrefState(mapped as SeasonPref);
       }
     } catch {
       // ignore storage errors
     }
   }, []);
+
+  const activeSeason: ActiveSeason = pref === "auto" ? autoSeason : pref;
+  const isDarkTheme = DARK_THEMES.has(activeSeason);
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.gatherTheme = activeSeason;
+      document.documentElement.dataset.gatherDark = isDarkTheme ? "true" : "false";
+    }
+  }, [activeSeason, isDarkTheme]);
 
   function setPref(next: SeasonPref) {
     setPrefState(next);
@@ -114,78 +209,143 @@ export function SeasonalProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const activeSeason: ActiveSeason = pref === "auto" ? autoSeason : pref;
-
   return (
-    <SeasonalContext.Provider value={{ pref, activeSeason, setPref }}>
+    <SeasonalContext.Provider value={{ pref, activeSeason, isDarkTheme, setPref }}>
       <SeasonalBackgroundLayer season={activeSeason} />
       {children}
     </SeasonalContext.Provider>
   );
 }
 
+function getMeshPalette(season: ActiveSeason) {
+  switch (season) {
+    case "sunny":
+      return {
+        base: "bg-[#f0f9ff]",
+        blob1: "bg-[#fde68a]/65",
+        blob2: "bg-[#7dd3fc]/65",
+        blob3: "bg-[#fef08a]/55",
+        grain: "opacity-[0.09] mix-blend-overlay",
+      };
+    case "rain":
+      return {
+        base: "bg-[#e2e8f0]",
+        blob1: "bg-[#94a3b8]/55",
+        blob2: "bg-[#7dd3fc]/45",
+        blob3: "bg-[#cbd5e1]/65",
+        grain: "opacity-[0.11] mix-blend-overlay",
+      };
+    case "snow":
+      return {
+        base: "bg-[#f0f9ff]",
+        blob1: "bg-[#bae6fd]/75",
+        blob2: "bg-[#ddd6fe]/65",
+        blob3: "bg-[#dbeafe]/75",
+        grain: "opacity-[0.10] mix-blend-overlay",
+      };
+    case "leaves":
+      return {
+        base: "bg-[#fffbeb]",
+        blob1: "bg-[#fed7aa]/70",
+        blob2: "bg-[#fde68a]/60",
+        blob3: "bg-[#fecaca]/55",
+        grain: "opacity-[0.10] mix-blend-overlay",
+      };
+    case "blossom":
+      return {
+        base: "bg-[#f8fafc]",
+        blob1: "bg-[#bbf7d0]/70",
+        blob2: "bg-[#fbcfe8]/70",
+        blob3: "bg-[#bae6fd]/65",
+        grain: "opacity-[0.09] mix-blend-overlay",
+      };
+    case "aurora":
+      return {
+        base: "bg-[#0b132b]",
+        blob1: "bg-[#14b8a6]/45",
+        blob2: "bg-[#7c3aed]/42",
+        blob3: "bg-[#2563eb]/45",
+        grain: "opacity-[0.14] mix-blend-overlay",
+      };
+    case "golden_hour":
+      return {
+        base: "bg-[#fff1f2]",
+        blob1: "bg-[#fdba74]/68",
+        blob2: "bg-[#f9a8d4]/62",
+        blob3: "bg-[#c4b5fd]/58",
+        grain: "opacity-[0.10] mix-blend-overlay",
+      };
+    case "candlelight":
+      return {
+        base: "bg-[#1c130d]",
+        blob1: "bg-[#b45309]/45",
+        blob2: "bg-[#78350f]/55",
+        blob3: "bg-[#f59e0b]/35",
+        grain: "opacity-[0.13] mix-blend-overlay",
+      };
+    case "fireflies":
+      return {
+        base: "bg-[#0b1a1b]",
+        blob1: "bg-[#134e4a]/55",
+        blob2: "bg-[#312e81]/48",
+        blob3: "bg-[#1e3a5f]/50",
+        grain: "opacity-[0.12] mix-blend-overlay",
+      };
+    case "off":
+    default:
+      return {
+        base: "bg-[#f0f9ff]",
+        blob1: "bg-[#e0f2fe]/65",
+        blob2: "bg-[#dbeafe]/60",
+        blob3: "bg-[#bae6fd]/55",
+        grain: "opacity-[0.06] mix-blend-overlay",
+      };
+  }
+}
+
 function SeasonalBackgroundLayer({ season }: { season: ActiveSeason }) {
-  const meshPalette =
-    season === "spring"
-      ? {
-          base: "bg-[#f8fafc]",
-          blob1: "bg-[#bbf7d0]/70", // soft sage
-          blob2: "bg-[#fbcfe8]/70", // blossom pink
-          blob3: "bg-[#bae6fd]/65", // pastel sky
-        }
-      : season === "summer"
-        ? {
-            base: "bg-[#f0f9ff]",
-            blob1: "bg-[#7dd3fc]/65", // sky blue
-            blob2: "bg-[#fef08a]/55", // warm sunlight
-            blob3: "bg-[#bae6fd]/70", // airy cyan mist
-          }
-        : season === "fall"
-          ? {
-              base: "bg-[#fffbeb]",
-              blob1: "bg-[#fed7aa]/70", // warm peach
-              blob2: "bg-[#fde68a]/60", // soft cream/amber
-              blob3: "bg-[#fecaca]/55", // muted terracotta blush
-            }
-          : season === "winter"
-            ? {
-                base: "bg-[#f0f9ff]",
-                blob1: "bg-[#bae6fd]/75", // cool misty blue
-                blob2: "bg-[#ddd6fe]/65", // soft lavender
-                blob3: "bg-[#dbeafe]/75", // crisp ice blue
-              }
-            : {
-                base: "bg-[#f0f9ff]",
-                blob1: "bg-[#e0f2fe]/65",
-                blob2: "bg-[#dbeafe]/60",
-                blob3: "bg-[#bae6fd]/55",
-              };
+  const palette = getMeshPalette(season);
 
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 -z-10 pointer-events-none overflow-hidden transition-colors duration-1000 ${meshPalette.base}`}
+      className={`fixed inset-0 -z-10 pointer-events-none overflow-hidden transition-colors duration-1000 ${palette.base}`}
     >
       {/* Animated Soft Radial Mesh Gradient Blobs */}
       <div className="absolute inset-0 overflow-hidden">
         <div
-          className={`gather-mesh-blob gather-mesh-blob-1 ${meshPalette.blob1} transition-colors duration-1000`}
+          className={`gather-mesh-blob gather-mesh-blob-1 ${palette.blob1} transition-colors duration-1000`}
           style={season === "off" ? { animation: "none" } : undefined}
         />
         <div
-          className={`gather-mesh-blob gather-mesh-blob-2 ${meshPalette.blob2} transition-colors duration-1000`}
+          className={`gather-mesh-blob gather-mesh-blob-2 ${palette.blob2} transition-colors duration-1000`}
           style={season === "off" ? { animation: "none" } : undefined}
         />
         <div
-          className={`gather-mesh-blob gather-mesh-blob-3 ${meshPalette.blob3} transition-colors duration-1000`}
+          className={`gather-mesh-blob gather-mesh-blob-3 ${palette.blob3} transition-colors duration-1000`}
           style={season === "off" ? { animation: "none" } : undefined}
         />
       </div>
 
-      {/* Subtle Film Grain Overlay (inline SVG feTurbulence) */}
+      {/* Aurora Ribbons */}
+      {season === "aurora" && (
+        <div className="gather-particles-layer absolute inset-0 overflow-hidden">
+          <div className="gather-aurora-ribbon gather-aurora-ribbon-1" />
+          <div className="gather-aurora-ribbon gather-aurora-ribbon-2" />
+        </div>
+      )}
+
+      {/* Candlelight Breathing Bottom Glow */}
+      {season === "candlelight" && (
+        <div className="gather-particles-layer absolute inset-0 overflow-hidden">
+          <div className="gather-candle-glow" />
+        </div>
+      )}
+
+      {/* Film Grain Overlay (inline SVG feTurbulence) */}
       <svg
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full opacity-[0.10] mix-blend-overlay pointer-events-none"
+        className={`absolute inset-0 w-full h-full pointer-events-none ${palette.grain}`}
       >
         <filter id="gather-film-grain">
           <feTurbulence
@@ -199,8 +359,8 @@ function SeasonalBackgroundLayer({ season }: { season: ActiveSeason }) {
         <rect width="100%" height="100%" filter="url(#gather-film-grain)" />
       </svg>
 
-      {/* WINTER: Sparse gentle snowflakes */}
-      {season === "winter" && (
+      {/* SNOW */}
+      {season === "snow" && (
         <div className="gather-particles-layer absolute inset-0">
           {SNOWFLAKES.map((f, i) => (
             <span
@@ -222,8 +382,50 @@ function SeasonalBackgroundLayer({ season }: { season: ActiveSeason }) {
         </div>
       )}
 
-      {/* SPRING: Soft drifting blossom & peach petals */}
-      {season === "spring" && (
+      {/* RAIN */}
+      {season === "rain" && (
+        <div className="gather-particles-layer absolute inset-0">
+          {RAINDROPS.map((r, i) => (
+            <span
+              key={i}
+              className="gather-raindrop"
+              style={{
+                left: r.left,
+                height: `${r.height}px`,
+                opacity: r.opacity,
+                animationDuration: r.duration,
+                animationDelay: r.delay,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* SUNNY: Sun glow, sunbeams & floating light motes */}
+      {season === "sunny" && (
+        <div className="gather-particles-layer absolute inset-0">
+          <div className="gather-sun-glow" />
+          <div className="gather-sunbeam gather-sunbeam-1" />
+          <div className="gather-sunbeam gather-sunbeam-2" />
+          {SUN_MOTES.map((m, i) => (
+            <span
+              key={i}
+              className="gather-sun-mote"
+              style={{
+                left: m.left,
+                top: m.top,
+                width: `${m.size}px`,
+                height: `${m.size}px`,
+                animationDuration: m.duration,
+                animationDelay: m.delay,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* BLOSSOM */}
+      {season === "blossom" && (
         <div className="gather-particles-layer absolute inset-0">
           {PETALS.map((p, i) => (
             <span
@@ -245,17 +447,8 @@ function SeasonalBackgroundLayer({ season }: { season: ActiveSeason }) {
         </div>
       )}
 
-      {/* SUMMER: Warm sunlight glow & drifting sunbeams from top-right corner */}
-      {season === "summer" && (
-        <div className="gather-particles-layer absolute inset-0">
-          <div className="gather-sun-glow" />
-          <div className="gather-sunbeam gather-sunbeam-1" />
-          <div className="gather-sunbeam gather-sunbeam-2" />
-        </div>
-      )}
-
-      {/* FALL: Gentle tumbling autumn leaves */}
-      {season === "fall" && (
+      {/* LEAVES */}
+      {season === "leaves" && (
         <div className="gather-particles-layer absolute inset-0">
           {LEAVES.map((l, i) => (
             <svg
@@ -283,6 +476,33 @@ function SeasonalBackgroundLayer({ season }: { season: ActiveSeason }) {
           ))}
         </div>
       )}
+
+      {/* GOLDEN HOUR */}
+      {season === "golden_hour" && (
+        <div className="gather-particles-layer absolute inset-0">
+          <div className="gather-golden-glow" />
+        </div>
+      )}
+
+      {/* FIREFLIES */}
+      {season === "fireflies" && (
+        <div className="gather-particles-layer absolute inset-0">
+          {FIREFLIES.map((f, i) => (
+            <span
+              key={i}
+              className="gather-firefly"
+              style={{
+                left: f.left,
+                top: f.top,
+                width: `${f.size}px`,
+                height: `${f.size}px`,
+                animationDuration: f.duration,
+                animationDelay: f.delay,
+              }}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -291,25 +511,27 @@ export function SeasonSwitcher() {
   const { pref, activeSeason, setPref } = useSeason();
   const { t } = useLanguage();
   const activeOption =
-    SEASON_OPTIONS.find((o) => o.value === activeSeason) || SEASON_OPTIONS[0];
+    THEME_OPTIONS.find((o) => o.value === activeSeason) || THEME_OPTIONS[0];
+  const selectedOption =
+    THEME_OPTIONS.find((o) => o.value === pref) || THEME_OPTIONS[0];
 
   return (
-    <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/65 border border-[#dbeafe]/80">
+    <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/75 border border-[#dbeafe]/80">
       <span className="text-[11px] font-semibold text-[#64748b] inline-flex items-center gap-1.5 shrink-0">
-        <span>{pref === "auto" ? activeOption.emoji : SEASON_OPTIONS.find((o) => o.value === pref)?.emoji}</span>
+        <span>{pref === "auto" ? activeOption.emoji : selectedOption.emoji}</span>
         <span>{t("common.theme")}</span>
       </span>
       <select
-        aria-label="Choose seasonal background"
+        aria-label="Choose atmosphere theme"
         value={pref}
         onChange={(e) => setPref(e.target.value as SeasonPref)}
-        className="text-[11px] font-semibold text-[#0f172a] bg-transparent focus:outline-none cursor-pointer text-right"
+        className="text-[11px] font-semibold text-[#0f172a] bg-transparent focus:outline-none cursor-pointer text-right max-w-[140px]"
       >
-        {SEASON_OPTIONS.map((opt) => (
+        {THEME_OPTIONS.map((opt) => (
           <option key={opt.value} value={opt.value}>
             {opt.value === "auto"
-              ? `${t("season.auto")} (${t(`season.${activeSeason}`)})`
-              : `${opt.emoji} ${t(`season.${opt.value}`)}`}
+              ? `${t("season.auto")} (${t(activeOption.labelKey)})`
+              : `${opt.emoji} ${t(opt.labelKey)}`}
           </option>
         ))}
       </select>

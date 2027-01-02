@@ -187,7 +187,7 @@ export default function HomeOverviewClient({
     <div className="w-full max-w-4xl mx-auto px-3 sm:px-7 py-5 sm:py-10 overflow-x-hidden">
       {/* Warm Greeting Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
+        <div className="gather-on-bg">
           <p className="text-xs font-bold uppercase tracking-widest text-[#2563eb]">
             {t("home.welcome")}
           </p>
