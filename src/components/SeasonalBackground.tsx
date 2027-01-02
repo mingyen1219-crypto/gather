@@ -125,22 +125,80 @@ export function SeasonalProvider({ children }: { children: React.ReactNode }) {
 }
 
 function SeasonalBackgroundLayer({ season }: { season: ActiveSeason }) {
-  const gradientClass =
+  const meshPalette =
     season === "spring"
-      ? "gather-season-spring"
+      ? {
+          base: "bg-[#f8fafc]",
+          blob1: "bg-[#bbf7d0]/70", // soft sage
+          blob2: "bg-[#fbcfe8]/70", // blossom pink
+          blob3: "bg-[#bae6fd]/65", // pastel sky
+        }
       : season === "summer"
-        ? "gather-season-summer"
+        ? {
+            base: "bg-[#f0f9ff]",
+            blob1: "bg-[#7dd3fc]/65", // sky blue
+            blob2: "bg-[#fef08a]/55", // warm sunlight
+            blob3: "bg-[#bae6fd]/70", // airy cyan mist
+          }
         : season === "fall"
-          ? "gather-season-fall"
+          ? {
+              base: "bg-[#fffbeb]",
+              blob1: "bg-[#fed7aa]/70", // warm peach
+              blob2: "bg-[#fde68a]/60", // soft cream/amber
+              blob3: "bg-[#fecaca]/55", // muted terracotta blush
+            }
           : season === "winter"
-            ? "gather-season-winter"
-            : "gather-season-off";
+            ? {
+                base: "bg-[#f0f9ff]",
+                blob1: "bg-[#bae6fd]/75", // cool misty blue
+                blob2: "bg-[#ddd6fe]/65", // soft lavender
+                blob3: "bg-[#dbeafe]/75", // crisp ice blue
+              }
+            : {
+                base: "bg-[#f0f9ff]",
+                blob1: "bg-[#e0f2fe]/65",
+                blob2: "bg-[#dbeafe]/60",
+                blob3: "bg-[#bae6fd]/55",
+              };
 
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 -z-10 pointer-events-none overflow-hidden transition-colors duration-700 ${gradientClass}`}
+      className={`fixed inset-0 -z-10 pointer-events-none overflow-hidden transition-colors duration-1000 ${meshPalette.base}`}
     >
+      {/* Animated Soft Radial Mesh Gradient Blobs */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div
+          className={`gather-mesh-blob gather-mesh-blob-1 ${meshPalette.blob1} transition-colors duration-1000`}
+          style={season === "off" ? { animation: "none" } : undefined}
+        />
+        <div
+          className={`gather-mesh-blob gather-mesh-blob-2 ${meshPalette.blob2} transition-colors duration-1000`}
+          style={season === "off" ? { animation: "none" } : undefined}
+        />
+        <div
+          className={`gather-mesh-blob gather-mesh-blob-3 ${meshPalette.blob3} transition-colors duration-1000`}
+          style={season === "off" ? { animation: "none" } : undefined}
+        />
+      </div>
+
+      {/* Subtle Film Grain Overlay (inline SVG feTurbulence) */}
+      <svg
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full opacity-[0.04] mix-blend-multiply pointer-events-none"
+      >
+        <filter id="gather-film-grain">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.82"
+            numOctaves="2"
+            stitchTiles="stitch"
+          />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#gather-film-grain)" />
+      </svg>
+
       {/* WINTER: Sparse gentle snowflakes */}
       {season === "winter" && (
         <div className="gather-particles-layer absolute inset-0">
