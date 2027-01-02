@@ -274,10 +274,10 @@ function getMeshPalette(season: ActiveSeason) {
       };
     case "blossom":
       return {
-        base: "bg-[#f8fafc]",
-        blob1: "bg-[#bbf7d0]/70",
-        blob2: "bg-[#fbcfe8]/70",
-        blob3: "bg-[#bae6fd]/65",
+        base: "bg-[#fff1f5]",
+        blob1: "bg-[#fbcfe8]/78", // sakura blush
+        blob2: "bg-[#fda4af]/58", // pastel rose
+        blob3: "bg-[#f5d0fe]/62", // soft magenta glow
         grain: "opacity-[0.09] mix-blend-overlay",
       };
     case "aurora":
